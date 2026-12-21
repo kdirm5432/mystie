@@ -393,7 +393,7 @@
 </head>
 <body>
 
-  <!-- === ЭКРАН ВХОДА (показывается первым) === -->
+  <!-- === ЭКРАН ВХОДА === -->
   <div class="auth-gate" id="authGate">
     <div class="logo">💎</div>
     <h1>АЛМАЗНЫЙ КЛИКЕР</h1>
@@ -407,7 +407,7 @@
     <div class="auth-status" id="gateStatus"></div>
   </div>
 
-  <!-- === ИГРА (скрыта, пока нет входа) === -->
+  <!-- === ИГРА === -->
   <div class="game hidden" id="gameRoot">
     <div class="top-row" id="topRow">
       <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
@@ -469,7 +469,7 @@
           <div class="auth-box" id="authLogged" style="display:none;">
             <div class="auth-status ok" id="authWho"></div>
             <div class="auth-row">
-              <button class="auth-btn" id="authSync">Синхронизировать</button>
+              <button class="auth-btn" id="authSync">Сохранить</button>
               <button class="auth-btn ghost" id="authLogout">Выйти</button>
             </div>
           </div>
@@ -549,7 +549,7 @@
 <script>
   const SAVE_KEY = 'diamond_clicker_v9';
   const SESSION_KEY = 'diamond_clicker_session';
-  const FIREBASE_URL = 'https://timauryedmhh-default-rtdb.firebaseio.com';
+  const ACCOUNTS_KEY = 'diamond_clicker_accounts';
 
   const UPGRADE_DEFS = [
     { id: 'click1', icon: '💪', name: 'Сильный клик', desc: '+1 к силе клика', base: 10, growth: 1.6, effect: { perClick: 1 } },
@@ -574,33 +574,39 @@
     { id: 'upgrades20', icon: '🏆', name: 'Магнат', desc: 'Купить 20 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 20, reward: { score: 250, text: '+250 💎' } },
   ];
 
-  let state = {
-    score: 0, perClick: 1, auto: 0, totalClicks: 0,
-    counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.72,
-    volume: 0.6, soundPack: 'crystal'
-  };
+  function defaultState() {
+    return {
+      score: 0, perClick: 1, auto: 0, totalClicks: 0,
+      counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.72,
+      volume: 0.6, soundPack: 'crystal'
+    };
+  }
+
+  let state = defaultState();
   UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
 
-  // Загружаем локальный прогресс
-  try {
-    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (saved && typeof saved === 'object') {
-      state.score = Number(saved.score) || 0;
-      state.perClick = Number(saved.perClick) || 1;
-      state.auto = Number(saved.auto) || 0;
-      state.totalClicks = Number(saved.totalClicks) || 0;
-      state.unlocked = Array.isArray(saved.unlocked) ? saved.unlocked : [];
-      state.theme = saved.theme === 'light' ? 'light' : 'dark';
-      state.sound = saved.sound !== false;
-      state.bg = typeof saved.bg === 'string' ? saved.bg : '';
-      state.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.72;
-      state.volume = typeof saved.volume === 'number' ? saved.volume : 0.6;
-      state.soundPack = saved.soundPack || 'crystal';
-      if (saved.counts) UPGRADE_DEFS.forEach(u => { state.counts[u.id] = Number(saved.counts[u.id]) || 0; });
-    }
-  } catch (e) {}
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (saved && typeof saved === 'object') {
+        state = defaultState();
+        state.score = Number(saved.score) || 0;
+        state.perClick = Number(saved.perClick) || 1;
+        state.auto = Number(saved.auto) || 0;
+        state.totalClicks = Number(saved.totalClicks) || 0;
+        state.unlocked = Array.isArray(saved.unlocked) ? saved.unlocked : [];
+        state.theme = saved.theme === 'light' ? 'light' : 'dark';
+        state.sound = saved.sound !== false;
+        state.bg = typeof saved.bg === 'string' ? saved.bg : '';
+        state.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.72;
+        state.volume = typeof saved.volume === 'number' ? saved.volume : 0.6;
+        state.soundPack = saved.soundPack || 'crystal';
+        UPGRADE_DEFS.forEach(u => { state.counts[u.id] = Number(saved.counts && saved.counts[u.id]) || 0; });
+      }
+    } catch (e) {}
+  }
+  loadProgress();
 
-  // === Ссылки на элементы ===
   const gameRoot = document.getElementById('gameRoot');
   const authGate = document.getElementById('authGate');
   const fab = document.getElementById('fab');
@@ -972,7 +978,7 @@
     }
   });
 
-  // === FIREBASE ===
+  // ================= ЛОКАЛЬНЫЕ АККАУНТЫ =================
   function hash(str) {
     let h = 0;
     for (let i = 0; i < str.length; i++) {
@@ -982,22 +988,15 @@
     return String(Math.abs(h));
   }
 
-  async function dbGet(login) {
-    const res = await fetch(`${FIREBASE_URL}/users/${encodeURIComponent(login)}.json`);
-    if (!res.ok) throw new Error('network');
-    return res.json();
+  function getAccounts() {
+    try {
+      return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {};
+    } catch (e) { return {}; }
+  }
+  function setAccounts(acc) {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc));
   }
 
-  async function dbPut(login, data) {
-    const res = await fetch(`${FIREBASE_URL}/users/${encodeURIComponent(login)}.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    if (!res.ok) throw new Error('network');
-  }
-
-  // === СЕССИЯ ===
   let currentUser = null;
 
   function setGateStatus(text, cls) {
@@ -1045,57 +1044,54 @@
     } catch (e) { return null; }
   }
 
-  // === РЕГИСТРАЦИЯ (экран входа) ===
-  document.getElementById('gateRegister').addEventListener('click', async () => {
+  // Регистрация
+  document.getElementById('gateRegister').addEventListener('click', () => {
     const login = document.getElementById('gateLogin').value.trim();
     const pass = document.getElementById('gatePass').value;
     if (login.length < 3) return setGateStatus('Логин минимум 3 символа', 'err');
     if (pass.length < 4) return setGateStatus('Пароль минимум 4 символа', 'err');
-    setGateStatus('Проверяем...', '');
-    try {
-      const existing = await dbGet(login);
-      if (existing) return setGateStatus('Такой логин уже занят', 'err');
-      const data = { pass: hash(pass), state: { ...state, bg: '' } };
-      await dbPut(login, data);
-      currentUser = login;
-      saveSession(login);
-      updateAuthUI();
-      setGateStatus('Аккаунт создан!', 'ok');
-      showToast('Аккаунт создан');
-      setTimeout(() => { showGate(); showGame(); }, 600);
-    } catch (e) {
-      setGateStatus('Ошибка сети (проверь FIREBASE_URL)', 'err');
-    }
+    const accounts = getAccounts();
+    if (accounts[login]) return setGateStatus('Такой логин уже занят', 'err');
+    accounts[login] = { pass: hash(pass), state: { ...state, bg: '' } };
+    setAccounts(accounts);
+    currentUser = login;
+    saveSession(login);
+    updateAuthUI();
+    setGateStatus('Аккаунт создан!', 'ok');
+    showToast('Аккаунт создан');
+    setTimeout(showGame, 500);
   });
 
-  // === ВХОД (экран входа) ===
-  document.getElementById('gateLoginBtn').addEventListener('click', async () => {
+  // Вход
+  document.getElementById('gateLoginBtn').addEventListener('click', () => {
     const login = document.getElementById('gateLogin').value.trim();
     const pass = document.getElementById('gatePass').value;
     if (!login || !pass) return setGateStatus('Введи логин и пароль', 'err');
-    setGateStatus('Входим...', '');
-    try {
-      const data = await dbGet(login);
-      if (!data) return setGateStatus('Аккаунт не найден', 'err');
-      if (data.pass !== hash(pass)) return setGateStatus('Неверный пароль', 'err');
-      if (data.state) {
-        Object.assign(state, data.state);
-        UPGRADE_DEFS.forEach(u => { if (state.counts[u.id] == null) state.counts[u.id] = 0; });
-      }
-      currentUser = login;
-      saveSession(login);
-      updateAuthUI();
-      update();
-      applyTheme(); applyBg(); applyAlpha(); applyVolume(); applySoundPack();
-      setGateStatus('Вход выполнен', 'ok');
-      showToast('Прогресс загружен');
-      setTimeout(() => { showGate(); showGame(); }, 600);
-    } catch (e) {
-      setGateStatus('Ошибка сети (проверь FIREBASE_URL)', 'err');
+    const accounts = getAccounts();
+    const acc = accounts[login];
+    if (!acc) return setGateStatus('Аккаунт не найден', 'err');
+    if (acc.pass !== hash(pass)) return setGateStatus('Неверный пароль', 'err');
+
+    // Загружаем прогресс аккаунта
+    state = defaultState();
+    UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
+    if (acc.state) {
+      Object.assign(state, acc.state);
+      UPGRADE_DEFS.forEach(u => { if (state.counts[u.id] == null) state.counts[u.id] = 0; });
     }
+    save();
+
+    currentUser = login;
+    saveSession(login);
+    updateAuthUI();
+    update();
+    applyTheme(); applyBg(); applyAlpha(); applyVolume(); applySoundPack();
+    setGateStatus('Вход выполнен', 'ok');
+    showToast('Прогресс загружен');
+    setTimeout(showGame, 500);
   });
 
-  // Enter в полях на экране входа = войти
+  // Enter = войти
   document.getElementById('gatePass').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') document.getElementById('gateLoginBtn').click();
   });
@@ -1103,19 +1099,25 @@
     if (e.key === 'Enter') document.getElementById('gatePass').focus();
   });
 
-  // === Синхронизация и выход (в настройках) ===
-  document.getElementById('authSync').addEventListener('click', async () => {
+  // Сохранить прогресс в аккаунт (кнопка в настройках)
+  document.getElementById('authSync').addEventListener('click', () => {
     if (!currentUser) return;
-    try {
-      const data = await dbGet(currentUser);
-      await dbPut(currentUser, { pass: data.pass, state: { ...state, bg: '' } });
-      showToast('Прогресс сохранён в аккаунт');
-    } catch (e) {
-      showToast('Ошибка синхронизации');
-    }
+    const accounts = getAccounts();
+    if (!accounts[currentUser]) return;
+    accounts[currentUser].state = { ...state, bg: '' };
+    setAccounts(accounts);
+    showToast('Прогресс сохранён в аккаунт');
   });
 
+  // Выйти
   document.getElementById('authLogout').addEventListener('click', () => {
+    if (currentUser) {
+      const accounts = getAccounts();
+      if (accounts[currentUser]) {
+        accounts[currentUser].state = { ...state, bg: '' };
+        setAccounts(accounts);
+      }
+    }
     currentUser = null;
     clearSession();
     updateAuthUI();
@@ -1134,30 +1136,28 @@
     }
   }, 100);
 
-  // === СТАРТ: проверяем сохранённую сессию ===
-  (async function init() {
+  // ================= СТАРТ =================
+  (function init() {
     update();
     const savedLogin = loadSession();
     if (savedLogin) {
-      // Проверяем, что аккаунт ещё существует в Firebase
-      try {
-        const data = await dbGet(savedLogin);
-        if (data) {
-          currentUser = savedLogin;
-          if (data.state) {
-            Object.assign(state, data.state);
-            UPGRADE_DEFS.forEach(u => { if (state.counts[u.id] == null) state.counts[u.id] = 0; });
-          }
-          updateAuthUI();
-          update();
-          applyTheme(); applyBg(); applyAlpha(); applyVolume(); applySoundPack();
-          showGame();
-          return;
+      const accounts = getAccounts();
+      if (accounts[savedLogin]) {
+        currentUser = savedLogin;
+        state = defaultState();
+        UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
+        if (accounts[savedLogin].state) {
+          Object.assign(state, accounts[savedLogin].state);
+          UPGRADE_DEFS.forEach(u => { if (state.counts[u.id] == null) state.counts[u.id] = 0; });
         }
-      } catch (e) {}
+        updateAuthUI();
+        update();
+        applyTheme(); applyBg(); applyAlpha(); applyVolume(); applySoundPack();
+        showGame();
+        return;
+      }
       clearSession();
     }
-    // Нет валидной сессии — показываем экран входа
     showGate();
   })();
 </script>
