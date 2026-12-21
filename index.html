@@ -155,7 +155,6 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ===== МАГАЗИН ===== */
   .shop-list, .ach-list, .settings-list {
     display: flex; flex-direction: column; gap: 10px;
     max-height: 500px; overflow-y: auto; padding-right: 4px;
@@ -215,7 +214,6 @@
   .upgrade:disabled .price { background: rgba(255,255,255,0.1); color: var(--muted); box-shadow: none; }
   .upgrade .price::after { content: ' 💎'; font-size: 11px; }
 
-  /* ===== ДОСТИЖЕНИЯ ===== */
   .ach {
     display: flex; align-items: center; gap: 12px; padding: 12px 14px;
     border-radius: 16px; background: rgba(255,255,255,0.045);
@@ -231,7 +229,6 @@
   .ach .info small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
   .ach .reward { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
 
-  /* ===== ПЕТЫ ===== */
   .pets-list {
     display: flex; flex-direction: column; gap: 10px;
     max-height: 500px; overflow-y: auto; padding-right: 4px;
@@ -245,15 +242,12 @@
     border: 1px solid var(--card-border); border-radius: 20px;
     padding: 14px 14px 14px 12px; overflow: hidden;
   }
-  .pet-card::before {
-    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; opacity: 0.9;
-  }
+  .pet-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; opacity: 0.9; }
   .pet-card.rarity-common::before { background: #90a4ae; }
   .pet-card.rarity-rare::before { background: #4fc3f7; }
   .pet-card.rarity-epic::before { background: #b388ff; }
   .pet-card.rarity-legend::before { background: #ffd166; }
   .pet-card.rarity-mythic::before { background: linear-gradient(180deg, #ff6ec7, #ff9f43); }
-
   .pet-card.owned { border-color: rgba(67,233,123,0.45); }
   .pet-card .p-icon {
     width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center;
@@ -286,7 +280,6 @@
     border: 1px solid rgba(67,233,123,0.35);
   }
 
-  /* ===== КАРТОЧКИ ===== */
   .cards-wrap {
     display: flex; flex-direction: column; gap: 12px;
     max-height: 500px; overflow-y: auto; padding-right: 4px;
@@ -312,9 +305,7 @@
   .pack-box .pk-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
   .pack-box .pk-btn::after { content: ' 💎'; font-size: 11px; }
 
-  .cards-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
-  }
+  .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .card-item {
     position: relative; border-radius: 16px; padding: 12px 10px;
     background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
@@ -333,10 +324,7 @@
   .card-item .c-name { font-size: 12px; font-weight: 700; }
   .card-item .c-rarity { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
   .card-item .c-bonus { font-size: 10.5px; color: var(--green); font-weight: 600; }
-  .card-item .c-count {
-    position: absolute; top: 8px; right: 10px; font-size: 10px; font-weight: 800;
-    color: var(--gold);
-  }
+  .card-item .c-count { position: absolute; top: 8px; right: 10px; font-size: 10px; font-weight: 800; color: var(--gold); }
 
   .set-bonus {
     text-align: center; font-size: 11.5px; color: var(--muted);
@@ -663,6 +651,7 @@
   const SAVE_KEY = 'diamond_clicker_v10';
   const SESSION_KEY = 'diamond_clicker_session';
   const ACCOUNTS_KEY = 'diamond_clicker_accounts';
+  const BG_KEY = 'diamond_clicker_bg';
 
   const UPGRADE_DEFS = [
     { id: 'click1', icon: '💪', name: 'Сильный клик', desc: '+1 к силе клика', base: 10, growth: 1.6, effect: { perClick: 1 } },
@@ -721,6 +710,19 @@
   PET_DEFS.forEach(p => { state.pets[p.id] = 0; });
   CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
 
+  function saveBg() {
+    try {
+      if (state.bg) localStorage.setItem(BG_KEY, state.bg);
+      else localStorage.removeItem(BG_KEY);
+    } catch (e) {}
+  }
+  function loadBg() {
+    try {
+      const bg = localStorage.getItem(BG_KEY);
+      if (bg) state.bg = bg;
+    } catch (e) {}
+  }
+
   function loadProgress() {
     try {
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -743,6 +745,7 @@
         CARD_DEFS.forEach(c => { state.cards[c.id] = Number(saved.cards && saved.cards[c.id]) || 0; });
       }
     } catch (e) {}
+    loadBg();
   }
   loadProgress();
 
@@ -763,6 +766,7 @@
       document.body.classList.remove('has-bg');
       document.body.style.backgroundImage = '';
     }
+    saveBg();
   }
   function applyBlur() {
     document.body.classList.toggle('no-blur', !state.blur);
@@ -978,12 +982,8 @@
       cardsGrid.appendChild(el);
     });
 
-    const totalBonusClick = CARD_DEFS.reduce((sum, c) => {
-      return sum + (state.cards[c.id] > 0 ? c.perClick : 0);
-    }, 0);
-    const totalBonusAuto = CARD_DEFS.reduce((sum, c) => {
-      return sum + (state.cards[c.id] > 0 ? c.auto : 0);
-    }, 0);
+    const totalBonusClick = CARD_DEFS.reduce((sum, c) => sum + (state.cards[c.id] > 0 ? c.perClick : 0), 0);
+    const totalBonusAuto = CARD_DEFS.reduce((sum, c) => sum + (state.cards[c.id] > 0 ? c.auto : 0), 0);
     const ownedCount = CARD_DEFS.filter(c => state.cards[c.id] > 0).length;
     setBonus.innerHTML = `Собрано карточек: <b>${ownedCount}/${CARD_DEFS.length}</b> · Бонус коллекции: <b>+${totalBonusClick}</b> к клику, <b>+${totalBonusAuto}</b> 💎/сек`;
     openPackBtn.disabled = state.score < 150;
@@ -1012,20 +1012,13 @@
   }
 
   function update() {
-    // Суммарные бонусы от петов и карточек
     let petClick = 0, petAuto = 0;
     PET_DEFS.forEach(p => {
-      if (state.pets[p.id] > 0) {
-        petClick += p.perClick;
-        petAuto += p.auto;
-      }
+      if (state.pets[p.id] > 0) { petClick += p.perClick; petAuto += p.auto; }
     });
     let cardClick = 0, cardAuto = 0;
     CARD_DEFS.forEach(c => {
-      if (state.cards[c.id] > 0) {
-        cardClick += c.perClick;
-        cardAuto += c.auto;
-      }
+      if (state.cards[c.id] > 0) { cardClick += c.perClick; cardAuto += c.auto; }
     });
 
     scoreEl.textContent = Math.floor(state.score);
@@ -1049,10 +1042,8 @@
       el.querySelector('.status').textContent = unlocked ? '✅' : '🔒';
     });
 
-    // Обновляем петов и карточки
     buildPets();
     buildCards();
-
     checkAchievements();
     save();
   }
@@ -1128,7 +1119,6 @@
   function openCardPack() {
     if (state.score < 150) return;
     state.score -= 150;
-    // Взвешенный выбор карточки
     const totalWeight = CARD_DEFS.reduce((sum, c) => sum + c.weight, 0);
     let r = Math.random() * totalWeight;
     let chosen = CARD_DEFS[0];
@@ -1147,14 +1137,11 @@
     update();
   }
 
-  // === ВКЛАДКИ И МЕНЮ ===
   const menuOverlay = document.getElementById('menuOverlay');
   const menuItems = document.querySelectorAll('.menu-item');
 
   function syncMenuActive(tab) {
-    menuItems.forEach(i => {
-      i.classList.toggle('active', i.dataset.tab === tab);
-    });
+    menuItems.forEach(i => { i.classList.toggle('active', i.dataset.tab === tab); });
   }
 
   function showTab(tab) {
@@ -1175,8 +1162,7 @@
 
   menuItems.forEach(item => {
     item.addEventListener('click', () => {
-      const tab = item.dataset.tab;
-      showTab(tab);
+      showTab(item.dataset.tab);
       closeMenu();
     });
   });
@@ -1251,13 +1237,22 @@
       UPGRADE_DEFS.forEach(u => state.counts[u.id] = 0);
       PET_DEFS.forEach(p => state.pets[p.id] = 0);
       CARD_DEFS.forEach(c => state.cards[c.id] = 0);
-      update(); showToast('Прогресс сброшен');
+      // НЕ трогаем фон при сбросе прогресса
+      save();
+      if (currentUser) {
+        const accounts = getAccounts();
+        if (accounts[currentUser]) {
+          accounts[currentUser].state = { ...state, bg: '' };
+          setAccounts(accounts);
+        }
+      }
+      update();
+      showToast('Прогресс сброшен');
     }
   });
 
   openPackBtn.addEventListener('click', openCardPack);
 
-  // ================= ЛОКАЛЬНЫЕ АККАУНТЫ =================
   function hash(str) {
     let h = 0;
     for (let i = 0; i < str.length; i++) {
@@ -1354,6 +1349,7 @@
       PET_DEFS.forEach(p => { if (state.pets[p.id] == null) state.pets[p.id] = 0; });
       CARD_DEFS.forEach(c => { if (state.cards[c.id] == null) state.cards[c.id] = 0; });
     }
+    loadBg();
     save();
 
     currentUser = login;
@@ -1427,6 +1423,7 @@
           PET_DEFS.forEach(p => { if (state.pets[p.id] == null) state.pets[p.id] = 0; });
           CARD_DEFS.forEach(c => { if (state.cards[c.id] == null) state.cards[c.id] = 0; });
         }
+        loadBg();
         updateAuthUI();
         update();
         applyTheme(); applyBg(); applyBlur(); applyAlpha(); applyVolume(); applySoundPack();
