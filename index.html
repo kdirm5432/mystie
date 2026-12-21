@@ -130,6 +130,11 @@
     transition: transform 0.12s;
   }
   .score.pop { transform: scale(1.06); }
+  .score.crit { animation: critFlash 0.35s ease; }
+  @keyframes critFlash {
+    0% { filter: drop-shadow(0 0 24px rgba(255,80,80,0.9)); transform: scale(1.15); }
+    100% { filter: drop-shadow(0 0 24px rgba(255,209,102,0.45)); transform: scale(1); }
+  }
   .score-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
 
   .stats {
@@ -142,7 +147,6 @@
   .stat b { font-size: 14px; color: var(--accent); }
   .stat span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
-  /* ===== ОПОВЕЩЕНИЕ ОБ ОБНОВЛЕНИИ ===== */
   .update-banner {
     display: none; align-items: center; justify-content: space-between; gap: 10px;
     padding: 12px 14px; margin-bottom: 12px; border-radius: 16px;
@@ -198,7 +202,6 @@
     background: rgba(120,180,255,0.3); border-radius: 5px;
   }
 
-  /* ===== МАГАЗИН ===== */
   .upgrade {
     position: relative; display: flex; flex-direction: column; align-items: center;
     text-align: center; gap: 6px; padding: 12px 8px 10px;
@@ -249,7 +252,6 @@
   .ach .info small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
   .ach .reward { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
 
-  /* ===== ПЕТЫ ===== */
   .pet-card {
     position: relative; display: flex; flex-direction: column; align-items: center;
     text-align: center; gap: 5px; padding: 12px 8px 10px;
@@ -294,7 +296,6 @@
   .pet-card .p-upgrade::after { content: ' 💎'; font-size: 9px; }
   .pet-card .p-upgrade.max { opacity: 0.7; cursor: default; }
 
-  /* ===== КАРТОЧКИ ===== */
   .cards-wrap {
     display: flex; flex-direction: column; gap: 12px;
     max-height: 500px; overflow-y: auto; padding-right: 4px;
@@ -464,6 +465,10 @@
     position: fixed; color: var(--gold); font-weight: 800; font-size: 22px;
     pointer-events: none; animation: rise 0.8s ease-out forwards;
     text-shadow: 0 0 14px rgba(255,209,102,0.9); z-index: 200;
+  }
+  .float.crit {
+    color: #ff5252; font-size: 28px;
+    text-shadow: 0 0 18px rgba(255,82,82,0.95);
   }
   @keyframes rise {
     from { opacity: 1; transform: translateY(0) scale(1); }
@@ -732,12 +737,17 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  const SAVE_KEY = 'diamond_clicker_v13';
+  const SAVE_KEY = 'diamond_clicker_v14';
+  const OLD_SAVE_KEY = 'diamond_clicker_v13';
   const SESSION_KEY = 'diamond_clicker_session';
   const ACCOUNTS_KEY = 'diamond_clicker_accounts';
   const BG_KEY = 'diamond_clicker_bg';
   const UPDATE_SEEN_KEY = 'diamond_clicker_update_seen';
-  const APP_VERSION = 'v13';
+  const APP_VERSION = 'v14';
+
+  const CRIT_MULT = 5;
+  const OFFLINE_MAX_SEC = 2 * 60 * 60;   // 2 часа
+  const OFFLINE_EFFICIENCY = 0.5;        // 50%
 
   const UPGRADE_DEFS = [
     { id: 'click1', icon: '💪', name: 'Сильный клик', desc: '+1 к силе клика', base: 10, growth: 1.6, effect: { perClick: 1 } },
@@ -760,27 +770,29 @@
     { id: 'auto100', icon: '🏭', name: 'Промышленник', desc: '100 💎 в секунду', check: s => s.auto >= 100, reward: { auto: 5, text: '+5 💎/сек' } },
     { id: 'upgrades5', icon: '🛒', name: 'Шопоголик', desc: 'Купить 5 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 5, reward: { score: 50, text: '+50 💎' } },
     { id: 'upgrades20', icon: '🏆', name: 'Магнат', desc: 'Купить 20 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 20, reward: { score: 250, text: '+250 💎' } },
+    { id: 'crits10', icon: '💥', name: 'Критический удар', desc: 'Сделать 10 критов', check: s => s.crits >= 10, reward: { perClick: 3, text: '+3 к клику' } },
+    { id: 'returned', icon: '🌙', name: 'Возвращение', desc: 'Получить оффлайн-доход', check: s => s.offlineCollected >= 1, reward: { score: 100, text: '+100 💎' } },
   ];
 
   const PET_DEFS = [
-    { id: 'cat', icon: '🐱', name: 'Котёнок', rarity: 'common', rarityName: 'Обычный', price: 150, upPrice: 100, upGrowth: 1.5, desc: 'Мурлычет', perClick: 1, auto: 0 },
-    { id: 'dog', icon: '🐶', name: 'Щенок', rarity: 'common', rarityName: 'Обычный', price: 250, upPrice: 150, upGrowth: 1.5, desc: 'Верный', perClick: 0, auto: 1 },
-    { id: 'fox', icon: '🦊', name: 'Лисёнок', rarity: 'rare', rarityName: 'Редкий', price: 1000, upPrice: 600, upGrowth: 1.55, desc: 'Быстрый', perClick: 3, auto: 2 },
-    { id: 'owl', icon: '🦉', name: 'Сова', rarity: 'epic', rarityName: 'Эпический', price: 5000, upPrice: 3000, upGrowth: 1.6, desc: 'Мудрая', perClick: 8, auto: 8 },
-    { id: 'dragon', icon: '🐉', name: 'Дракончик', rarity: 'legend', rarityName: 'Легендарный', price: 25000, upPrice: 15000, upGrowth: 1.65, desc: 'Огненный', perClick: 25, auto: 25 },
-    { id: 'phoenix', icon: '🔥', name: 'Феникс', rarity: 'mythic', rarityName: 'Мифический', price: 100000, upPrice: 60000, upGrowth: 1.7, desc: 'Из пепла', perClick: 80, auto: 80 },
+    { id: 'cat', icon: '🐱', name: 'Котёнок', rarity: 'common', rarityName: 'Обычный', price: 150, upPrice: 100, upGrowth: 1.5, desc: 'Мурлычет', perClick: 1, auto: 0, crit: 0.02 },
+    { id: 'dog', icon: '🐶', name: 'Щенок', rarity: 'common', rarityName: 'Обычный', price: 250, upPrice: 150, upGrowth: 1.5, desc: 'Верный', perClick: 0, auto: 1, crit: 0 },
+    { id: 'fox', icon: '🦊', name: 'Лисёнок', rarity: 'rare', rarityName: 'Редкий', price: 1000, upPrice: 600, upGrowth: 1.55, desc: 'Быстрый', perClick: 3, auto: 2, crit: 0.01 },
+    { id: 'owl', icon: '🦉', name: 'Сова', rarity: 'epic', rarityName: 'Эпический', price: 5000, upPrice: 3000, upGrowth: 1.6, desc: 'Мудрая', perClick: 8, auto: 8, crit: 0.02 },
+    { id: 'dragon', icon: '🐉', name: 'Дракончик', rarity: 'legend', rarityName: 'Легендарный', price: 25000, upPrice: 15000, upGrowth: 1.65, desc: 'Огненный', perClick: 25, auto: 25, crit: 0.05 },
+    { id: 'phoenix', icon: '🔥', name: 'Феникс', rarity: 'mythic', rarityName: 'Мифический', price: 100000, upPrice: 60000, upGrowth: 1.7, desc: 'Из пепла', perClick: 80, auto: 80, crit: 0.1 },
   ];
   const PET_MAX_LEVEL = 10;
 
   const CARD_DEFS = [
-    { id: 'c1', icon: '💎', name: 'Кристалл', rarity: 'common', rarityName: 'Обычная', weight: 45, perClick: 1, auto: 0, duplicate: 15 },
-    { id: 'c2', icon: '⚡', name: 'Энергия', rarity: 'common', rarityName: 'Обычная', weight: 30, perClick: 0, auto: 1, duplicate: 15 },
-    { id: 'c3', icon: '🌊', name: 'Волна', rarity: 'rare', rarityName: 'Редкая', weight: 14, perClick: 2, auto: 2, duplicate: 40 },
-    { id: 'c4', icon: '🔥', name: 'Пламя', rarity: 'rare', rarityName: 'Редкая', weight: 7, perClick: 4, auto: 1, duplicate: 40 },
-    { id: 'c5', icon: '🌪️', name: 'Вихрь', rarity: 'epic', rarityName: 'Эпическая', weight: 3, perClick: 8, auto: 4, duplicate: 100 },
-    { id: 'c6', icon: '🌟', name: 'Звезда', rarity: 'legend', rarityName: 'Легендарная', weight: 0.9, perClick: 20, auto: 15, duplicate: 250 },
-    { id: 'c7', icon: '👑', name: 'Корона', rarity: 'legend', rarityName: 'Легендарная', weight: 0.1, perClick: 30, auto: 20, duplicate: 250 },
-    { id: 'c8', icon: '🌌', name: 'Галактика', rarity: 'mythic', rarityName: 'Мифическая', weight: 0.05, perClick: 60, auto: 60, duplicate: 500 },
+    { id: 'c1', icon: '💎', name: 'Кристалл', rarity: 'common', rarityName: 'Обычная', weight: 45, perClick: 1, auto: 0, duplicate: 15, crit: 0.01 },
+    { id: 'c2', icon: '⚡', name: 'Энергия', rarity: 'common', rarityName: 'Обычная', weight: 30, perClick: 0, auto: 1, duplicate: 15, crit: 0 },
+    { id: 'c3', icon: '🌊', name: 'Волна', rarity: 'rare', rarityName: 'Редкая', weight: 14, perClick: 2, auto: 2, duplicate: 40, crit: 0 },
+    { id: 'c4', icon: '🔥', name: 'Пламя', rarity: 'rare', rarityName: 'Редкая', weight: 7, perClick: 4, auto: 1, duplicate: 40, crit: 0.01 },
+    { id: 'c5', icon: '🌪️', name: 'Вихрь', rarity: 'epic', rarityName: 'Эпическая', weight: 3, perClick: 8, auto: 4, duplicate: 100, crit: 0.02 },
+    { id: 'c6', icon: '🌟', name: 'Звезда', rarity: 'legend', rarityName: 'Легендарная', weight: 0.9, perClick: 20, auto: 15, duplicate: 250, crit: 0.03 },
+    { id: 'c7', icon: '👑', name: 'Корона', rarity: 'legend', rarityName: 'Легендарная', weight: 0.1, perClick: 30, auto: 20, duplicate: 250, crit: 0.05 },
+    { id: 'c8', icon: '🌌', name: 'Галактика', rarity: 'mythic', rarityName: 'Мифическая', weight: 0.05, perClick: 60, auto: 60, duplicate: 500, crit: 0.1 },
   ];
 
   function defaultState() {
@@ -789,7 +801,8 @@
       counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.72, btnAlpha: 0.85,
       volume: 0.6, soundPack: 'crystal', blur: true, btnBlur: true,
       accent: 'blue', clickSize: 'medium', particles: true, float: true, compact: false,
-      pets: {}, petLevels: {}, cards: {}
+      pets: {}, petLevels: {}, cards: {},
+      crits: 0, offlineCollected: 0, lastSeen: Date.now()
     };
   }
 
@@ -836,6 +849,9 @@
       s.particles = saved.particles !== false;
       s.float = saved.float !== false;
       s.compact = saved.compact === true;
+      s.crits = Number(saved.crits) || 0;
+      s.offlineCollected = Number(saved.offlineCollected) || 0;
+      s.lastSeen = Number(saved.lastSeen) || Date.now();
       UPGRADE_DEFS.forEach(u => { s.counts[u.id] = Number(saved.counts && saved.counts[u.id]) || 0; });
       PET_DEFS.forEach(p => {
         s.pets[p.id] = Number(saved.pets && saved.pets[p.id]) || 0;
@@ -847,9 +863,24 @@
   }
 
   function loadProgress() {
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) {}
+    // миграция v13 → v14
+    if (!raw) {
+      try {
+        const old = localStorage.getItem(OLD_SAVE_KEY);
+        if (old) {
+          raw = old;
+          localStorage.setItem(SAVE_KEY, old);
+          localStorage.removeItem(OLD_SAVE_KEY);
+        }
+      } catch (e) {}
+    }
     try {
-      const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-      if (saved) state = fillDefaults(saved);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved) state = fillDefaults(saved);
+      }
     } catch (e) {}
     loadBg();
   }
@@ -860,7 +891,10 @@
   const fab = document.getElementById('fab');
 
   function fmt(n) {
+    if (n < 0) return '-' + fmt(-n);
     if (!state.compact) return Math.floor(n);
+    if (n >= 1e15) return (n / 1e15).toFixed(2) + 'Qa';
+    if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T';
     if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
     if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
     if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
@@ -914,10 +948,8 @@
     const v = document.getElementById('btnAlphaVal');
     if (r) r.value = Math.round(state.btnAlpha * 100);
     if (v) v.textContent = Math.round(state.btnAlpha * 100) + '%';
-    const cards = document.querySelectorAll('.upgrade, .ach, .pet-card, .card-item, .pack-box, .setting-item, .set-bonus');
-    cards.forEach(el => {
-      el.style.opacity = state.btnAlpha;
-    });
+    const cards = document.querySelectorAll('.upgrade, .ach, .pet-card, .card-item, .pack-box, .setting-item, .set-bonus, .menu-item, .preset-btn');
+    cards.forEach(el => { el.style.opacity = state.btnAlpha; });
   }
   function applyVolume() {
     const r = document.getElementById('volumeRange');
@@ -976,6 +1008,21 @@
   function totalCardClick() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.perClick : 0), 0); }
   function totalCardAuto() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.auto : 0), 0); }
 
+  // Крит: базовые 5% + бонусы от петов и карточек (масштабируются уровнем пета)
+  function totalCritChance() {
+    let chance = 0.05;
+    PET_DEFS.forEach(p => {
+      if (state.pets[p.id] > 0 && p.crit) {
+        const lvl = state.petLevels[p.id] || 1;
+        chance += p.crit * (1 + (lvl - 1) * 0.15);
+      }
+    });
+    CARD_DEFS.forEach(c => {
+      if (state.cards[c.id] > 0 && c.crit) chance += c.crit;
+    });
+    return Math.min(chance, 0.5);
+  }
+
   const scoreEl = document.getElementById('score');
   const perClickEl = document.getElementById('perClick');
   const perSecEl = document.getElementById('perSec');
@@ -1028,7 +1075,7 @@
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.exponentialRampToValueAtTime(0.12 * vol, now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(gain).connect(ctx.destination);
+        osc.connect(ctx.destination);
         osc.start(now); osc.stop(now + 0.16);
       } else {
         const osc = ctx.createOscillator(), gain = ctx.createGain();
@@ -1109,7 +1156,27 @@
     achPanel.appendChild(el);
   });
 
-  function buildPets() {
+  // Кэш сигнатур для петов/карточек — чтобы не пересоздавать DOM каждый тик
+  let petsSig = '';
+  let cardsSig = '';
+
+  function petsSignature() {
+    return JSON.stringify([
+      PET_DEFS.map(p => [state.pets[p.id] || 0, state.petLevels[p.id] || 0]),
+      Math.floor(state.score / 1) // пересобираем при изменении score (для disabled кнопок)
+    ]);
+  }
+  function cardsSignature() {
+    return JSON.stringify([
+      CARD_DEFS.map(c => state.cards[c.id] || 0),
+      Math.floor(state.score / 1)
+    ]);
+  }
+
+  function buildPets(force) {
+    const sig = petsSignature();
+    if (!force && sig === petsSig) return;
+    petsSig = sig;
     petsList.innerHTML = '';
     PET_DEFS.forEach(def => {
       const owned = state.pets[def.id] > 0;
@@ -1142,7 +1209,10 @@
     });
   }
 
-  function buildCards() {
+  function buildCards(force) {
+    const sig = cardsSignature();
+    if (!force && sig === cardsSig) return;
+    cardsSig = sig;
     cardsGrid.innerHTML = '';
     CARD_DEFS.forEach(def => {
       const count = state.cards[def.id] || 0;
@@ -1179,6 +1249,7 @@
   }
 
   function save() {
+    state.lastSeen = Date.now();
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
     persistAccount();
   }
@@ -1230,16 +1301,16 @@
       el.style.opacity = state.btnAlpha;
     });
 
-    buildPets();
-    buildCards();
+    buildPets(false);
+    buildCards(false);
     checkAchievements();
     save();
   }
 
-  function floatText(x, y, text) {
+  function floatText(x, y, text, crit) {
     if (!state.float) return;
     const el = document.createElement('div');
-    el.className = 'float';
+    el.className = 'float' + (crit ? ' crit' : '');
     el.textContent = text;
     el.style.left = x + 'px';
     el.style.top = y + 'px';
@@ -1247,10 +1318,13 @@
     setTimeout(() => el.remove(), 800);
   }
 
-  function spawnParticles(x, y) {
+  function spawnParticles(x, y, crit) {
     if (!state.particles) return;
-    const colors = ['#4fc3f7', '#ffd166', '#ffffff', '#7c6cff'];
-    for (let i = 0; i < 7; i++) {
+    const colors = crit
+      ? ['#ff5252', '#ffd166', '#ffffff', '#ff9f43']
+      : ['#4fc3f7', '#ffd166', '#ffffff', '#7c6cff'];
+    const count = crit ? 14 : 7;
+    for (let i = 0; i < count; i++) {
       const p = document.createElement('div');
       p.className = 'particle';
       const angle = Math.random() * Math.PI * 2;
@@ -1266,17 +1340,25 @@
   }
 
   clickBtn.addEventListener('click', (e) => {
-    const gain = state.perClick + totalPetClick() + totalCardClick();
+    const base = state.perClick + totalPetClick() + totalCardClick();
+    const isCrit = Math.random() < totalCritChance();
+    const gain = isCrit ? base * CRIT_MULT : base;
+    if (isCrit) state.crits++;
     state.score += gain;
     state.totalClicks++;
     const rect = clickBtn.getBoundingClientRect();
     const x = e.clientX || rect.left + rect.width / 2;
     const y = e.clientY || rect.top;
-    floatText(x, y - 20, '+' + fmt(gain));
-    spawnParticles(x, y);
+    floatText(x, y - 20, (isCrit ? 'КРИТ! ' : '') + '+' + fmt(gain), isCrit);
+    spawnParticles(x, y, isCrit);
     playClickSound();
-    scoreEl.classList.add('pop');
-    setTimeout(() => scoreEl.classList.remove('pop'), 120);
+    if (isCrit) {
+      scoreEl.classList.add('crit');
+      setTimeout(() => scoreEl.classList.remove('crit'), 350);
+    } else {
+      scoreEl.classList.add('pop');
+      setTimeout(() => scoreEl.classList.remove('pop'), 120);
+    }
     update();
   });
 
@@ -1471,28 +1553,28 @@
   });
 
   document.getElementById('reset').addEventListener('click', () => {
-    if (confirm('Точно сбросить весь прогресс (включая петов, уровни и карточки)?')) {
-      const keep = {
-        theme: state.theme, sound: state.sound, alpha: state.alpha, btnAlpha: state.btnAlpha,
-        volume: state.volume, soundPack: state.soundPack, blur: state.blur,
-        btnBlur: state.btnBlur, accent: state.accent, clickSize: state.clickSize,
-        particles: state.particles, float: state.float, compact: state.compact,
-        bg: state.bg
-      };
-      state = defaultState();
-      UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
-      PET_DEFS.forEach(p => { state.pets[p.id] = 0; state.petLevels[p.id] = 0; });
-      CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
-      Object.assign(state, keep);
-      save();
-      update();
-      showToast('Прогресс сброшен');
-    }
+    if (!confirm('Точно сбросить весь прогресс (включая петов, уровни и карточки)?')) return;
+    if (!confirm('Это действие НЕОБРАТИМО. Продолжить?')) return;
+    const keep = {
+      theme: state.theme, sound: state.sound, alpha: state.alpha, btnAlpha: state.btnAlpha,
+      volume: state.volume, soundPack: state.soundPack, blur: state.blur,
+      btnBlur: state.btnBlur, accent: state.accent, clickSize: state.clickSize,
+      particles: state.particles, float: state.float, compact: state.compact,
+      bg: state.bg
+    };
+    state = defaultState();
+    UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
+    PET_DEFS.forEach(p => { state.pets[p.id] = 0; state.petLevels[p.id] = 0; });
+    CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
+    Object.assign(state, keep);
+    petsSig = ''; cardsSig = '';
+    save();
+    update();
+    showToast('Прогресс сброшен');
   });
 
   openPackBtn.addEventListener('click', openCardPack);
 
-  // === ОПОВЕЩЕНИЕ ОБ ОБНОВЛЕНИИ ===
   function checkUpdateBanner() {
     let seen = '';
     try { seen = localStorage.getItem(UPDATE_SEEN_KEY) || ''; } catch (e) {}
@@ -1574,6 +1656,23 @@
     return true;
   }
 
+  // Оффлайн-доход: начисляем при загрузке
+  function applyOfflineIncome() {
+    const last = Number(state.lastSeen) || Date.now();
+    const now = Date.now();
+    const diffSec = Math.max(0, Math.floor((now - last) / 1000));
+    if (diffSec < 60) return; // меньше минуты — не считаем
+    const cappedSec = Math.min(diffSec, OFFLINE_MAX_SEC);
+    const ps = state.auto + totalPetAuto() + totalCardAuto();
+    if (ps <= 0) return;
+    const gain = Math.floor(ps * cappedSec * OFFLINE_EFFICIENCY);
+    if (gain > 0) {
+      state.score += gain;
+      state.offlineCollected += 1;
+      showToast(`🌙 Пока тебя не было: +${fmt(gain)} 💎`);
+    }
+  }
+
   document.getElementById('gateRegister').addEventListener('click', () => {
     const login = document.getElementById('gateLogin').value.trim();
     const pass = document.getElementById('gatePass').value;
@@ -1607,6 +1706,7 @@
     currentUser = login;
     saveSession(login);
     loadAccountState(login);
+    applyOfflineIncome();
     updateAuthUI();
     update();
     applyAllUI();
@@ -1650,6 +1750,7 @@
       const ok = loadAccountState(savedLogin);
       if (ok) {
         currentUser = savedLogin;
+        applyOfflineIncome();
         updateAuthUI();
         update();
         applyAllUI();
