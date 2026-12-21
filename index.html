@@ -10,6 +10,7 @@
     --bg-glow: #14264a;
     --card: rgba(18, 28, 48, 0.72);
     --card-alpha: 0.72;
+    --btn-alpha: 0.85;
     --card-border: rgba(120, 180, 255, 0.18);
     --text: #eaf2ff;
     --muted: #7f95b5;
@@ -109,11 +110,12 @@
   }
   .icon-btn {
     width: 36px; height: 36px; border-radius: 12px;
-    border: 1px solid var(--card-border); background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.12));
     color: var(--text); font-size: 16px; cursor: pointer;
     display: grid; place-items: center; transition: all 0.2s; outline: none;
   }
-  .icon-btn:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+  .icon-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
 
   .panel { display: none; flex: 1; flex-direction: column; }
   .panel.active { display: flex; animation: fadeIn 0.3s ease; }
@@ -132,7 +134,8 @@
 
   .stats {
     display: flex; justify-content: space-around;
-    background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
+    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.12));
+    border: 1px solid var(--card-border);
     border-radius: 16px; padding: 10px 6px; margin-bottom: 16px;
   }
   .stat { display: flex; flex-direction: column; align-items: center; gap: 3px; }
@@ -159,57 +162,68 @@
   body.no-btnblur .click-btn::before { filter: none; opacity: 0.35; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  /* ===== ОБЩИЕ СПИСКИ ===== */
+  .shop-grid, .pets-grid, .cards-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
   .shop-list, .ach-list, .settings-list {
     display: flex; flex-direction: column; gap: 10px;
     max-height: 500px; overflow-y: auto; padding-right: 4px;
   }
+  .shop-grid, .pets-grid, .cards-wrap {
+    max-height: 500px; overflow-y: auto; padding-right: 4px;
+  }
+  .shop-grid::-webkit-scrollbar, .pets-grid::-webkit-scrollbar, .cards-wrap::-webkit-scrollbar,
   .shop-list::-webkit-scrollbar, .ach-list::-webkit-scrollbar, .settings-list::-webkit-scrollbar { width: 5px; }
-  .shop-list::-webkit-scrollbar-thumb, .ach-list::-webkit-scrollbar-thumb, .settings-list::-webkit-scrollbar-thumb { background: rgba(120,180,255,0.3); border-radius: 5px; }
+  .shop-grid::-webkit-scrollbar-thumb, .pets-grid::-webkit-scrollbar-thumb, .cards-wrap::-webkit-scrollbar-thumb,
+  .shop-list::-webkit-scrollbar-thumb, .ach-list::-webkit-scrollbar-thumb, .settings-list::-webkit-scrollbar-thumb {
+    background: rgba(120,180,255,0.3); border-radius: 5px;
+  }
 
+  /* ===== МАГАЗИН (квадратные плитки) ===== */
   .upgrade {
-    position: relative; display: flex; align-items: center; gap: 12px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
-    border: 1px solid var(--card-border); border-radius: 20px;
-    padding: 14px 14px 14px 12px; cursor: pointer; text-align: left; width: 100%; color: var(--text);
-    transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s;
-    outline: none; overflow: hidden;
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 6px; padding: 12px 8px 10px;
+    background: rgba(18, 28, 48, calc(var(--btn-alpha) * 0.55));
+    border: 1px solid var(--card-border); border-radius: 18px;
+    cursor: pointer; width: 100%; color: var(--text);
+    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    outline: none; overflow: hidden; min-height: 150px; justify-content: space-between;
   }
   .upgrade::before {
-    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-    background: linear-gradient(180deg, var(--accent), var(--accent-2)); opacity: 0.85;
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: 0.95;
   }
-  .upgrade:hover:not(:disabled) {
-    transform: translateY(-2px); border-color: rgba(79,195,247,0.55);
-    box-shadow: 0 10px 28px rgba(0,0,0,0.35), 0 0 22px rgba(79,195,247,0.15);
-  }
-  .upgrade:active:not(:disabled) { transform: scale(0.985); border-color: var(--accent); }
-  .upgrade:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.25); }
+  body.light .upgrade { background: rgba(255, 255, 255, var(--btn-alpha)); }
+  .upgrade:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(79,195,247,0.55); }
+  .upgrade:active:not(:disabled) { transform: scale(0.97); border-color: var(--accent); }
+  .upgrade:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.35); }
   .upgrade .u-icon {
-    width: 46px; height: 46px; flex-shrink: 0; display: grid; place-items: center;
+    width: 44px; height: 44px; display: grid; place-items: center;
     font-size: 24px; border-radius: 14px;
     background: radial-gradient(circle at 30% 25%, rgba(79,195,247,0.35), rgba(124,108,255,0.18));
     border: 1px solid rgba(120,180,255,0.25);
   }
-  .upgrade .left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-  .upgrade .name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .upgrade .desc { font-size: 11.5px; color: var(--muted); }
-  .upgrade .count { font-size: 10.5px; color: var(--accent); font-weight: 600; }
-  .upgrade .count:empty { display: none; }
+  .upgrade .name { font-weight: 700; font-size: 12px; line-height: 1.2; }
+  .upgrade .desc { font-size: 10px; color: var(--muted); line-height: 1.2; }
+  .upgrade .count { font-size: 9.5px; color: var(--accent); font-weight: 700; min-height: 12px; }
   .upgrade .price {
-    flex-shrink: 0; font-weight: 800; font-size: 14px; color: #1a1300;
+    width: 100%; font-weight: 800; font-size: 12px; color: #1a1300;
     background: linear-gradient(135deg, #ffd166, #ff9f43);
-    padding: 8px 12px; border-radius: 12px; white-space: nowrap;
+    padding: 6px 8px; border-radius: 10px; white-space: nowrap;
   }
-  .upgrade:disabled .price { background: rgba(255,255,255,0.1); color: var(--muted); }
-  .upgrade .price::after { content: ' 💎'; font-size: 11px; }
+  .upgrade:disabled .price { background: rgba(255,255,255,0.12); color: var(--muted); }
+  .upgrade .price::after { content: ' 💎'; font-size: 10px; }
 
   .ach {
     display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-    border-radius: 16px; background: rgba(255,255,255,0.045);
+    border-radius: 16px;
+    background: rgba(18, 28, 48, calc(var(--btn-alpha) * 0.55));
     border: 1px solid var(--card-border);
   }
+  body.light .ach { background: rgba(255,255,255,var(--btn-alpha)); }
   .ach.unlocked {
-    background: linear-gradient(135deg, rgba(67,233,123,0.14), rgba(79,195,247,0.1));
+    background: linear-gradient(135deg, rgba(67,233,123,0.18), rgba(79,195,247,0.12));
     border-color: rgba(67,233,123,0.5);
   }
   .ach .icon { font-size: 22px; }
@@ -218,87 +232,63 @@
   .ach .info small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
   .ach .reward { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
 
-  /* ===== ПЕТЫ (квадратные карточки) ===== */
-  .pets-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
-    max-height: 500px; overflow-y: auto; padding-right: 4px;
-  }
-  .pets-grid::-webkit-scrollbar { width: 5px; }
-  .pets-grid::-webkit-scrollbar-thumb { background: rgba(120,180,255,0.3); border-radius: 5px; }
-
+  /* ===== ПЕТЫ (квадратные плитки) ===== */
   .pet-card {
     position: relative; display: flex; flex-direction: column; align-items: center;
     text-align: center; gap: 5px; padding: 12px 8px 10px;
-    background: rgba(255,255,255,0.045); border: 1px solid var(--card-border);
-    border-radius: 18px; overflow: hidden;
+    background: rgba(18, 28, 48, calc(var(--btn-alpha) * 0.55));
+    border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden;
   }
-  .pet-card::before {
-    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; opacity: 0.95;
-  }
+  body.light .pet-card { background: rgba(255,255,255,var(--btn-alpha)); }
+  .pet-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; opacity: 0.95; }
   .pet-card.rarity-common::before { background: #90a4ae; }
   .pet-card.rarity-rare::before { background: #4fc3f7; }
   .pet-card.rarity-epic::before { background: #b388ff; }
   .pet-card.rarity-legend::before { background: #ffd166; }
   .pet-card.rarity-mythic::before { background: linear-gradient(90deg, #ff6ec7, #ff9f43); }
-  .pet-card.owned { border-color: rgba(67,233,123,0.45); background: linear-gradient(135deg, rgba(67,233,123,0.1), rgba(79,195,247,0.06)); }
-
+  .pet-card.owned { border-color: rgba(67,233,123,0.45); background: linear-gradient(135deg, rgba(67,233,123,0.14), rgba(79,195,247,0.08)); }
   .pet-card .p-icon {
-    width: 48px; height: 48px; display: grid; place-items: center;
-    font-size: 26px; border-radius: 14px;
+    width: 46px; height: 46px; display: grid; place-items: center;
+    font-size: 25px; border-radius: 14px;
     background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
     border: 1px solid rgba(120,180,255,0.22);
   }
-  .pet-card .p-name { font-weight: 700; font-size: 12.5px; }
-  .pet-card .p-rarity { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; }
+  .pet-card .p-name { font-weight: 700; font-size: 12px; }
+  .pet-card .p-rarity { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; }
   .rarity-common .p-rarity { color: #90a4ae; }
   .rarity-rare .p-rarity { color: #4fc3f7; }
   .rarity-epic .p-rarity { color: #b388ff; }
   .rarity-legend .p-rarity { color: #ffd166; }
   .rarity-mythic .p-rarity { color: #ff6ec7; }
-  .pet-card .p-bonus { font-size: 10px; color: var(--green); font-weight: 600; line-height: 1.25; }
+  .pet-card .p-bonus { font-size: 9.5px; color: var(--green); font-weight: 600; line-height: 1.25; }
   .pet-card .p-level {
-    font-size: 9.5px; color: var(--accent); font-weight: 700;
+    font-size: 9px; color: var(--accent); font-weight: 700;
     padding: 2px 6px; border-radius: 8px; background: rgba(79,195,247,0.12);
   }
-
   .pet-card .p-buy, .pet-card .p-upgrade {
     width: 100%; padding: 7px 6px; border-radius: 11px; border: none;
-    font-weight: 800; font-size: 11.5px; cursor: pointer;
-    outline: none; white-space: nowrap;
+    font-weight: 800; font-size: 11px; cursor: pointer; outline: none; white-space: nowrap;
   }
-  .pet-card .p-buy {
-    color: #1a1300;
-    background: linear-gradient(135deg, #ffd166, #ff9f43);
-  }
-  .pet-card .p-buy:disabled {
-    background: rgba(255,255,255,0.1); color: var(--muted); cursor: not-allowed;
-  }
+  .pet-card .p-buy { color: #1a1300; background: linear-gradient(135deg, #ffd166, #ff9f43); }
+  .pet-card .p-buy:disabled { background: rgba(255,255,255,0.12); color: var(--muted); cursor: not-allowed; }
   .pet-card .p-buy::after { content: ' 💎'; font-size: 9px; }
-
-  .pet-card .p-upgrade {
-    color: #fff;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  }
-  .pet-card .p-upgrade:disabled {
-    opacity: 0.42; cursor: not-allowed; filter: grayscale(0.3);
-  }
+  .pet-card .p-upgrade { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .pet-card .p-upgrade:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.3); }
   .pet-card .p-upgrade::after { content: ' 💎'; font-size: 9px; }
   .pet-card .p-upgrade.max { opacity: 0.7; cursor: default; }
 
-  /* ===== КАРТОЧКИ (квадратная сетка) ===== */
+  /* ===== КАРТОЧКИ ===== */
   .cards-wrap {
     display: flex; flex-direction: column; gap: 12px;
     max-height: 500px; overflow-y: auto; padding-right: 4px;
   }
-  .cards-wrap::-webkit-scrollbar { width: 5px; }
-  .cards-wrap::-webkit-scrollbar-thumb { background: rgba(120,180,255,0.3); border-radius: 5px; }
-
   .pack-box {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 14px; border-radius: 20px;
-    background: linear-gradient(135deg, rgba(124,108,255,0.22), rgba(79,195,247,0.14));
+    background: rgba(18, 28, 48, calc(var(--btn-alpha) * 0.6));
     border: 1px solid rgba(124,108,255,0.45);
   }
+  body.light .pack-box { background: rgba(255,255,255,var(--btn-alpha)); }
   .pack-box .pk-info { flex: 1; }
   .pack-box .pk-title { font-weight: 800; font-size: 14px; }
   .pack-box .pk-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
@@ -311,14 +301,15 @@
   .pack-box .pk-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.3); }
   .pack-box .pk-btn::after { content: ' 💎'; font-size: 11px; }
 
-  .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .card-item {
     position: relative; border-radius: 16px; padding: 12px 8px;
-    background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
+    background: rgba(18, 28, 48, calc(var(--btn-alpha) * 0.55));
+    border: 1px solid var(--card-border);
     display: flex; flex-direction: column; align-items: center; gap: 5px;
     text-align: center; min-height: 128px; justify-content: center;
   }
-  .card-item.owned { background: linear-gradient(135deg, rgba(79,195,247,0.16), rgba(124,108,255,0.12)); }
+  body.light .card-item { background: rgba(255,255,255,var(--btn-alpha)); }
+  .card-item.owned { background: linear-gradient(135deg, rgba(79,195,247,0.2), rgba(124,108,255,0.14)); }
   .card-item.rarity-common { border-color: rgba(144,164,174,0.5); }
   .card-item.rarity-rare { border-color: rgba(79,195,247,0.55); }
   .card-item.rarity-epic { border-color: rgba(179,136,255,0.6); }
@@ -333,17 +324,21 @@
 
   .set-bonus {
     text-align: center; font-size: 11.5px; color: var(--muted);
-    padding: 10px; border-radius: 14px; background: rgba(255,255,255,0.05);
+    padding: 10px; border-radius: 14px;
+    background: rgba(18, 28, 48, calc(var(--btn-alpha) * 0.55));
     border: 1px solid var(--card-border);
   }
+  body.light .set-bonus { background: rgba(255,255,255,var(--btn-alpha)); }
   .set-bonus b { color: var(--accent); }
 
   .setting-item {
     display: flex; justify-content: space-between; align-items: center;
     padding: 14px 16px; border-radius: 16px;
-    background: rgba(255,255,255,0.045); border: 1px solid var(--card-border);
+    background: rgba(18, 28, 48, calc(var(--btn-alpha) * 0.55));
+    border: 1px solid var(--card-border);
     font-size: 13.5px; gap: 10px;
   }
+  body.light .setting-item { background: rgba(255,255,255,var(--btn-alpha)); }
   .setting-item .label { display: flex; flex-direction: column; gap: 2px; }
   .setting-item .label b { font-weight: 700; }
   .setting-item .label small { font-size: 11px; color: var(--muted); }
@@ -362,9 +357,9 @@
 
   .settings-btn {
     padding: 8px 14px; border-radius: 12px; border: 1px solid var(--card-border);
-    background: rgba(255,255,255,0.06); color: var(--text);
-    font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s;
-    outline: none; white-space: nowrap;
+    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
+    color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; outline: none; white-space: nowrap;
   }
   .settings-btn:active { background: rgba(79,195,247,0.25); border-color: var(--accent); }
   .settings-btn.danger { color: #ff5252; border-color: rgba(255,82,82,0.4); }
@@ -377,8 +372,9 @@
   .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .preset-btn {
     padding: 10px; border-radius: 12px; border: 1px solid var(--card-border);
-    background: rgba(255,255,255,0.05); color: var(--text);
-    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; outline: none;
+    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
+    color: var(--text); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; outline: none;
   }
   .preset-btn.active {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -386,14 +382,21 @@
   }
   .preset-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
 
+  /* ===== НОВАЯ КНОПКА НАЗАД (как на фото) ===== */
   .back-btn {
-    width: 36px; height: 36px; border-radius: 12px;
-    border: 1px solid var(--card-border); background: rgba(255,255,255,0.06);
-    color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer;
-    outline: none; display: grid; place-items: center; transition: all 0.2s;
-    margin-bottom: 12px; padding: 0;
+    width: 42px; height: 42px; border-radius: 14px;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
+    color: var(--text); cursor: pointer;
+    display: grid; place-items: center; transition: all 0.2s;
+    margin-bottom: 12px; padding: 0; outline: none;
   }
-  .back-btn:active { background: rgba(79,195,247,0.25); border-color: var(--accent); }
+  .back-btn svg {
+    width: 22px; height: 22px; fill: none;
+    stroke: var(--text); stroke-width: 2.6;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .back-btn:active { background: rgba(79,195,247,0.25); border-color: var(--accent); transform: scale(0.95); }
 
   .fab {
     position: fixed; right: 22px; bottom: 22px;
@@ -414,18 +417,21 @@
   }
   .menu-overlay.open { display: flex; animation: fadeIn 0.25s ease; }
   .menu-card {
-    background: var(--card); border: 1px solid var(--card-border);
+    background: rgba(18, 28, 48, calc(var(--btn-alpha) * 0.9));
+    border: 1px solid var(--card-border);
     border-radius: 24px; width: 100%; max-width: 360px; padding: 22px 18px;
     box-shadow: 0 24px 70px rgba(0,0,0,0.7);
     display: flex; flex-direction: column; gap: 10px;
     text-align: center; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   }
+  body.light .menu-card { background: rgba(255,255,255,var(--btn-alpha)); }
   body.no-bgblur .menu-card { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .menu-card h2 { font-size: 16px; margin-bottom: 8px; color: var(--gold); }
   .menu-item {
     padding: 14px; border-radius: 14px; border: 1px solid var(--card-border);
-    background: rgba(255,255,255,0.05); color: var(--text);
-    font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.18s; outline: none;
+    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
+    color: var(--text); font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s; outline: none;
   }
   .menu-item:hover { background: rgba(79,195,247,0.18); border-color: var(--accent); }
   .menu-item.active {
@@ -526,17 +532,23 @@
     </div>
 
     <div class="panel" id="panel-shop">
-      <button class="back-btn" data-back title="Назад">←</button>
-      <div class="shop-list" id="shopPanel"></div>
+      <button class="back-btn" data-back title="Назад">
+        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <div class="shop-grid" id="shopPanel"></div>
     </div>
 
     <div class="panel" id="panel-ach">
-      <button class="back-btn" data-back title="Назад">←</button>
+      <button class="back-btn" data-back title="Назад">
+        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
       <div class="ach-list" id="achPanel"></div>
     </div>
 
     <div class="panel" id="panel-cards">
-      <button class="back-btn" data-back title="Назад">←</button>
+      <button class="back-btn" data-back title="Назад">
+        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
       <div class="cards-wrap">
         <div class="pack-box">
           <div class="pk-info">
@@ -551,12 +563,16 @@
     </div>
 
     <div class="panel" id="panel-pets">
-      <button class="back-btn" data-back title="Назад">←</button>
+      <button class="back-btn" data-back title="Назад">
+        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
       <div class="pets-grid" id="petsList"></div>
     </div>
 
     <div class="panel" id="panel-settings">
-      <button class="back-btn" data-back title="Назад">←</button>
+      <button class="back-btn" data-back title="Назад">
+        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
       <div class="settings-list">
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
           <div class="label" style="margin-bottom:6px;">
@@ -579,7 +595,7 @@
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
           <div class="label"><b>🎨 Акцентный цвет</b><small>Цвет кнопок и подсветки</small></div>
-          <div class="preset-grid cols3" style="grid-template-columns:1fr 1fr;">
+          <div class="preset-grid">
             <button class="preset-btn active" data-accent="blue">Голубой</button>
             <button class="preset-btn" data-accent="purple">Фиолетовый</button>
             <button class="preset-btn" data-accent="green">Зелёный</button>
@@ -632,7 +648,7 @@
         </div>
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🔵 Прозрачность панели</b><small>Сделай панель прозрачнее</small></div>
+          <div class="label"><b>🔵 Прозрачность панели</b><small>Фон основной панели игры</small></div>
           <div class="range-row">
             <input type="range" id="alphaRange" min="0" max="100" step="1" value="72">
             <span class="range-val" id="alphaVal">72%</span>
@@ -640,8 +656,16 @@
         </div>
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
+          <div class="label"><b>🔘 Прозрачность кнопок</b><small>Карточки магазина, петов, карточек</small></div>
+          <div class="range-row">
+            <input type="range" id="btnAlphaRange" min="0" max="100" step="1" value="85">
+            <span class="range-val" id="btnAlphaVal">85%</span>
+          </div>
+        </div>
+
+        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
           <div class="label"><b>💎 Размер кнопки клика</b><small>Маленькая / средняя / большая</small></div>
-          <div class="preset-grid cols3" style="grid-template-columns:1fr 1fr 1fr;">
+          <div class="preset-grid cols3">
             <button class="preset-btn" data-size="small">Маленькая</button>
             <button class="preset-btn active" data-size="medium">Средняя</button>
             <button class="preset-btn" data-size="big">Большая</button>
@@ -688,7 +712,7 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  const SAVE_KEY = 'diamond_clicker_v11';
+  const SAVE_KEY = 'diamond_clicker_v12';
   const SESSION_KEY = 'diamond_clicker_session';
   const ACCOUNTS_KEY = 'diamond_clicker_accounts';
   const BG_KEY = 'diamond_clicker_bg';
@@ -717,12 +741,12 @@
   ];
 
   const PET_DEFS = [
-    { id: 'cat', icon: '🐱', name: 'Котёнок', rarity: 'common', rarityName: 'Обычный', price: 150, upPrice: 100, upGrowth: 1.5, desc: 'Мурлычет и помогает кликать', perClick: 1, auto: 0 },
-    { id: 'dog', icon: '🐶', name: 'Щенок', rarity: 'common', rarityName: 'Обычный', price: 250, upPrice: 150, upGrowth: 1.5, desc: 'Верный помощник', perClick: 0, auto: 1 },
-    { id: 'fox', icon: '🦊', name: 'Лисёнок', rarity: 'rare', rarityName: 'Редкий', price: 1000, upPrice: 600, upGrowth: 1.55, desc: 'Хитрый и быстрый', perClick: 3, auto: 2 },
-    { id: 'owl', icon: '🦉', name: 'Сова', rarity: 'epic', rarityName: 'Эпический', price: 5000, upPrice: 3000, upGrowth: 1.6, desc: 'Мудрая ночная охотница', perClick: 8, auto: 8 },
-    { id: 'dragon', icon: '🐉', name: 'Дракончик', rarity: 'legend', rarityName: 'Легендарный', price: 25000, upPrice: 15000, upGrowth: 1.65, desc: 'Дышит алмазным огнём', perClick: 25, auto: 25 },
-    { id: 'phoenix', icon: '🔥', name: 'Феникс', rarity: 'mythic', rarityName: 'Мифический', price: 100000, upPrice: 60000, upGrowth: 1.7, desc: 'Возрождается из пепла', perClick: 80, auto: 80 },
+    { id: 'cat', icon: '🐱', name: 'Котёнок', rarity: 'common', rarityName: 'Обычный', price: 150, upPrice: 100, upGrowth: 1.5, desc: 'Мурлычет', perClick: 1, auto: 0 },
+    { id: 'dog', icon: '🐶', name: 'Щенок', rarity: 'common', rarityName: 'Обычный', price: 250, upPrice: 150, upGrowth: 1.5, desc: 'Верный', perClick: 0, auto: 1 },
+    { id: 'fox', icon: '🦊', name: 'Лисёнок', rarity: 'rare', rarityName: 'Редкий', price: 1000, upPrice: 600, upGrowth: 1.55, desc: 'Быстрый', perClick: 3, auto: 2 },
+    { id: 'owl', icon: '🦉', name: 'Сова', rarity: 'epic', rarityName: 'Эпический', price: 5000, upPrice: 3000, upGrowth: 1.6, desc: 'Мудрая', perClick: 8, auto: 8 },
+    { id: 'dragon', icon: '🐉', name: 'Дракончик', rarity: 'legend', rarityName: 'Легендарный', price: 25000, upPrice: 15000, upGrowth: 1.65, desc: 'Огненный', perClick: 25, auto: 25 },
+    { id: 'phoenix', icon: '🔥', name: 'Феникс', rarity: 'mythic', rarityName: 'Мифический', price: 100000, upPrice: 60000, upGrowth: 1.7, desc: 'Из пепла', perClick: 80, auto: 80 },
   ];
   const PET_MAX_LEVEL = 10;
 
@@ -740,7 +764,7 @@
   function defaultState() {
     return {
       score: 0, perClick: 1, auto: 0, totalClicks: 0,
-      counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.72,
+      counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.72, btnAlpha: 0.85,
       volume: 0.6, soundPack: 'crystal', blur: true, btnBlur: true,
       accent: 'blue', clickSize: 'medium', particles: true, float: true, compact: false,
       pets: {}, petLevels: {}, cards: {}
@@ -780,6 +804,7 @@
       s.sound = saved.sound !== false;
       s.bg = typeof saved.bg === 'string' ? saved.bg : '';
       s.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.72;
+      s.btnAlpha = typeof saved.btnAlpha === 'number' ? saved.btnAlpha : 0.85;
       s.volume = typeof saved.volume === 'number' ? saved.volume : 0.6;
       s.soundPack = saved.soundPack || 'crystal';
       s.blur = saved.blur !== false;
@@ -861,6 +886,13 @@
     if (r) r.value = Math.round(state.alpha * 100);
     if (v) v.textContent = Math.round(state.alpha * 100) + '%';
   }
+  function applyBtnAlpha() {
+    document.documentElement.style.setProperty('--btn-alpha', state.btnAlpha);
+    const r = document.getElementById('btnAlphaRange');
+    const v = document.getElementById('btnAlphaVal');
+    if (r) r.value = Math.round(state.btnAlpha * 100);
+    if (v) v.textContent = Math.round(state.btnAlpha * 100) + '%';
+  }
   function applyVolume() {
     const r = document.getElementById('volumeRange');
     const v = document.getElementById('volumeVal');
@@ -898,7 +930,7 @@
 
   function applyAllUI() {
     applyTheme(); applyAccent(); applyBg(); applyBlur(); applyBtnBlur();
-    applyAlpha(); applyVolume(); applySoundPack(); applySoundBtn();
+    applyAlpha(); applyBtnAlpha(); applyVolume(); applySoundPack(); applySoundBtn();
     applyClickSize(); applyMiscToggles();
   }
 
@@ -913,19 +945,10 @@
   }
   function petClickBonus(def) { return Math.round(def.perClick * petMult(def)); }
   function petAutoBonus(def) { return Math.round(def.auto * petMult(def)); }
-
-  function totalPetClick() {
-    return PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? petClickBonus(p) : 0), 0);
-  }
-  function totalPetAuto() {
-    return PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? petAutoBonus(p) : 0), 0);
-  }
-  function totalCardClick() {
-    return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.perClick : 0), 0);
-  }
-  function totalCardAuto() {
-    return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.auto : 0), 0);
-  }
+  function totalPetClick() { return PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? petClickBonus(p) : 0), 0); }
+  function totalPetAuto() { return PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? petAutoBonus(p) : 0), 0); }
+  function totalCardClick() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.perClick : 0), 0); }
+  function totalCardAuto() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.auto : 0), 0); }
 
   const scoreEl = document.getElementById('score');
   const perClickEl = document.getElementById('perClick');
@@ -1034,11 +1057,9 @@
     btn.dataset.id = def.id;
     btn.innerHTML = `
       <span class="u-icon">${def.icon}</span>
-      <div class="left">
-        <span class="name">${def.name}</span>
-        <span class="desc">${def.desc}</span>
-        <span class="count" data-count></span>
-      </div>
+      <span class="name">${def.name}</span>
+      <span class="desc">${def.desc}</span>
+      <span class="count" data-count></span>
       <span class="price" data-price></span>
     `;
     btn.addEventListener('click', () => buyUpgrade(def.id));
@@ -1413,10 +1434,15 @@
     applyAlpha(); save();
   });
 
+  document.getElementById('btnAlphaRange').addEventListener('input', (e) => {
+    state.btnAlpha = Number(e.target.value) / 100;
+    applyBtnAlpha(); save();
+  });
+
   document.getElementById('reset').addEventListener('click', () => {
     if (confirm('Точно сбросить весь прогресс (включая петов, уровни и карточки)?')) {
       const keep = {
-        theme: state.theme, sound: state.sound, alpha: state.alpha,
+        theme: state.theme, sound: state.sound, alpha: state.alpha, btnAlpha: state.btnAlpha,
         volume: state.volume, soundPack: state.soundPack, blur: state.blur,
         btnBlur: state.btnBlur, accent: state.accent, clickSize: state.clickSize,
         particles: state.particles, float: state.float, compact: state.compact,
