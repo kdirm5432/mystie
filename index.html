@@ -723,27 +723,35 @@
     } catch (e) {}
   }
 
+  function fillDefaults(saved) {
+    const s = defaultState();
+    UPGRADE_DEFS.forEach(u => { s.counts[u.id] = 0; });
+    PET_DEFS.forEach(p => { s.pets[p.id] = 0; });
+    CARD_DEFS.forEach(c => { s.cards[c.id] = 0; });
+    if (saved && typeof saved === 'object') {
+      s.score = Number(saved.score) || 0;
+      s.perClick = Number(saved.perClick) || 1;
+      s.auto = Number(saved.auto) || 0;
+      s.totalClicks = Number(saved.totalClicks) || 0;
+      s.unlocked = Array.isArray(saved.unlocked) ? saved.unlocked : [];
+      s.theme = saved.theme === 'light' ? 'light' : 'dark';
+      s.sound = saved.sound !== false;
+      s.bg = typeof saved.bg === 'string' ? saved.bg : '';
+      s.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.72;
+      s.volume = typeof saved.volume === 'number' ? saved.volume : 0.6;
+      s.soundPack = saved.soundPack || 'crystal';
+      s.blur = saved.blur !== false;
+      UPGRADE_DEFS.forEach(u => { s.counts[u.id] = Number(saved.counts && saved.counts[u.id]) || 0; });
+      PET_DEFS.forEach(p => { s.pets[p.id] = Number(saved.pets && saved.pets[p.id]) || 0; });
+      CARD_DEFS.forEach(c => { s.cards[c.id] = Number(saved.cards && saved.cards[c.id]) || 0; });
+    }
+    return s;
+  }
+
   function loadProgress() {
     try {
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-      if (saved && typeof saved === 'object') {
-        state = defaultState();
-        state.score = Number(saved.score) || 0;
-        state.perClick = Number(saved.perClick) || 1;
-        state.auto = Number(saved.auto) || 0;
-        state.totalClicks = Number(saved.totalClicks) || 0;
-        state.unlocked = Array.isArray(saved.unlocked) ? saved.unlocked : [];
-        state.theme = saved.theme === 'light' ? 'light' : 'dark';
-        state.sound = saved.sound !== false;
-        state.bg = typeof saved.bg === 'string' ? saved.bg : '';
-        state.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.72;
-        state.volume = typeof saved.volume === 'number' ? saved.volume : 0.6;
-        state.soundPack = saved.soundPack || 'crystal';
-        state.blur = saved.blur !== false;
-        UPGRADE_DEFS.forEach(u => { state.counts[u.id] = Number(saved.counts && saved.counts[u.id]) || 0; });
-        PET_DEFS.forEach(p => { state.pets[p.id] = Number(saved.pets && saved.pets[p.id]) || 0; });
-        CARD_DEFS.forEach(c => { state.cards[c.id] = Number(saved.cards && saved.cards[c.id]) || 0; });
-      }
+      if (saved) state = fillDefaults(saved);
     } catch (e) {}
     loadBg();
   }
@@ -791,8 +799,16 @@
       btn.classList.toggle('active', btn.dataset.sound === state.soundPack);
     });
   }
+  function applySoundBtn() {
+    const btn = document.getElementById('soundBtn');
+    if (btn) btn.textContent = state.sound ? '🔊' : '🔇';
+    const st = document.getElementById('soundToggle');
+    if (st) st.classList.toggle('on', state.sound);
+  }
 
-  applyTheme(); applyBg(); applyBlur(); applyAlpha(); applyVolume(); applySoundPack();
+  function applyAllUI() {
+    applyTheme(); applyBg(); applyBlur(); applyAlpha(); applyVolume(); applySoundPack(); applySoundBtn();
+  }
 
   const priceOf = (def) => Math.floor(def.base * Math.pow(def.growth, state.counts[def.id]));
   const scoreEl = document.getElementById('score');
@@ -989,7 +1005,21 @@
     openPackBtn.disabled = state.score < 150;
   }
 
-  function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+  function persistAccount() {
+    if (!currentUser) return;
+    try {
+      const accounts = getAccounts();
+      if (accounts[currentUser]) {
+        accounts[currentUser].state = { ...state, bg: '' };
+        setAccounts(accounts);
+      }
+    } catch (e) {}
+  }
+
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+    persistAccount();
+  }
 
   function showToast(text) {
     toastEl.textContent = text;
@@ -1184,16 +1214,14 @@
 
   document.getElementById('soundToggle').addEventListener('click', () => {
     state.sound = !state.sound;
-    document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
-    document.getElementById('soundToggle').classList.toggle('on', state.sound);
+    applySoundBtn();
     if (state.sound) playClickSound();
     save();
   });
 
   document.getElementById('soundBtn').addEventListener('click', () => {
     state.sound = !state.sound;
-    document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
-    document.getElementById('soundToggle').classList.toggle('on', state.sound);
+    applySoundBtn();
     if (state.sound) playClickSound();
     save();
   });
@@ -1232,20 +1260,17 @@
 
   document.getElementById('reset').addEventListener('click', () => {
     if (confirm('Точно сбросить весь прогресс (включая петов и карточки)?')) {
-      state.score = 0; state.perClick = 1; state.auto = 0;
-      state.totalClicks = 0; state.unlocked = [];
-      UPGRADE_DEFS.forEach(u => state.counts[u.id] = 0);
-      PET_DEFS.forEach(p => state.pets[p.id] = 0);
-      CARD_DEFS.forEach(c => state.cards[c.id] = 0);
-      // НЕ трогаем фон при сбросе прогресса
+      const keep = {
+        theme: state.theme, sound: state.sound, alpha: state.alpha,
+        volume: state.volume, soundPack: state.soundPack, blur: state.blur,
+        bg: state.bg
+      };
+      state = defaultState();
+      UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
+      PET_DEFS.forEach(p => { state.pets[p.id] = 0; });
+      CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
+      Object.assign(state, keep);
       save();
-      if (currentUser) {
-        const accounts = getAccounts();
-        if (accounts[currentUser]) {
-          accounts[currentUser].state = { ...state, bg: '' };
-          setAccounts(accounts);
-        }
-      }
       update();
       showToast('Прогресс сброшен');
     }
@@ -1313,6 +1338,15 @@
     } catch (e) { return null; }
   }
 
+  function loadAccountState(login) {
+    const accounts = getAccounts();
+    const acc = accounts[login];
+    if (!acc) return false;
+    state = fillDefaults(acc.state || {});
+    loadBg();
+    return true;
+  }
+
   document.getElementById('gateRegister').addEventListener('click', () => {
     const login = document.getElementById('gateLogin').value.trim();
     const pass = document.getElementById('gatePass').value;
@@ -1327,7 +1361,11 @@
     updateAuthUI();
     setGateStatus('Аккаунт создан!', 'ok');
     showToast('Аккаунт создан');
-    setTimeout(showGame, 500);
+    setTimeout(() => {
+      update();
+      applyAllUI();
+      showGame();
+    }, 300);
   });
 
   document.getElementById('gateLoginBtn').addEventListener('click', () => {
@@ -1339,27 +1377,15 @@
     if (!acc) return setGateStatus('Аккаунт не найден', 'err');
     if (acc.pass !== hash(pass)) return setGateStatus('Неверный пароль', 'err');
 
-    state = defaultState();
-    UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
-    PET_DEFS.forEach(p => { state.pets[p.id] = 0; });
-    CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
-    if (acc.state) {
-      Object.assign(state, acc.state);
-      UPGRADE_DEFS.forEach(u => { if (state.counts[u.id] == null) state.counts[u.id] = 0; });
-      PET_DEFS.forEach(p => { if (state.pets[p.id] == null) state.pets[p.id] = 0; });
-      CARD_DEFS.forEach(c => { if (state.cards[c.id] == null) state.cards[c.id] = 0; });
-    }
-    loadBg();
-    save();
-
     currentUser = login;
     saveSession(login);
+    loadAccountState(login);
     updateAuthUI();
     update();
-    applyTheme(); applyBg(); applyBlur(); applyAlpha(); applyVolume(); applySoundPack();
+    applyAllUI();
     setGateStatus('Вход выполнен', 'ok');
     showToast('Прогресс загружен');
-    setTimeout(showGame, 500);
+    setTimeout(showGame, 300);
   });
 
   document.getElementById('gatePass').addEventListener('keydown', (e) => {
@@ -1371,31 +1397,18 @@
 
   document.getElementById('authSync').addEventListener('click', () => {
     if (!currentUser) return;
-    const accounts = getAccounts();
-    if (!accounts[currentUser]) return;
-    accounts[currentUser].state = { ...state, bg: '' };
-    setAccounts(accounts);
+    persistAccount();
     showToast('Прогресс сохранён в аккаунт');
   });
 
   document.getElementById('authLogout').addEventListener('click', () => {
-    if (currentUser) {
-      const accounts = getAccounts();
-      if (accounts[currentUser]) {
-        accounts[currentUser].state = { ...state, bg: '' };
-        setAccounts(accounts);
-      }
-    }
+    persistAccount();
     currentUser = null;
     clearSession();
     updateAuthUI();
     showToast('Вы вышли из аккаунта');
     showGate();
   });
-
-  document.getElementById('themeToggle').classList.toggle('on', state.theme === 'dark');
-  document.getElementById('soundToggle').classList.toggle('on', state.sound);
-  document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
 
   setInterval(() => {
     if (state.auto > 0 && !gameRoot.classList.contains('hidden')) {
@@ -1407,31 +1420,21 @@
   }, 100);
 
   (function init() {
-    update();
     const savedLogin = loadSession();
     if (savedLogin) {
-      const accounts = getAccounts();
-      if (accounts[savedLogin]) {
+      const ok = loadAccountState(savedLogin);
+      if (ok) {
         currentUser = savedLogin;
-        state = defaultState();
-        UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
-        PET_DEFS.forEach(p => { state.pets[p.id] = 0; });
-        CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
-        if (accounts[savedLogin].state) {
-          Object.assign(state, accounts[savedLogin].state);
-          UPGRADE_DEFS.forEach(u => { if (state.counts[u.id] == null) state.counts[u.id] = 0; });
-          PET_DEFS.forEach(p => { if (state.pets[p.id] == null) state.pets[p.id] = 0; });
-          CARD_DEFS.forEach(c => { if (state.cards[c.id] == null) state.cards[c.id] = 0; });
-        }
-        loadBg();
         updateAuthUI();
         update();
-        applyTheme(); applyBg(); applyBlur(); applyAlpha(); applyVolume(); applySoundPack();
+        applyAllUI();
         showGame();
         return;
       }
       clearSession();
     }
+    update();
+    applyAllUI();
     showGate();
   })();
 </script>
