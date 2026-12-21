@@ -84,7 +84,7 @@
   .auth-gate .auth-btn {
     flex: 1; padding: 13px 14px; border-radius: 14px; border: none;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; outline: none;
+    color: #1a1300; font-size: 14px; font-weight: 700; cursor: pointer; outline: none;
     transition: transform 0.1s;
   }
   .auth-gate .auth-btn:active { transform: scale(0.97); }
@@ -140,23 +140,19 @@
   .stat b { font-size: 14px; color: var(--accent); }
   .stat span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
-  .update-banner {
-    display: none; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 14px; margin-bottom: 12px; border-radius: 16px;
-    background: linear-gradient(135deg, rgba(255,209,102,0.22), rgba(255,159,67,0.18));
-    border: 1px solid rgba(255,209,102,0.55);
-    font-size: 12.5px; color: var(--text);
+  .buff-bar {
+    display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+    min-height: 24px; margin-bottom: 8px;
   }
-  .update-banner.show { display: flex; animation: fadeIn 0.3s ease; }
-  .update-banner .ub-text { flex: 1; line-height: 1.3; }
-  .update-banner .ub-text b { color: var(--gold); }
-  .update-banner .ub-btn {
-    padding: 9px 14px; border-radius: 12px; border: none;
-    font-weight: 800; font-size: 12.5px; cursor: pointer; color: #1a1300;
-    background: linear-gradient(135deg, #ffd166, #ff9f43);
-    outline: none; white-space: nowrap;
+  .buff-chip {
+    display: flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 10px;
+    background: rgba(255,215,0,0.18); border: 1px solid rgba(255,215,0,0.5);
+    font-size: 11px; font-weight: 700; color: var(--gold);
+    animation: fadeIn 0.3s ease;
   }
-  .update-banner .ub-btn:active { transform: scale(0.96); }
+  .buff-chip.boost { background: rgba(0,255,204,0.15); border-color: rgba(0,255,204,0.5); color: var(--green); }
+  .buff-chip.combo { background: rgba(255,107,224,0.15); border-color: rgba(255,107,224,0.5); color: var(--pink); }
 
   .click-area { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
   .click-btn {
@@ -285,46 +281,98 @@
   .pet-card .p-upgrade::after { content: ' 💰'; font-size: 9px; }
   .pet-card .p-upgrade.max { opacity: 0.7; cursor: default; }
 
-  .cards-wrap { display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto; padding-right: 4px; }
-  .pack-box {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 14px; border-radius: 20px;
+  /* ===== КЕЙСЫ / КРУТКА ===== */
+  .cases-wrap { display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto; padding-right: 4px; }
+  .cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .case-card {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 5px; padding: 12px 8px 10px;
     background: rgb(34, 24, 14);
-    border: 1px solid rgba(255,106,0,0.45);
+    border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden;
+    cursor: pointer; transition: transform 0.14s, border-color 0.14s;
   }
-  body.light .pack-box { background: #ffffff; }
-  .pack-box .pk-info { flex: 1; }
-  .pack-box .pk-title { font-weight: 800; font-size: 14px; }
-  .pack-box .pk-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-  .pack-box .pk-btn {
-    padding: 11px 15px; border-radius: 14px; border: none;
-    font-weight: 800; font-size: 13.5px; cursor: pointer; color: #1a1300;
-    background: linear-gradient(135deg, #ffd166, #ff9f43);
-    outline: none; white-space: nowrap;
-  }
-  .pack-box .pk-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.3); }
-  .pack-box .pk-btn::after { content: ' 💰'; font-size: 11px; }
+  body.light .case-card { background: #ffffff; }
+  .case-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .case-card:hover:not(.locked) { transform: translateY(-3px); border-color: rgba(255,106,0,0.6); }
+  .case-card.locked { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+  .case-card .c-icon { font-size: 36px; }
+  .case-card .c-name { font-size: 12px; font-weight: 700; }
+  .case-card .c-price { font-size: 12px; color: var(--gold); font-weight: 800; }
+  .case-card .c-odds { font-size: 9px; color: var(--muted); }
 
-  .card-item {
-    position: relative; border-radius: 16px; padding: 12px 8px;
-    background: rgb(34, 24, 14);
-    border: 1px solid var(--card-border);
-    display: flex; flex-direction: column; align-items: center; gap: 5px;
-    text-align: center; min-height: 128px; justify-content: center;
+  .roulette-wrap {
+    position: relative; overflow: hidden; height: 96px; margin: 8px 0;
+    background: rgba(0,0,0,0.6); border-radius: 12px;
+    border: 1px solid rgba(255,149,0,0.4);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    display: none;
   }
-  body.light .card-item { background: #ffffff; }
-  .card-item.owned { background: linear-gradient(135deg, rgb(48, 30, 14), rgb(70, 40, 10)); }
-  .card-item.rarity-common { border-color: rgba(144,164,174,0.5); }
-  .card-item.rarity-rare { border-color: rgba(79,195,247,0.55); }
-  .card-item.rarity-epic { border-color: rgba(179,136,255,0.6); }
-  .card-item.rarity-legend { border-color: rgba(255,209,102,0.65); }
-  .card-item.rarity-mythic { border-color: rgba(255,110,199,0.7); box-shadow: 0 0 18px rgba(255,110,199,0.22); }
-  .card-item .c-icon { font-size: 32px; filter: grayscale(0.6) opacity(0.5); }
-  .card-item.owned .c-icon { filter: none; }
-  .card-item .c-name { font-size: 11.5px; font-weight: 700; }
-  .card-item .c-rarity { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
-  .card-item .c-bonus { font-size: 10px; color: var(--green); font-weight: 600; }
-  .card-item .c-count { position: absolute; top: 6px; right: 8px; font-size: 10px; font-weight: 800; color: var(--gold); }
+  .roulette-wrap.show { display: block; }
+  .roulette {
+    position: absolute; top: 0; left: 0; height: 100%;
+    display: flex; align-items: center; gap: 8px; padding: 0 8px;
+    transition: transform 4.2s cubic-bezier(.15,.9,.25,1);
+    will-change: transform;
+  }
+  .roulette .item {
+    min-width: 78px; height: 76px; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; text-align: center; padding: 4px; flex-shrink: 0;
+    border: 2px solid #333; background: #1a1a1a; overflow: hidden;
+  }
+  .roulette .item .em { font-size: 24px; }
+  .roulette .item.common { border-color: #6b7280; }
+  .roulette .item.rare { border-color: #3b82f6; box-shadow: 0 0 10px #3b82f6; }
+  .roulette .item.epic { border-color: #a855f7; box-shadow: 0 0 12px #a855f7; }
+  .roulette .item.legend { border-color: #ffd700; box-shadow: 0 0 16px #ffd700; }
+  .roulette .item.mythic { border-color: #ff2bd6; box-shadow: 0 0 20px #ff2bd6; }
+  .roulette-wrap .center-line {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(#ff9500, #ffd700, #ff9500); transform: translateX(-1px);
+    box-shadow: 0 0 12px #ff9500; z-index: 2;
+  }
+  .roulette-wrap .corner {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    color: #ffd700; font-size: 18px; z-index: 2; text-shadow: 0 0 8px #ffd700;
+  }
+  .roulette-wrap .corner.left { left: 8px; }
+  .roulette-wrap .corner.right { right: 8px; }
+
+  .open-btn {
+    width: 100%; padding: 12px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #ffd166, #ff9f43);
+    color: #1a1300; font-weight: 800; font-size: 14px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 1px; transition: transform 0.1s;
+    box-shadow: 0 4px 15px rgba(255,106,0,0.4);
+    display: none; margin-top: 8px;
+  }
+  .open-btn.show { display: block; }
+  .open-btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .open-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .inv-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+  .inv-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 12px;
+    background: rgb(34, 24, 14); border: 1px solid var(--card-border);
+    font-size: 12px;
+  }
+  body.light .inv-row { background: #ffffff; }
+  .inv-row .i-em { font-size: 22px; }
+  .inv-row .i-name { flex: 1; font-weight: 600; }
+  .inv-row .i-rarity { font-size: 9px; font-weight: 700; text-transform: uppercase; }
+  .inv-row .i-price { color: var(--gold); font-weight: 800; }
+  .inv-row .i-sell {
+    padding: 5px 10px; border-radius: 8px; border: none;
+    background: rgba(255,149,0,0.35); color: #fff; font-weight: 700; font-size: 10px; cursor: pointer;
+  }
+  .inv-row .i-sell:hover { background: rgba(255,149,0,0.6); }
+  .inv-row.common .i-rarity { color: #90a4ae; }
+  .inv-row.rare .i-rarity { color: #4fc3f7; }
+  .inv-row.epic .i-rarity { color: #b388ff; }
+  .inv-row.legend .i-rarity { color: #ffd166; }
+  .inv-row.mythic .i-rarity { color: #ff6ec7; }
+  .empty { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 10px; }
 
   .set-bonus {
     text-align: center; font-size: 11.5px; color: var(--muted);
@@ -458,6 +506,14 @@
     0% { opacity: 1; transform: translate(0,0) scale(1); }
     100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
   }
+  .confetti {
+    position: fixed; width: 8px; height: 8px; z-index: 400;
+    pointer-events: none; animation: confettiFall 2s linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(720deg); opacity: 0; }
+  }
 
   .toast {
     position: fixed; top: 22px; left: 50%;
@@ -527,6 +583,7 @@
       <div class="stat"><b id="perSec">0</b><span>в секунду</span></div>
       <div class="stat"><b id="totalClicks">0</b><span>кликов</span></div>
     </div>
+    <div class="buff-bar" id="buffBar"></div>
     <div class="click-area">
       <button class="click-btn" id="clickBtn">👊</button>
     </div>
@@ -551,15 +608,16 @@
       <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
     </button>
     <div class="cards-wrap">
-      <div class="pack-box">
-        <div class="pk-info">
-          <div class="pk-title">🎴 Пак скинов</div>
-          <div class="pk-sub">Случайный скин. Повторы дают бабки.</div>
-        </div>
-        <button class="pk-btn" id="openPack">500</button>
+      <div class="cases-grid" id="casesGrid"></div>
+      <div class="roulette-wrap" id="rouletteWrap">
+        <div class="center-line"></div>
+        <div class="corner left">▶</div>
+        <div class="corner right">◀</div>
+        <div class="roulette" id="roulette"></div>
       </div>
+      <button class="open-btn" id="openBtn" disabled>КРУТИТЬ</button>
       <div class="set-bonus" id="setBonus"></div>
-      <div class="cards-grid" id="cardsGrid"></div>
+      <div class="inv-list" id="invList"></div>
     </div>
   </div>
 
@@ -568,6 +626,15 @@
       <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
     </button>
     <div class="pets-grid" id="petsList"></div>
+  </div>
+
+  <div class="panel" id="panel-prestige">
+    <button class="back-btn" data-back title="Назад">
+      <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <div class="set-bonus" id="prestigeInfo" style="margin-bottom:10px;"></div>
+    <button class="open-btn show" id="prestigeBtn" disabled>ПРЕСТИЖ</button>
+    <div class="set-bonus" style="margin-top:10px;font-size:10px;">Престиж сбрасывает бабки, улучшения, тёлочек и скины, но даёт +5% множитель за очко.</div>
   </div>
 
   <div class="panel" id="panel-settings">
@@ -618,17 +685,7 @@
       </div>
 
       <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-        <div class="label"><b>🎵 Выбор звука</b><small>Нажми, чтобы выбрать эффект</small></div>
-        <div class="preset-grid">
-          <button class="preset-btn active" data-sound="crystal">Кристалл</button>
-          <button class="preset-btn" data-sound="classic">Классика</button>
-          <button class="preset-btn" data-sound="retro">Ретро</button>
-          <button class="preset-btn" data-sound="soft">Мягкий</button>
-        </div>
-      </div>
-
-      <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-        <div class="label" style="margin-bottom:8px;"><b>🖼️ Обои фона</b><small>Загрузи своё изображение</small></div>
+        <div class="label"><b>🖼️ Обои фона</b><small>Загрузи своё изображение</small></div>
         <div style="display:flex;gap:8px;">
           <label class="settings-btn" style="flex:1;text-align:center;cursor:pointer;">
             Выбрать файл
@@ -715,8 +772,9 @@
     <button class="menu-item active" data-tab="game">🎮 Игра</button>
     <button class="menu-item" data-tab="shop">🛒 Магазин</button>
     <button class="menu-item" data-tab="ach">🏆 Достижения</button>
-    <button class="menu-item" data-tab="cards">🃏 Скины</button>
+    <button class="menu-item" data-tab="cards">📦 Кейсы</button>
     <button class="menu-item" data-tab="pets">🐾 Тёлочки</button>
+    <button class="menu-item" data-tab="prestige">⭐ Престиж</button>
     <button class="menu-close" id="menuClose">Закрыть</button>
   </div>
 </div>
@@ -724,14 +782,14 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const SAVE_KEY = 'pacan_clicker_v16';
-  const OLD_SAVE_KEY = 'pacan_clicker_v3';
+  const SAVE_KEY = 'pacan_clicker_v17';
+  const OLD_SAVE_KEY = 'pacan_clicker_v16';
   const SESSION_KEY = 'pacan_clicker_session';
   const ACCOUNTS_KEY = 'pacan_clicker_accounts';
   const BG_KEY = 'pacan_clicker_bg';
   const CLICK_IMG_KEY = 'pacan_clicker_clickimg';
   const UPDATE_SEEN_KEY = 'pacan_clicker_update_seen';
-  const APP_VERSION = 'v16';
+  const APP_VERSION = 'v17';
 
   const CRIT_MULT = 5;
   const OFFLINE_MAX_SEC = 2 * 60 * 60;
@@ -747,20 +805,35 @@
     { id: 'auto3', icon: '🌌', name: 'Ларёк', desc: '+25 💰 в секунду', base: 5000, growth: 1.7, effect: { auto: 25 } },
     { id: 'click4', icon: '👑', name: 'Королевский удар', desc: '+100 к силе клика', base: 20000, growth: 1.75, effect: { perClick: 100 } },
     { id: 'auto4', icon: '🪐', name: 'Нефтевышка', desc: '+100 💰 в секунду', base: 50000, growth: 1.75, effect: { auto: 100 } },
+    { id: 'auto5', icon: '🚀', name: 'Космодром', desc: '+500 💰 в секунду', base: 250000, growth: 1.8, effect: { auto: 500 } },
+    { id: 'click5', icon: '💎', name: 'Алмазный удар', desc: '+500 к силе клика', base: 100000, growth: 1.8, effect: { perClick: 500 } },
   ];
 
   const ACH_DEFS = [
     { id: 'first', icon: '🎯', name: 'Первый удар', desc: 'Сделать 1 клик', check: s => s.totalClicks >= 1, reward: { score: 5, text: '+5 💰' } },
     { id: 'click100', icon: '💯', name: 'Сотня кликов', desc: 'Сделать 100 кликов', check: s => s.totalClicks >= 100, reward: { score: 25, text: '+25 💰' } },
     { id: 'click1000', icon: '🔥', name: 'Тысяча кликов', desc: 'Сделать 1000 кликов', check: s => s.totalClicks >= 1000, reward: { score: 100, text: '+100 💰' } },
+    { id: 'click10000', icon: '⚡', name: 'Клик-бог', desc: 'Сделать 10000 кликов', check: s => s.totalClicks >= 10000, reward: { score: 500, text: '+500 💰' } },
     { id: 'score100', icon: '💰', name: 'Первая сотня', desc: 'Накопить 100 бабок', check: s => s.score >= 100, reward: { perClick: 1, text: '+1 к клику' } },
     { id: 'score10k', icon: '💎', name: 'Богач', desc: 'Накопить 10 000 бабок', check: s => s.score >= 10000, reward: { perClick: 2, text: '+2 к клику' } },
+    { id: 'score1m', icon: '🏆', name: 'Лимон', desc: 'Накопить 1 000 000 бабок', check: s => s.score >= 1000000, reward: { perClick: 10, text: '+10 к клику' } },
     { id: 'auto10', icon: '⚡', name: 'Автоматизация', desc: '10 💰 в секунду', check: s => s.auto >= 10, reward: { auto: 2, text: '+2 💰/сек' } },
     { id: 'auto100', icon: '🏭', name: 'Промышленник', desc: '100 💰 в секунду', check: s => s.auto >= 100, reward: { auto: 5, text: '+5 💰/сек' } },
+    { id: 'auto1000', icon: '🌌', name: 'Магнат', desc: '1000 💰 в секунду', check: s => s.auto >= 1000, reward: { auto: 20, text: '+20 💰/сек' } },
     { id: 'upgrades5', icon: '🛒', name: 'Шопоголик', desc: 'Купить 5 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 5, reward: { score: 50, text: '+50 💰' } },
     { id: 'upgrades20', icon: '🏆', name: 'Магнат', desc: 'Купить 20 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 20, reward: { score: 250, text: '+250 💰' } },
     { id: 'crits10', icon: '💥', name: 'Критический удар', desc: 'Сделать 10 критов', check: s => s.crits >= 10, reward: { perClick: 3, text: '+3 к клику' } },
+    { id: 'crits100', icon: '💥', name: 'Крит-мастер', desc: 'Сделать 100 критов', check: s => s.crits >= 100, reward: { perClick: 10, text: '+10 к клику' } },
     { id: 'returned', icon: '🌙', name: 'Возвращение', desc: 'Получить оффлайн-доход', check: s => s.offlineCollected >= 1, reward: { score: 100, text: '+100 💰' } },
+    { id: 'first_case', icon: '📦', name: 'Лудоман', desc: 'Открыть первый кейс', check: s => s.casesOpened >= 1, reward: { score: 100, text: '+100 💰' } },
+    { id: 'cases_10', icon: '🎰', name: 'Кейс-мастер', desc: 'Открыть 10 кейсов', check: s => s.casesOpened >= 10, reward: { score: 500, text: '+500 💰' } },
+    { id: 'cases_50', icon: '🎲', name: 'Азартный', desc: 'Открыть 50 кейсов', check: s => s.casesOpened >= 50, reward: { score: 2500, text: '+2500 💰' } },
+    { id: 'rare_drop', icon: '💙', name: 'Синий дроп', desc: 'Выбить Rare скин', check: s => s.inventory.some(i => i.rarity === 'rare'), reward: { score: 200, text: '+200 💰' } },
+    { id: 'epic_drop', icon: '💜', name: 'Фиолет', desc: 'Выбить Epic скин', check: s => s.inventory.some(i => i.rarity === 'epic'), reward: { score: 1000, text: '+1000 💰' } },
+    { id: 'legend_drop', icon: '💛', name: 'Легенда', desc: 'Выбить Legend скин', check: s => s.inventory.some(i => i.rarity === 'legend'), reward: { score: 5000, text: '+5000 💰' } },
+    { id: 'mythic_drop', icon: '💗', name: 'Мифик!', desc: 'Выбить Mythic скин', check: s => s.inventory.some(i => i.rarity === 'mythic'), reward: { score: 25000, text: '+25000 💰' } },
+    { id: 'prestige_1', icon: '⭐', name: 'Новая жизнь', desc: 'Первый престиж', check: s => s.prestigeCount >= 1, reward: { score: 1000, text: '+1000 💰' } },
+    { id: 'prestige_5', icon: '🌟', name: 'Цикличный', desc: '5 престижей', check: s => s.prestigeCount >= 5, reward: { score: 10000, text: '+10000 💰' } },
   ];
 
   const PET_DEFS = [
@@ -769,37 +842,74 @@
     { id: 'zvezda', icon: '👩‍🎤', name: 'Звезда сцены', rarity: 'rare', rarityName: 'Редкая', price: 1000, upPrice: 600, upGrowth: 1.55, desc: 'Сияет', perClick: 3, auto: 2, crit: 0.01 },
     { id: 'steward', icon: '👩‍✈️', name: 'Стюардесса', rarity: 'epic', rarityName: 'Эпическая', price: 5000, upPrice: 3000, upGrowth: 1.6, desc: 'Высоко', perClick: 8, auto: 8, crit: 0.02 },
     { id: 'biznes', icon: '👩‍💼', name: 'Бизнес-леди', rarity: 'legend', rarityName: 'Легендарная', price: 25000, upPrice: 15000, upGrowth: 1.65, desc: 'Деловая', perClick: 25, auto: 25, crit: 0.05 },
-    { id: 'goddess', icon: '👑', name: 'Богиня', rarity: 'mythic', rarityName: 'Мифическая', price: 100000, upPrice: 60000, upGrowth: 1.7, desc: 'Всё может', perClick: 80, auto: 80, crit: 0.1 },
+    { id: 'mermaid', icon: '🧜‍♀️', name: 'Русалка', rarity: 'legend', rarityName: 'Легендарная', price: 50000, upPrice: 30000, upGrowth: 1.65, desc: 'Морская', perClick: 40, auto: 40, crit: 0.05 },
+    { id: 'dragoness', icon: '🐉', name: 'Драконица', rarity: 'mythic', rarityName: 'Мифическая', price: 200000, upPrice: 120000, upGrowth: 1.7, desc: 'Огненная', perClick: 120, auto: 120, crit: 0.1 },
+    { id: 'angel', icon: '👼', name: 'Ангелица', rarity: 'mythic', rarityName: 'Мифическая', price: 500000, upPrice: 300000, upGrowth: 1.7, desc: 'Небесная', perClick: 250, auto: 250, crit: 0.15 },
+    { id: 'goddess', icon: '👑', name: 'Богиня', rarity: 'mythic', rarityName: 'Мифическая', price: 2000000, upPrice: 1200000, upGrowth: 1.75, desc: 'Всё может', perClick: 800, auto: 800, crit: 0.25 },
   ];
   const PET_MAX_LEVEL = 10;
 
-  const CARD_DEFS = [
-    { id: 'c1', icon: '🔫', name: 'Glock / Роза', rarity: 'common', rarityName: 'Обычный', weight: 45, perClick: 1, auto: 0, duplicate: 15, crit: 0.01 },
-    { id: 'c2', icon: '🔫', name: 'USP / Лес', rarity: 'common', rarityName: 'Обычный', weight: 30, perClick: 0, auto: 1, duplicate: 15, crit: 0 },
-    { id: 'c3', icon: '🎯', name: 'AK / Красная линия', rarity: 'rare', rarityName: 'Редкий', weight: 14, perClick: 2, auto: 2, duplicate: 40, crit: 0 },
-    { id: 'c4', icon: '🔭', name: 'AWP / Сафари', rarity: 'rare', rarityName: 'Редкий', weight: 7, perClick: 4, auto: 1, duplicate: 40, crit: 0.01 },
-    { id: 'c5', icon: '🎯', name: 'AK / Неон', rarity: 'epic', rarityName: 'Эпический', weight: 3, perClick: 8, auto: 4, duplicate: 100, crit: 0.02 },
-    { id: 'c6', icon: '🐍', name: 'AK / Огненный змей', rarity: 'legend', rarityName: 'Легендарный', weight: 0.9, perClick: 20, auto: 15, duplicate: 250, crit: 0.03 },
-    { id: 'c7', icon: '🔪', name: 'Керамбит / Градиент', rarity: 'legend', rarityName: 'Легендарный', weight: 0.1, perClick: 30, auto: 20, duplicate: 250, crit: 0.05 },
-    { id: 'c8', icon: '🐉', name: 'AWP / Dragon Lore', rarity: 'mythic', rarityName: 'Мифический', weight: 0.05, perClick: 60, auto: 60, duplicate: 500, crit: 0.1 },
+  const SKIN_POOL = {
+    common: [
+      { name: 'Glock / Роза', em: '🔫', price: 15 },
+      { name: 'USP / Лес', em: '🔫', price: 20 },
+      { name: 'P250 / Песок', em: '🔫', price: 18 },
+      { name: 'MAC-10 / Серая', em: '🔫', price: 22 },
+      { name: 'MP9 / Сталь', em: '🔫', price: 25 },
+      { name: 'Tec-9 / Грязь', em: '🔫', price: 28 },
+    ],
+    rare: [
+      { name: 'AK / Красная линия', em: '🎯', price: 120 },
+      { name: 'M4A4 / Пустыня', em: '🎯', price: 150 },
+      { name: 'AWP / Сафари', em: '🔭', price: 180 },
+      { name: 'Deagle / Уроборос', em: '🔫', price: 200 },
+      { name: 'FAMAS / Лазурь', em: '🎯', price: 220 },
+    ],
+    epic: [
+      { name: 'AK / Неон', em: '🎯', price: 900 },
+      { name: 'AWP / Азимов', em: '🔭', price: 1200 },
+      { name: 'M4A1-S / Голубая кровь', em: '🎯', price: 1100 },
+      { name: 'Керамбит / Синий', em: '🔪', price: 1300 },
+    ],
+    legend: [
+      { name: 'AK / Огненный змей', em: '🐍', price: 8000 },
+      { name: 'AWP / Медуза', em: '🪼', price: 12000 },
+      { name: 'Керамбит / Градиент', em: '🔪', price: 15000 },
+      { name: 'M4A4 / Империя', em: '🎯', price: 18000 },
+    ],
+    mythic: [
+      { name: 'AWP / Dragon Lore', em: '🐉', price: 150000 },
+      { name: 'AK / Howl', em: '🐺', price: 120000 },
+      { name: 'M9 / Ruby', em: '⚔️', price: 200000 },
+      { name: 'Керамбит / Emerald', em: '💚', price: 250000 },
+    ],
+  };
+
+  const CASES = [
+    { id: 'starter', icon: '📦', name: 'Стартовый', price: 50, pool: ['common','common','common','rare','rare','epic'] },
+    { id: 'prime',   icon: '🎁', name: 'Прайм',     price: 500, pool: ['common','rare','rare','epic','epic','legend'] },
+    { id: 'elite',   icon: '💎', name: 'Элитный',   price: 5000, pool: ['rare','epic','epic','legend','legend','mythic'] },
+    { id: 'dragon',  icon: '🐲', name: 'Драконий',  price: 50000, pool: ['epic','legend','legend','mythic','mythic','mythic'] },
   ];
 
   function defaultState() {
     return {
       score: 0, perClick: 1, auto: 0, totalClicks: 0,
       counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.72, btnAlpha: 0.85,
-      volume: 0.6, soundPack: 'crystal', blur: true, btnBlur: true,
+      volume: 0.6, blur: true, btnBlur: true,
       accent: 'orange', clickSize: 'medium', particles: true, float: true, compact: false,
-      pets: {}, petLevels: {}, cards: {},
+      pets: {}, petLevels: {}, inventory: [],
+      casesOpened: 0, currentCaseId: null, spinning: false,
+      prestige: 0, prestigeCount: 0,
       crits: 0, offlineCollected: 0, lastSeen: Date.now(),
-      clickImage: ''
+      clickImage: '', combo: 0, comboTimer: 0,
+      boostUntil: 0, lastDaily: 0, lastWheel: 0,
     };
   }
 
   let state = defaultState();
   UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
   PET_DEFS.forEach(p => { state.pets[p.id] = 0; state.petLevels[p.id] = 0; });
-  CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
 
   function saveBg() { try { if (state.bg) localStorage.setItem(BG_KEY, state.bg); else localStorage.removeItem(BG_KEY); } catch (e) {} }
   function saveClickImage() { try { if (state.clickImage) localStorage.setItem(CLICK_IMG_KEY, state.clickImage); else localStorage.removeItem(CLICK_IMG_KEY); } catch (e) {} }
@@ -811,7 +921,6 @@
     const s = defaultState();
     UPGRADE_DEFS.forEach(u => { s.counts[u.id] = 0; });
     PET_DEFS.forEach(p => { s.pets[p.id] = 0; s.petLevels[p.id] = 0; });
-    CARD_DEFS.forEach(c => { s.cards[c.id] = 0; });
     if (saved && typeof saved === 'object') {
       s.score = Number(saved.score) || 0;
       s.perClick = Number(saved.perClick) || 1;
@@ -824,7 +933,6 @@
       s.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.72;
       s.btnAlpha = typeof saved.btnAlpha === 'number' ? saved.btnAlpha : 0.85;
       s.volume = typeof saved.volume === 'number' ? saved.volume : 0.6;
-      s.soundPack = saved.soundPack || 'crystal';
       s.blur = saved.blur !== false;
       s.btnBlur = saved.btnBlur !== false;
       s.accent = ['orange','purple','green','gold'].includes(saved.accent) ? saved.accent : 'orange';
@@ -836,12 +944,20 @@
       s.offlineCollected = Number(saved.offlineCollected) || 0;
       s.lastSeen = Number(saved.lastSeen) || Date.now();
       s.clickImage = typeof saved.clickImage === 'string' ? saved.clickImage : '';
+      s.casesOpened = Number(saved.casesOpened) || 0;
+      s.prestige = Number(saved.prestige) || 0;
+      s.prestigeCount = Number(saved.prestigeCount) || 0;
+      s.combo = 0; s.comboTimer = 0;
+      s.spinning = false; s.currentCaseId = null;
+      s.boostUntil = Number(saved.boostUntil) || 0;
+      s.lastDaily = Number(saved.lastDaily) || 0;
+      s.lastWheel = Number(saved.lastWheel) || 0;
+      s.inventory = Array.isArray(saved.inventory) ? saved.inventory : [];
       UPGRADE_DEFS.forEach(u => { s.counts[u.id] = Number(saved.counts && saved.counts[u.id]) || 0; });
       PET_DEFS.forEach(p => {
         s.pets[p.id] = Number(saved.pets && saved.pets[p.id]) || 0;
         s.petLevels[p.id] = Number(saved.petLevels && saved.petLevels[p.id]) || 0;
       });
-      CARD_DEFS.forEach(c => { s.cards[c.id] = Number(saved.cards && saved.cards[c.id]) || 0; });
     }
     return s;
   }
@@ -883,6 +999,12 @@
     if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
     return Math.floor(n);
   }
+
+  function getPrestigeMult() { return 1 + state.prestige * 0.05; }
+  function isBoostActive() { return Date.now() < state.boostUntil; }
+  function getBoostMult() { return isBoostActive() ? 2 : 1; }
+  function getComboMult() { return 1 + Math.floor(state.combo / 10) * 0.1; }
+  function getTotalMult() { return getPrestigeMult() * getBoostMult() * getComboMult(); }
 
   function applyTheme() {
     document.body.classList.toggle('light', state.theme === 'light');
@@ -945,7 +1067,7 @@
     const v = document.getElementById('btnAlphaVal');
     if (r) r.value = Math.round(state.btnAlpha * 100);
     if (v) v.textContent = Math.round(state.btnAlpha * 100) + '%';
-    const cards = document.querySelectorAll('.upgrade, .ach, .pet-card, .card-item, .pack-box, .setting-item, .set-bonus, .menu-item, .preset-btn');
+    const cards = document.querySelectorAll('.upgrade, .ach, .pet-card, .case-card, .inv-row, .setting-item, .set-bonus, .menu-item, .preset-btn');
     cards.forEach(el => { el.style.opacity = state.btnAlpha; });
   }
   function applyVolume() {
@@ -953,11 +1075,6 @@
     const v = document.getElementById('volumeVal');
     if (r) r.value = Math.round(state.volume * 100);
     if (v) v.textContent = Math.round(state.volume * 100) + '%';
-  }
-  function applySoundPack() {
-    document.querySelectorAll('[data-sound]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.sound === state.soundPack);
-    });
   }
   function applySoundBtn() {
     const btn = document.getElementById('soundBtn');
@@ -986,7 +1103,7 @@
   function applyAllUI() {
     applyTheme(); applyAccent(); applyBg(); applyClickImage();
     applyBlur(); applyBtnBlur();
-    applyAlpha(); applyBtnAlpha(); applyVolume(); applySoundPack(); applySoundBtn();
+    applyAlpha(); applyBtnAlpha(); applyVolume(); applySoundBtn();
     applyClickSize(); applyMiscToggles();
   }
 
@@ -1003,8 +1120,6 @@
   function petAutoBonus(def) { return Math.round(def.auto * petMult(def)); }
   function totalPetClick() { return PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? petClickBonus(p) : 0), 0); }
   function totalPetAuto() { return PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? petAutoBonus(p) : 0), 0); }
-  function totalCardClick() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.perClick : 0), 0); }
-  function totalCardAuto() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.auto : 0), 0); }
 
   function totalCritChance() {
     let chance = 0.05;
@@ -1013,9 +1128,6 @@
         const lvl = state.petLevels[p.id] || 1;
         chance += p.crit * (1 + (lvl - 1) * 0.15);
       }
-    });
-    CARD_DEFS.forEach(c => {
-      if (state.cards[c.id] > 0 && c.crit) chance += c.crit;
     });
     return Math.min(chance, 0.5);
   }
@@ -1028,13 +1140,20 @@
   const shopPanel = document.getElementById('shopPanel');
   const achPanel = document.getElementById('achPanel');
   const petsList = document.getElementById('petsList');
-  const cardsGrid = document.getElementById('cardsGrid');
+  const casesGrid = document.getElementById('casesGrid');
+  const rouletteWrap = document.getElementById('rouletteWrap');
+  const roulette = document.getElementById('roulette');
+  const openBtn = document.getElementById('openBtn');
+  const invList = document.getElementById('invList');
   const setBonus = document.getElementById('setBonus');
-  const openPackBtn = document.getElementById('openPack');
   const topRow = document.getElementById('topRow');
   const toastEl = document.getElementById('toast');
   const updateBanner = document.getElementById('updateBanner');
+  const buffBar = document.getElementById('buffBar');
+  const prestigeInfo = document.getElementById('prestigeInfo');
+  const prestigeBtn = document.getElementById('prestigeBtn');
 
+  // ===== АУДИО: ЗВУКИ РЫГАНИЯ =====
   let audioCtx = null;
   function getCtx() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1042,86 +1161,131 @@
     return audioCtx;
   }
 
-  function playClickSound() {
+  // Базовый "рыг" — низкий гортанный звук с вибрацией и шумом
+  function playBurp(opts = {}) {
     if (!state.sound || state.volume <= 0) return;
     try {
-      const ctx = getCtx(); const now = ctx.currentTime; const vol = state.volume;
-      if (state.soundPack === 'crystal') {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(880 + Math.random() * 120, now);
-        osc.frequency.exponentialRampToValueAtTime(1760, now + 0.06);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.18 * vol, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.26);
-      } else if (state.soundPack === 'classic') {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.value = 660;
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.2 * vol, now + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.16);
-      } else if (state.soundPack === 'retro') {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.setValueAtTime(660, now + 0.05);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.12 * vol, now + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.16);
-      } else {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(420, now + 0.12);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.15 * vol, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.22);
+      const ctx = getCtx();
+      const now = ctx.currentTime;
+      const vol = state.volume;
+      const baseFreq = opts.base || 85;
+      const dur = opts.dur || 0.35;
+      const vibRate = opts.vibRate || 22;
+      const vibDepth = opts.vibDepth || 18;
+      const noiseAmt = opts.noise || 0.05;
+
+      // Основной низкий тон
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + dur);
+
+      // LFO для вибрации (гортанное дрожание)
+      const lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = vibRate;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = vibDepth;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      // Формантный фильтр — делаем звук "гортанным"
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(180, now);
+      filter.frequency.exponentialRampToValueAtTime(120, now + dur);
+      filter.Q.value = 3.5;
+
+      // Второй фильтр — низкие частоты
+      const lowFilter = ctx.createBiquadFilter();
+      lowFilter.type = 'lowpass';
+      lowFilter.frequency.value = 700;
+
+      // Огибающая громкости
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.5 * vol, now + 0.04);
+      gain.gain.setValueAtTime(0.5 * vol, now + dur * 0.6);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc.connect(filter);
+      filter.connect(lowFilter);
+      lowFilter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + dur + 0.05);
+      lfo.stop(now + dur + 0.05);
+
+      // Шумовой слой (хрип)
+      if (noiseAmt > 0) {
+        const bufferSize = ctx.sampleRate * dur;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(noiseAmt * vol, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        const noiseFilter = ctx.createBiquadFilter();
+        noiseFilter.type = 'bandpass';
+        noiseFilter.frequency.value = 250;
+        noiseFilter.Q.value = 1.5;
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + dur);
       }
     } catch (e) {}
   }
 
+  function playClickSound() {
+    // Короткий "бэрп" при клике
+    playBurp({ base: 90 + Math.random() * 40, dur: 0.18, vibRate: 28 + Math.random() * 10, vibDepth: 14, noise: 0.04 });
+  }
   function playBuySound() {
-    if (!state.sound || state.volume <= 0) return;
-    try {
-      const ctx = getCtx(), now = ctx.currentTime, vol = state.volume;
-      [523, 659, 784].forEach((freq, i) => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.value = freq;
-        const t = now + i * 0.08;
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.12 * vol, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.26);
-      });
-    } catch (e) {}
+    // Двойной "бэрп" при покупке
+    playBurp({ base: 80, dur: 0.22, vibRate: 20, vibDepth: 20, noise: 0.05 });
+    setTimeout(() => playBurp({ base: 110, dur: 0.26, vibRate: 26, vibDepth: 16, noise: 0.06 }), 140);
   }
-
   function playAchievementSound() {
-    if (!state.sound || state.volume <= 0) return;
-    try {
-      const ctx = getCtx(), now = ctx.currentTime, vol = state.volume;
-      [784, 988, 1175, 1568].forEach((freq, i) => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'triangle'; osc.frequency.value = freq;
-        const t = now + i * 0.09;
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.14 * vol, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.42);
-      });
-    } catch (e) {}
+    // Тройной "бэрп" с повышением
+    playBurp({ base: 70, dur: 0.2, vibRate: 24, vibDepth: 18, noise: 0.05 });
+    setTimeout(() => playBurp({ base: 95, dur: 0.22, vibRate: 28, vibDepth: 16, noise: 0.05 }), 130);
+    setTimeout(() => playBurp({ base: 130, dur: 0.28, vibRate: 32, vibDepth: 14, noise: 0.05 }), 270);
+  }
+  function playDropSound(rarity) {
+    const bases = { common: 75, rare: 85, epic: 100, legend: 120, mythic: 150 };
+    const base = bases[rarity] || 80;
+    const count = { common: 1, rare: 2, epic: 3, legend: 4, mythic: 5 }[rarity] || 1;
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => playBurp({
+        base: base + i * 15,
+        dur: 0.3 + i * 0.05,
+        vibRate: 20 + i * 4,
+        vibDepth: 18 - i * 2,
+        noise: 0.06
+      }), i * 160);
+    }
+  }
+  function playPrestigeSound() {
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => playBurp({
+        base: 60 + i * 25,
+        dur: 0.4,
+        vibRate: 18 + i * 5,
+        vibDepth: 22 - i * 2,
+        noise: 0.08
+      }), i * 180);
+    }
   }
 
+  // ===== РЕНДЕР =====
   UPGRADE_DEFS.forEach(def => {
     const btn = document.createElement('button');
     btn.className = 'upgrade';
@@ -1154,19 +1318,23 @@
   });
 
   let petsSig = '';
-  let cardsSig = '';
+  let casesSig = '';
+  let invSig = '';
 
   function petsSignature() {
     return JSON.stringify([
       PET_DEFS.map(p => [state.pets[p.id] || 0, state.petLevels[p.id] || 0]),
-      Math.floor(state.score / 1)
+      Math.floor(state.score)
     ]);
   }
-  function cardsSignature() {
+  function casesSignature() {
     return JSON.stringify([
-      CARD_DEFS.map(c => state.cards[c.id] || 0),
-      Math.floor(state.score / 1)
+      CASES.map(c => c.id),
+      Math.floor(state.score)
     ]);
+  }
+  function invSignature() {
+    return JSON.stringify([state.inventory.length, state.inventory.map(i => i.name + i.price).join('|')]);
   }
 
   function buildPets(force) {
@@ -1205,32 +1373,57 @@
     });
   }
 
-  function buildCards(force) {
-    const sig = cardsSignature();
-    if (!force && sig === cardsSig) return;
-    cardsSig = sig;
-    cardsGrid.innerHTML = '';
-    CARD_DEFS.forEach(def => {
-      const count = state.cards[def.id] || 0;
-      const owned = count > 0;
-      const el = document.createElement('div');
-      el.className = `card-item rarity-${def.rarity} ${owned ? 'owned' : ''}`;
-      el.dataset.id = def.id;
-      el.innerHTML = `
-        ${count > 1 ? `<span class="c-count">x${count}</span>` : ''}
-        <span class="c-icon">${def.icon}</span>
-        <span class="c-name">${def.name}</span>
-        <span class="c-rarity">${def.rarityName}</span>
-        <span class="c-bonus">+${def.perClick} клик · +${def.auto} 💰/с</span>
+  function buildCases(force) {
+    const sig = casesSignature();
+    if (!force && sig === casesSig) return;
+    casesSig = sig;
+    casesGrid.innerHTML = '';
+    CASES.forEach(c => {
+      const canBuy = state.score >= c.price;
+      const card = document.createElement('div');
+      card.className = 'case-card' + (canBuy ? '' : ' locked');
+      const odds = {};
+      c.pool.forEach(r => odds[r] = (odds[r]||0) + 1);
+      const oddsStr = Object.entries(odds).map(([r,n]) => `${r[0].toUpperCase()}${Math.round(n/c.pool.length*100)}%`).join(' · ');
+      card.innerHTML = `
+        <span class="c-icon">${c.icon}</span>
+        <div class="c-name">${c.name}</div>
+        <div class="c-price">${fmt(c.price)} 💰</div>
+        <div class="c-odds">${oddsStr}</div>
       `;
-      el.style.opacity = state.btnAlpha;
-      cardsGrid.appendChild(el);
+      card.addEventListener('click', () => selectCase(c));
+      card.style.opacity = state.btnAlpha;
+      casesGrid.appendChild(card);
     });
-    const totalBonusClick = CARD_DEFS.reduce((sum, c) => sum + (state.cards[c.id] > 0 ? c.perClick : 0), 0);
-    const totalBonusAuto = CARD_DEFS.reduce((sum, c) => sum + (state.cards[c.id] > 0 ? c.auto : 0), 0);
-    const ownedCount = CARD_DEFS.filter(c => state.cards[c.id] > 0).length;
-    setBonus.innerHTML = `Собрано: <b>${ownedCount}/${CARD_DEFS.length}</b> · Бонус: <b>+${totalBonusClick}</b> клик, <b>+${totalBonusAuto}</b> 💰/сек`;
-    openPackBtn.disabled = state.score < 500;
+    const totalSkins = state.inventory.length;
+    const totalValue = state.inventory.reduce((s, i) => s + i.price, 0);
+    setBonus.innerHTML = `Скинов: <b>${totalSkins}</b> · Общая стоимость: <b>${fmt(totalValue)} 💰</b> · Кейсов открыто: <b>${state.casesOpened}</b>`;
+  }
+
+  function buildInventory(force) {
+    const sig = invSignature();
+    if (!force && sig === invSig) return;
+    invSig = sig;
+    if (state.inventory.length === 0) {
+      invList.innerHTML = '<div class="empty">Пусто. Крути кейс — выбей скин.</div>';
+      return;
+    }
+    invList.innerHTML = '';
+    const sorted = [...state.inventory].sort((a,b) => b.price - a.price);
+    sorted.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'inv-row ' + item.rarity;
+      row.innerHTML = `
+        <span class="i-em">${item.em}</span>
+        <span class="i-name">${item.name}</span>
+        <span class="i-rarity">${item.rarity}</span>
+        <span class="i-price">${fmt(item.price)}</span>
+        <button class="i-sell">Продать</button>
+      `;
+      row.querySelector('.i-sell').addEventListener('click', () => sellSkin(item));
+      row.style.opacity = state.btnAlpha;
+      invList.appendChild(row);
+    });
   }
 
   function persistAccount() {
@@ -1270,9 +1463,25 @@
     });
   }
 
+  function updateBuffs() {
+    const chips = [];
+    if (isBoostActive()) {
+      const left = Math.ceil((state.boostUntil - Date.now()) / 1000);
+      chips.push(`<div class="buff-chip boost">⚡ x2 доход · ${left}с</div>`);
+    }
+    if (state.combo >= 10) {
+      const cm = getComboMult();
+      chips.push(`<div class="buff-chip combo">🔥 Комбо x${cm.toFixed(1)} · ${state.combo}</div>`);
+    }
+    if (state.prestige > 0) {
+      chips.push(`<div class="buff-chip">⭐ Престиж x${getPrestigeMult().toFixed(2)}</div>`);
+    }
+    buffBar.innerHTML = chips.join('');
+  }
+
   function update() {
-    const pc = state.perClick + totalPetClick() + totalCardClick();
-    const ps = state.auto + totalPetAuto() + totalCardAuto();
+    const pc = (state.perClick + totalPetClick()) * getTotalMult();
+    const ps = (state.auto + totalPetAuto()) * getTotalMult();
 
     scoreEl.textContent = fmt(state.score);
     perClickEl.textContent = fmt(pc);
@@ -1298,9 +1507,24 @@
     });
 
     buildPets(false);
-    buildCards(false);
+    buildCases(false);
+    buildInventory(false);
+    updateBuffs();
+    updatePrestigeUI();
     checkAchievements();
     save();
+  }
+
+  function updatePrestigeUI() {
+    const avail = Math.floor(Math.sqrt(state.score / 1e7));
+    prestigeInfo.innerHTML = `
+      Очков престижа: <b>${state.prestige + avail}</b><br>
+      Множитель: <b>x${getPrestigeMult().toFixed(2)}</b><br>
+      Доступно сейчас: <b>+${avail}</b><br>
+      Нужно для след. очка: <b>${fmt(Math.max(0, Math.pow(avail + 1, 2) * 1e7 - state.score))} 💰</b>
+    `;
+    prestigeBtn.disabled = avail <= 0;
+    prestigeBtn.textContent = avail > 0 ? `ПРЕСТИЖ (+${avail} очков)` : 'ПОКА НЕЛЬЗЯ';
   }
 
   function floatText(x, y, text, crit) {
@@ -1335,13 +1559,30 @@
     }
   }
 
+  function spawnConfetti(n) {
+    const colors = ['#ffd700', '#ff6be0', '#00ffcc', '#ff6a00', '#ff2bd6', '#fff'];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = (50 + Math.random() * 20 - 10) + '%';
+      c.style.top = '40%';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.setProperty('--dx', (Math.random() * 400 - 200) + 'px');
+      c.style.setProperty('--dy', (Math.random() * 400 + 100) + 'px');
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 2000);
+    }
+  }
+
   clickBtn.addEventListener('click', (e) => {
-    const base = state.perClick + totalPetClick() + totalCardClick();
+    const base = (state.perClick + totalPetClick()) * getTotalMult();
     const isCrit = Math.random() < totalCritChance();
     const gain = isCrit ? base * CRIT_MULT : base;
     if (isCrit) state.crits++;
     state.score += gain;
     state.totalClicks++;
+    state.combo++;
+    state.comboTimer = 1.5;
     const rect = clickBtn.getBoundingClientRect();
     const x = e.clientX || rect.left + rect.width / 2;
     const y = e.clientY || rect.top;
@@ -1397,27 +1638,129 @@
     update();
   }
 
-  function openCardPack() {
-    if (state.score < 500) return;
-    state.score -= 500;
-    const totalWeight = CARD_DEFS.reduce((sum, c) => sum + c.weight, 0);
-    let r = Math.random() * totalWeight;
-    let chosen = CARD_DEFS[0];
-    for (const c of CARD_DEFS) {
-      r -= c.weight;
-      if (r <= 0) { chosen = c; break; }
+  // ===== КРУТКА СКИНОВ =====
+  function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function selectCase(c) {
+    if (state.spinning) return;
+    if (state.score < c.price) return;
+    state.currentCaseId = c.id;
+    state.score -= c.price;
+    save();
+    update();
+    openBtn.classList.add('show');
+    openBtn.disabled = false;
+    openBtn.textContent = `КРУТИТЬ «${c.name}»`;
+    rouletteWrap.classList.add('show');
+    roulette.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:0 20px;white-space:nowrap;">Жми «КРУТИТЬ»</div>';
+    roulette.style.transform = 'translateX(0)';
+  }
+
+  function openCase() {
+    if (state.spinning || !state.currentCaseId) return;
+    const c = CASES.find(x => x.id === state.currentCaseId);
+    if (!c) { state.currentCaseId = null; return; }
+    state.spinning = true;
+    openBtn.disabled = true;
+
+    const slots = [];
+    for (let i = 0; i < 50; i++) {
+      const rarity = rand(c.pool);
+      slots.push({ ...rand(SKIN_POOL[rarity]), rarity });
     }
-    state.cards[chosen.id] = (state.cards[chosen.id] || 0) + 1;
-    if (state.cards[chosen.id] > 1) {
-      state.score += chosen.duplicate;
-      showToast(`🃏 Повтор: ${chosen.name} (+${chosen.duplicate} 💰)`);
-    } else {
-      showToast(`🃏 Новый скин: ${chosen.name}!`);
-    }
-    playAchievementSound();
+    const winIndex = 40;
+    const winRarity = rand(c.pool);
+    const winSkin = { ...rand(SKIN_POOL[winRarity]), rarity: winRarity };
+    slots[winIndex] = winSkin;
+
+    roulette.innerHTML = '';
+    slots.forEach(s => {
+      const el = document.createElement('div');
+      el.className = 'item ' + s.rarity;
+      el.innerHTML = `<div class="em">${s.em}</div><div>${s.name.split(' / ')[0]}</div>`;
+      roulette.appendChild(el);
+    });
+
+    const slotW = 86;
+    const wrapW = rouletteWrap.clientWidth;
+    const targetX = -(winIndex * slotW - wrapW / 2 + slotW / 2);
+    const jitter = (Math.random() - 0.5) * (slotW * 0.6);
+
+    roulette.style.transform = 'translateX(0)';
+    void roulette.offsetWidth;
+    roulette.style.transform = `translateX(${targetX + jitter}px)`;
+
+    playClickSound();
+
+    setTimeout(() => {
+      state.inventory.push(winSkin);
+      state.casesOpened++;
+      state.spinning = false;
+      state.currentCaseId = null;
+      openBtn.classList.remove('show');
+      rouletteWrap.classList.remove('show');
+      playDropSound(winRarity);
+
+      const rarityNames = { common: 'Common', rare: 'Rare', epic: 'Epic', legend: 'Legend', mythic: '🔥 MYTHIC 🔥' };
+      const rarityColors = { common: '#90a4ae', rare: '#4fc3f7', epic: '#b388ff', legend: '#ffd166', mythic: '#ff6ec7' };
+      showToast(`🎉 ${winSkin.name} · ${rarityNames[winRarity]}`);
+
+      if (winRarity === 'mythic' || winRarity === 'legend') {
+        spawnConfetti(winRarity === 'mythic' ? 50 : 25);
+      }
+      spawnFloat(window.innerWidth/2, window.innerHeight/2, `🎉 ${winSkin.name}`, rarityColors[winRarity]);
+
+      checkAchievements();
+      save();
+      update();
+    }, 4300);
+  }
+
+  function sellSkin(item) {
+    state.score += item.price;
+    const idx = state.inventory.indexOf(item);
+    if (idx >= 0) state.inventory.splice(idx, 1);
+    playBuySound();
+    save();
     update();
   }
 
+  function doPrestige() {
+    const avail = Math.floor(Math.sqrt(state.score / 1e7));
+    if (avail <= 0) return;
+    if (!confirm(`Точно престиж? Получишь +${avail} очков (x${(1+(state.prestige+avail)*0.05).toFixed(2)} множитель), но потеряешь бабки, улучшения, тёлочек и скины.`)) return;
+
+    state.prestige += avail;
+    state.prestigeCount++;
+    state.score = 0;
+    state.perClick = 1;
+    state.auto = 0;
+    state.counts = {};
+    UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
+    PET_DEFS.forEach(p => { state.pets[p.id] = 0; state.petLevels[p.id] = 0; });
+    state.inventory = [];
+    state.combo = 0;
+    state.comboTimer = 0;
+    state.currentCaseId = null;
+    state.spinning = false;
+
+    playPrestigeSound();
+    spawnConfetti(80);
+    showToast(`⭐ ПРЕСТИЖ! +${avail} очков · множитель x${getPrestigeMult().toFixed(2)}`);
+
+    rouletteWrap.classList.remove('show');
+    openBtn.classList.remove('show');
+
+    petsSig = ''; casesSig = ''; invSig = '';
+    checkAchievements();
+    save();
+    update();
+  }
+
+  prestigeBtn.addEventListener('click', doPrestige);
+  openBtn.addEventListener('click', openCase);
+
+  // ===== МЕНЮ =====
   const menuOverlay = document.getElementById('menuOverlay');
   const menuItems = document.querySelectorAll('.menu-item');
 
@@ -1485,13 +1828,6 @@
   document.getElementById('volumeRange').addEventListener('input', (e) => {
     state.volume = Number(e.target.value) / 100;
     applyVolume(); save();
-  });
-
-  document.querySelectorAll('[data-sound]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.soundPack = btn.dataset.sound;
-      applySoundPack(); playClickSound(); save();
-    });
   });
 
   document.querySelectorAll('[data-accent]').forEach(btn => {
@@ -1568,11 +1904,11 @@
   });
 
   document.getElementById('reset').addEventListener('click', () => {
-    if (!confirm('Точно сбросить весь прогресс (включая петов, уровни и карточки)?')) return;
+    if (!confirm('Точно сбросить весь прогресс (включая петов, уровни и скины)?')) return;
     if (!confirm('Это действие НЕОБРАТИМО. Продолжить?')) return;
     const keep = {
       theme: state.theme, sound: state.sound, alpha: state.alpha, btnAlpha: state.btnAlpha,
-      volume: state.volume, soundPack: state.soundPack, blur: state.blur,
+      volume: state.volume, blur: state.blur,
       btnBlur: state.btnBlur, accent: state.accent, clickSize: state.clickSize,
       particles: state.particles, float: state.float, compact: state.compact,
       bg: state.bg, clickImage: state.clickImage
@@ -1580,15 +1916,12 @@
     state = defaultState();
     UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
     PET_DEFS.forEach(p => { state.pets[p.id] = 0; state.petLevels[p.id] = 0; });
-    CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
     Object.assign(state, keep);
-    petsSig = ''; cardsSig = '';
+    petsSig = ''; casesSig = ''; invSig = '';
     save();
     update();
     showToast('Прогресс сброшен');
   });
-
-  openPackBtn.addEventListener('click', openCardPack);
 
   function checkUpdateBanner() {
     let seen = '';
@@ -1602,6 +1935,7 @@
     location.reload();
   });
 
+  // ===== АККАУНТЫ =====
   function hash(str) {
     let h = 0;
     for (let i = 0; i < str.length; i++) {
@@ -1677,7 +2011,7 @@
     const diffSec = Math.max(0, Math.floor((now - last) / 1000));
     if (diffSec < 60) return;
     const cappedSec = Math.min(diffSec, OFFLINE_MAX_SEC);
-    const ps = state.auto + totalPetAuto() + totalCardAuto();
+    const ps = (state.auto + totalPetAuto()) * getPrestigeMult();
     if (ps <= 0) return;
     const gain = Math.floor(ps * cappedSec * OFFLINE_EFFICIENCY);
     if (gain > 0) {
@@ -1751,13 +2085,40 @@
     showGate();
   });
 
+  // ===== ТИК =====
+  let lastTick = performance.now();
+  let saveTimer = 0;
+
+  function loop(now) {
+    const dt = Math.min((now - lastTick) / 1000, 1);
+    lastTick = now;
+
+    const ps = (state.auto + totalPetAuto()) * getTotalMult();
+    state.score += ps * dt;
+
+    if (state.comboTimer > 0) {
+      state.comboTimer -= dt;
+      if (state.comboTimer <= 0) {
+        state.combo = 0;
+      }
+    }
+
+    saveTimer += dt;
+    if (saveTimer >= 3) {
+      saveTimer = 0;
+      save();
+    }
+
+    requestAnimationFrame(loop);
+  }
+
   setInterval(() => {
-    if (state.auto + totalPetAuto() + totalCardAuto() > 0 && !gameRoot.classList.contains('hidden')) {
-      state.score += (state.auto + totalPetAuto() + totalCardAuto()) / 10;
+    if (!gameRoot.classList.contains('hidden')) {
       update();
     }
-  }, 100);
+  }, 250);
 
+  // ===== СТАРТ =====
   (function init() {
     const savedLogin = loadSession();
     if (savedLogin) {
@@ -1770,6 +2131,7 @@
         applyAllUI();
         checkUpdateBanner();
         showGame();
+        requestAnimationFrame(loop);
         return;
       }
       clearSession();
@@ -1778,6 +2140,7 @@
     applyAllUI();
     checkUpdateBanner();
     showGate();
+    requestAnimationFrame(loop);
   })();
 </script>
 </body>
