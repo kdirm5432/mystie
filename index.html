@@ -2,1835 +2,1437 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>💎 Кликер</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🔥 ПАЦАНСКИЙ КЛИКЕР</title>
+<meta name="theme-color" content="#ff6a00">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👊</text></svg>">
 <style>
-  :root {
-    --bg: #070b14;
-    --bg-glow: #14264a;
-    --card: rgba(18, 28, 48, 0.72);
-    --card-alpha: 0.72;
-    --btn-alpha: 0.85;
-    --card-border: rgba(120, 180, 255, 0.18);
-    --text: #eaf2ff;
-    --muted: #7f95b5;
-    --accent: #4fc3f7;
-    --accent-2: #7c6cff;
-    --gold: #ffd166;
-    --green: #43e97b;
-  }
-  body.light {
-    --bg: #eef5ff;
-    --bg-glow: #cfe3ff;
-    --card-border: rgba(20, 60, 120, 0.12);
-    --text: #0b1a30;
-    --muted: #5a7090;
-    --accent: #1e88e5;
-    --accent-2: #6c5ce7;
-    --gold: #d99a00;
-  }
-  body.accent-purple { --accent: #b388ff; --accent-2: #7c6cff; }
-  body.accent-green  { --accent: #43e97b; --accent-2: #2bb673; }
-  body.accent-gold   { --accent: #ffd166; --accent-2: #ff9f43; }
-
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
   body {
-    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-    background: radial-gradient(ellipse at 50% -10%, var(--bg-glow), var(--bg) 60%);
-    background-size: cover; background-position: center; background-attachment: fixed;
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    padding: 16px; color: var(--text); overflow-x: hidden;
-    transition: background 0.4s, color 0.4s;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0a0a0a;
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(255,106,0,.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 100%, rgba(255,107,224,.1) 0%, transparent 50%);
+    color: #fff; min-height: 100vh; overflow-x: hidden; font-size: 14px;
   }
-  body.has-bg { background-size: cover; background-position: center; background-attachment: fixed; }
-  body.has-bg::before {
-    content: ''; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-    z-index: 0; pointer-events: none; transition: opacity 0.25s;
-  }
-  body.light.has-bg::before { background: rgba(255,255,255,0.45); }
-  body.no-bgblur.has-bg::before { opacity: 0; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 12px; }
 
-  .game {
-    width: 100%; max-width: 430px; min-height: 640px;
-    display: flex; flex-direction: column;
-    background: rgba(18, 28, 48, var(--card-alpha));
-    border: 1px solid var(--card-border); border-radius: 28px; padding: 18px;
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
-    position: relative; z-index: 1; transition: background 0.25s, backdrop-filter 0.25s;
+  #loading {
+    position: fixed; inset: 0; background: #0a0a0a; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity .6s;
   }
-  body.light .game { background: rgba(255,255,255,var(--card-alpha)); }
-  .game.hidden { display: none; }
-  body.no-bgblur .game { backdrop-filter: none; -webkit-backdrop-filter: none; }
-
-  .auth-gate {
-    width: 100%; max-width: 430px; display: flex; flex-direction: column;
-    background: rgba(18, 28, 48, var(--card-alpha));
-    border: 1px solid var(--card-border); border-radius: 28px; padding: 26px 22px;
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
-    position: relative; z-index: 1;
-  }
-  body.light .auth-gate { background: rgba(255,255,255,var(--card-alpha)); }
-  .auth-gate.hidden { display: none; }
-  body.no-bgblur .auth-gate { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .auth-gate .logo { text-align: center; font-size: 54px; margin-bottom: 6px; filter: drop-shadow(0 0 24px rgba(79,195,247,0.5)); }
-  .auth-gate h1 {
-    font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 6px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .auth-gate .sub { text-align: center; color: var(--muted); font-size: 12.5px; margin-bottom: 22px; }
-  .auth-gate .auth-input {
-    width: 100%; padding: 13px 15px; border-radius: 14px;
-    border: 1px solid var(--card-border); background: rgba(255,255,255,0.06);
-    color: var(--text); font-size: 14px; outline: none; user-select: text; margin-bottom: 10px;
-  }
-  .auth-gate .auth-input:focus { border-color: var(--accent); }
-  .auth-gate .auth-row { display: flex; gap: 10px; margin-top: 6px; }
-  .auth-gate .auth-btn {
-    flex: 1; padding: 13px 14px; border-radius: 14px; border: none;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; outline: none;
-    transition: transform 0.1s;
-  }
-  .auth-gate .auth-btn:active { transform: scale(0.97); }
-  .auth-gate .auth-btn.ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--card-border); }
-  .auth-gate .auth-status { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 12px; min-height: 18px; }
-  .auth-gate .auth-status.ok { color: var(--green); }
-  .auth-gate .auth-status.err { color: #ff5252; }
-
-  .top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .top-row.hidden { display: none; }
-  h1 {
-    font-size: 17px; font-weight: 700; letter-spacing: 0.4px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    flex: 1; text-align: center;
-  }
-  .icon-btn {
-    width: 36px; height: 36px; border-radius: 12px;
-    border: 1px solid var(--card-border);
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.12));
-    color: var(--text); font-size: 16px; cursor: pointer;
-    display: grid; place-items: center; transition: all 0.2s; outline: none;
-  }
-  .icon-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
-
-  .panel { display: none; flex: 1; flex-direction: column; }
-  .panel.active { display: flex; animation: fadeIn 0.3s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-  .score-wrap { text-align: center; margin: 4px 0 14px; }
-  .score {
-    font-size: 56px; font-weight: 800; line-height: 1;
-    background: linear-gradient(180deg, #fff, var(--gold));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 24px rgba(255,209,102,0.45));
-    transition: transform 0.12s;
-  }
-  .score.pop { transform: scale(1.06); }
-  .score.crit { animation: critFlash 0.35s ease; }
-  @keyframes critFlash {
-    0% { filter: drop-shadow(0 0 24px rgba(255,80,80,0.9)); transform: scale(1.15); }
-    100% { filter: drop-shadow(0 0 24px rgba(255,209,102,0.45)); transform: scale(1); }
-  }
-  .score-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
-
-  .stats {
-    display: flex; justify-content: space-around;
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.12));
-    border: 1px solid var(--card-border);
-    border-radius: 16px; padding: 10px 6px; margin-bottom: 16px;
-  }
-  .stat { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .stat b { font-size: 14px; color: var(--accent); }
-  .stat span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-
-  .update-banner {
-    display: none; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 14px; margin-bottom: 12px; border-radius: 16px;
-    background: linear-gradient(135deg, rgba(255,209,102,0.22), rgba(255,159,67,0.18));
-    border: 1px solid rgba(255,209,102,0.55);
-    font-size: 12.5px; color: var(--text);
-  }
-  .update-banner.show { display: flex; animation: fadeIn 0.3s ease; }
-  .update-banner .ub-text { flex: 1; line-height: 1.3; }
-  .update-banner .ub-text b { color: var(--gold); }
-  .update-banner .ub-btn {
-    padding: 9px 14px; border-radius: 12px; border: none;
-    font-weight: 800; font-size: 12.5px; cursor: pointer; color: #1a1300;
-    background: linear-gradient(135deg, #ffd166, #ff9f43);
-    outline: none; white-space: nowrap;
-  }
-  .update-banner .ub-btn:active { transform: scale(0.96); }
-
-  .click-area { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
-  .click-btn {
-    width: 175px; height: 175px; border-radius: 50%; border: none;
-    background: radial-gradient(circle at 32% 28%, #a8ecff, #2f7fd4 55%, #143a7a);
-    font-size: 82px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 0 6px rgba(79,195,247,0.12), 0 14px 50px rgba(47,127,212,0.6), inset 0 -8px 20px rgba(0,0,0,0.35);
-    transition: transform 0.08s ease; position: relative; z-index: 2; outline: none;
-    background-size: cover; background-position: center; background-repeat: no-repeat;
-  }
-  .click-btn.small { width: 135px; height: 135px; font-size: 64px; }
-  .click-btn.big { width: 205px; height: 205px; font-size: 96px; }
-  .click-btn:active { transform: scale(0.9); }
-  .click-btn.has-img { color: transparent; text-shadow: none; }
-  .click-btn.has-img::before { opacity: 0.45; }
-  .click-btn::before {
-    content: ''; position: absolute; inset: -16px; border-radius: 50%;
-    background: conic-gradient(from 0deg, transparent, rgba(79,195,247,0.5), transparent, rgba(124,108,255,0.5), transparent);
-    filter: blur(10px); animation: spin 6s linear infinite; z-index: -1; opacity: 0.75;
-  }
-  body.no-btnblur .click-btn::before { filter: none; opacity: 0.35; }
+  #loading.hide { opacity: 0; pointer-events: none; }
+  #loading .spin { font-size: 60px; animation: spin 1.5s linear infinite; }
+  #loading .msg { margin-top: 14px; color: #ff6a00; font-weight: 800; letter-spacing: 2px; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .shop-grid, .pets-grid, .cards-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  header {
+    text-align: center; padding: 8px 0 14px;
+    text-shadow: 0 0 20px rgba(255,106,0,.7), 0 0 40px rgba(255,106,0,.4);
   }
-  .shop-list, .ach-list, .settings-list {
-    display: flex; flex-direction: column; gap: 10px;
-    max-height: 500px; overflow-y: auto; padding-right: 4px;
+  header h1 { font-size: clamp(18px, 5vw, 32px); letter-spacing: 2px; }
+  header h1 span { color: #ff6a00; }
+  header .sub { font-size: 11px; color: #8aa; margin-top: 3px; }
+
+  /* SAVE INDICATOR */
+  #saveIndicator {
+    position: fixed; top: 10px; right: 10px; z-index: 1000;
+    background: rgba(0,0,0,.85); border: 1px solid rgba(0,255,204,.4);
+    border-radius: 8px; padding: 6px 10px; font-size: 10px;
+    color: #00ffcc; font-weight: 700;
+    opacity: 0; transition: opacity .3s; backdrop-filter: blur(8px);
+    pointer-events: none;
   }
-  .shop-grid, .pets-grid, .cards-wrap {
-    max-height: 500px; overflow-y: auto; padding-right: 4px;
+  #saveIndicator.show { opacity: 1; }
+  #saveIndicator.error { color: #ff5555; border-color: rgba(255,85,85,.5); }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px; margin-bottom: 12px;
   }
-  .shop-grid::-webkit-scrollbar, .pets-grid::-webkit-scrollbar, .cards-wrap::-webkit-scrollbar,
-  .shop-list::-webkit-scrollbar, .ach-list::-webkit-scrollbar, .settings-list::-webkit-scrollbar { width: 5px; }
-  .shop-grid::-webkit-scrollbar-thumb, .pets-grid::-webkit-scrollbar-thumb, .cards-wrap::-webkit-scrollbar-thumb,
-  .shop-list::-webkit-scrollbar-thumb, .ach-list::-webkit-scrollbar-thumb, .settings-list::-webkit-scrollbar-thumb {
-    background: rgba(120,180,255,0.3); border-radius: 5px;
+  .stat {
+    background: rgba(255,106,0,.1); border: 1px solid rgba(255,106,0,.35);
+    border-radius: 10px; padding: 8px 10px; text-align: center;
+    box-shadow: 0 0 15px rgba(255,106,0,.1);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .stat:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(255,106,0,.3); }
+  .stat .label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #b78c6a; }
+  .stat .val { font-size: 16px; font-weight: 800; color: #ffd700; margin-top: 2px; }
+  .stat .val.pink { color: #ff6be0; }
+  .stat .val.cyan { color: #00ffcc; }
+
+  .tabs {
+    display: flex; gap: 4px; margin-bottom: 12px;
+    overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0; padding: 8px 14px; border-radius: 8px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,106,0,.2);
+    color: #8aa; font-weight: 700; font-size: 12px; cursor: pointer;
+    transition: all .15s; text-transform: uppercase; letter-spacing: .5px;
+    white-space: nowrap;
+  }
+  .tab:hover { color: #fff; border-color: rgba(255,106,0,.5); }
+  .tab.active {
+    background: linear-gradient(135deg, #ff6a00, #ff9500);
+    color: #000; border-color: #ff6a00;
+    box-shadow: 0 0 15px rgba(255,106,0,.5);
+  }
+  .tab .badge {
+    background: #ff2bd6; color: #fff; font-size: 9px;
+    border-radius: 8px; padding: 1px 5px; margin-left: 4px;
   }
 
-  .upgrade {
-    position: relative; display: flex; flex-direction: column; align-items: center;
-    text-align: center; gap: 6px; padding: 12px 8px 10px;
-    background: rgb(22, 34, 58);
-    border: 1px solid var(--card-border); border-radius: 18px;
-    cursor: pointer; width: 100%; color: var(--text);
-    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s, background 0.2s;
-    outline: none; overflow: hidden; min-height: 150px; justify-content: space-between;
+  .panel {
+    background: rgba(255,255,255,.03); border: 1px solid rgba(255,106,0,.2);
+    border-radius: 14px; padding: 14px; animation: fadeIn .25s ease;
   }
-  body.light .upgrade { background: #ffffff; }
-  .upgrade::before {
-    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: 0.95;
+  .panel.pink { border-color: rgba(255,107,224,.3); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  .panel h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 2px;
+    color: #ff6a00; margin-bottom: 12px; text-align: center;
   }
-  .upgrade:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(79,195,247,0.55); }
-  .upgrade:active:not(:disabled) { transform: scale(0.97); border-color: var(--accent); }
-  .upgrade:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.35); }
-  .upgrade .u-icon {
-    width: 44px; height: 44px; display: grid; place-items: center;
-    font-size: 24px; border-radius: 14px;
-    background: radial-gradient(circle at 30% 25%, rgba(79,195,247,0.35), rgba(124,108,255,0.18));
-    border: 1px solid rgba(120,180,255,0.25);
-  }
-  .upgrade .name { font-weight: 700; font-size: 12px; line-height: 1.2; }
-  .upgrade .desc { font-size: 10px; color: var(--muted); line-height: 1.2; }
-  .upgrade .count { font-size: 9.5px; color: var(--accent); font-weight: 700; min-height: 12px; }
-  .upgrade .price {
-    width: 100%; font-weight: 800; font-size: 12px; color: #1a1300;
-    background: linear-gradient(135deg, #ffd166, #ff9f43);
-    padding: 6px 8px; border-radius: 10px; white-space: nowrap;
-  }
-  .upgrade:disabled .price { background: rgba(255,255,255,0.12); color: var(--muted); }
-  .upgrade .price::after { content: ' 💎'; font-size: 10px; }
+  .panel.pink h2 { color: #ff6be0; }
+  .hidden { display: none !important; }
 
+  .clicker { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 0; }
+  .gop-btn {
+    width: 200px; height: 200px; border-radius: 50%;
+    border: 4px solid #ff6a00; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #ffb347, #cc5200 55%, #4a1a00 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 82px; transition: transform .08s ease;
+    box-shadow: 0 0 40px rgba(255,106,0,.6), inset 0 0 25px rgba(255,255,255,.15);
+    position: relative; touch-action: manipulation;
+  }
+  .gop-btn:hover { transform: scale(1.04); }
+  .gop-btn:active { transform: scale(.9); }
+  .gop-btn .ring {
+    position: absolute; inset: -14px; border-radius: 50%;
+    border: 2px dashed rgba(255,106,0,.5); animation: spin 12s linear infinite;
+  }
+  .combo { font-size: 15px; font-weight: 800; color: #00ffcc; min-height: 22px; text-shadow: 0 0 8px #00ffcc; }
+  .hint { font-size: 11px; color: #b78c6a; text-align: center; }
+
+  .particle {
+    position: fixed; pointer-events: none; font-weight: 800; font-size: 22px;
+    text-shadow: 0 0 10px currentColor; z-index: 100;
+    animation: floatUp .9s cubic-bezier(.2,.8,.3,1) forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(-100px) scale(1.4) rotate(var(--rot, 10deg)); }
+  }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .list.scroll { max-height: 60vh; overflow-y: auto; padding-right: 4px; }
+  .list.scroll::-webkit-scrollbar { width: 6px; }
+  .list.scroll::-webkit-scrollbar-thumb { background: #ff6a00; border-radius: 3px; }
+
+  .item-row {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,106,0,.08); border: 1px solid rgba(255,106,0,.3);
+    border-radius: 10px; padding: 10px; cursor: pointer; transition: all .15s;
+  }
+  .item-row:hover:not(.locked):not(.maxed) { background: rgba(255,106,0,.2); transform: translateX(3px); }
+  .item-row.locked { opacity: .4; cursor: not-allowed; }
+  .item-row.pink { background: rgba(255,107,224,.08); border-color: rgba(255,107,224,.3); }
+  .item-row.pink:hover:not(.locked):not(.maxed) { background: rgba(255,107,224,.2); }
+  .item-row.maxed { border-color: #ffd700; background: rgba(255,215,0,.1); }
+  .item-row .icon { font-size: 28px; flex-shrink: 0; }
+  .item-row .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff6be0, #7a007a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0; box-shadow: 0 0 12px rgba(255,107,224,.5);
+  }
+  .item-row .info { flex: 1; min-width: 0; }
+  .item-row .name { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .item-row .desc { font-size: 10px; color: #b78c6a; margin-top: 1px; }
+  .item-row .cost { font-size: 12px; font-weight: 800; color: #ffd700; white-space: nowrap; }
+  .item-row .owned {
+    background: #ff6a00; color: #fff; font-size: 11px; font-weight: 800;
+    border-radius: 7px; padding: 3px 8px; min-width: 28px; text-align: center;
+  }
+  .item-row .lvl {
+    background: #ff6be0; color: #fff; font-size: 10px; font-weight: 800;
+    border-radius: 5px; padding: 1px 6px;
+  }
+  .item-row .action { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .item-row .buy-btn {
+    background: linear-gradient(90deg, #ff6a00, #ffd700); border: none;
+    color: #000; font-size: 10px; font-weight: 800; padding: 5px 12px;
+    border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .item-row .buy-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .item-row .max-tag {
+    background: #ffd700; color: #000; font-size: 10px; font-weight: 800;
+    border-radius: 6px; padding: 3px 8px;
+  }
+
+  .case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .case-card {
+    background: rgba(255,106,0,.08); border: 1px solid rgba(255,106,0,.3);
+    border-radius: 10px; padding: 12px; cursor: pointer; text-align: center;
+    transition: all .15s;
+  }
+  .case-card:hover:not(.locked) { background: rgba(255,106,0,.22); transform: translateY(-3px); box-shadow: 0 5px 20px rgba(255,106,0,.3); }
+  .case-card.locked { opacity: .4; cursor: not-allowed; }
+  .case-card .ico { font-size: 32px; }
+  .case-card .name { font-size: 12px; font-weight: 700; margin: 4px 0; }
+  .case-card .price { font-size: 12px; color: #ffd700; font-weight: 800; }
+  .case-card .odds { font-size: 9px; color: #8aa; margin-top: 4px; }
+
+  .roulette-wrap {
+    position: relative; overflow: hidden; height: 96px; margin: 12px 0;
+    background: rgba(0,0,0,.6); border-radius: 12px;
+    border: 1px solid rgba(255,149,0,.4);
+    box-shadow: inset 0 0 20px rgba(0,0,0,.8);
+  }
+  .roulette {
+    position: absolute; top: 0; left: 0; height: 100%;
+    display: flex; align-items: center; gap: 8px; padding: 0 8px;
+    transition: transform 4.2s cubic-bezier(.15,.9,.25,1);
+    will-change: transform;
+  }
+  .roulette .item {
+    min-width: 78px; height: 76px; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; text-align: center; padding: 4px; flex-shrink: 0;
+    border: 2px solid #333; background: #1a1a1a; overflow: hidden;
+  }
+  .roulette .item .em { font-size: 24px; }
+  .item.common { border-color: #6b7280; }
+  .item.rare { border-color: #3b82f6; box-shadow: 0 0 10px #3b82f6; }
+  .item.epic { border-color: #a855f7; box-shadow: 0 0 12px #a855f7; }
+  .item.legend { border-color: #ffd700; box-shadow: 0 0 16px #ffd700; }
+  .item.mythic { border-color: #ff2bd6; box-shadow: 0 0 20px #ff2bd6; }
+  .roulette-wrap .center-line {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(#ff9500, #ffd700, #ff9500); transform: translateX(-1px);
+    box-shadow: 0 0 12px #ff9500; z-index: 2;
+  }
+  .roulette-wrap .corner {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    color: #ffd700; font-size: 18px; z-index: 2; text-shadow: 0 0 8px #ffd700;
+  }
+  .roulette-wrap .corner.left { left: 8px; }
+  .roulette-wrap .corner.right { right: 8px; }
+
+  .open-btn {
+    width: 100%; padding: 12px; border-radius: 10px; border: none;
+    background: linear-gradient(90deg, #ff6a00, #ffd700);
+    color: #000; font-weight: 800; font-size: 14px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 1px; transition: transform .1s;
+    box-shadow: 0 4px 15px rgba(255,106,0,.4);
+  }
+  .open-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,106,0,.6); }
+  .open-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .inventory { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .inv-item {
+    background: rgba(255,255,255,.05); border: 2px solid #333; border-radius: 8px;
+    padding: 8px 6px; text-align: center; font-size: 10px;
+    transition: transform .15s; cursor: pointer;
+  }
+  .inv-item:hover { transform: translateY(-2px); }
+  .inv-item .em { font-size: 26px; }
+  .inv-item .nm { line-height: 1.1; margin: 3px 0; font-weight: 600; }
+  .inv-item .price { color: #ffd700; font-weight: 800; font-size: 11px; }
+  .inv-item.common { border-color: #6b7280; }
+  .inv-item.rare { border-color: #3b82f6; box-shadow: 0 0 8px rgba(59,130,246,.4); }
+  .inv-item.epic { border-color: #a855f7; box-shadow: 0 0 10px rgba(168,85,247,.4); }
+  .inv-item.legend { border-color: #ffd700; box-shadow: 0 0 12px rgba(255,215,0,.5); }
+  .inv-item.mythic { border-color: #ff2bd6; box-shadow: 0 0 16px rgba(255,43,214,.6); }
+  .inv-item .sell {
+    margin-top: 4px; font-size: 9px; padding: 3px 6px; border-radius: 5px;
+    background: rgba(255,149,0,.4); border: none; color: #fff; cursor: pointer;
+    width: 100%; font-weight: 700;
+  }
+  .inv-item .sell:hover { background: rgba(255,149,0,.7); }
+  .empty { text-align: center; color: #556; font-size: 13px; padding: 30px 10px; }
+
+  .prestige-box {
+    text-align: center; padding: 20px;
+    background: radial-gradient(circle at 50% 0%, rgba(255,107,224,.15), transparent 70%);
+    border-radius: 12px; margin-bottom: 12px;
+  }
+  .prestige-box .big { font-size: 48px; font-weight: 800; color: #ff6be0; text-shadow: 0 0 20px #ff6be0; }
+  .prestige-box .lbl { font-size: 11px; color: #b78c6a; text-transform: uppercase; letter-spacing: 1px; }
+  .prestige-box .desc { font-size: 12px; color: #8aa; margin-top: 10px; line-height: 1.5; }
+  .prestige-btn {
+    width: 100%; padding: 14px; border-radius: 10px; border: none;
+    background: linear-gradient(90deg, #ff2bd6, #ff6be0);
+    color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 1px; margin-top: 12px;
+    box-shadow: 0 4px 15px rgba(255,43,214,.4);
+  }
+  .prestige-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
   .ach {
-    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-    border-radius: 16px; background: rgb(22, 34, 58);
-    border: 1px solid var(--card-border);
+    display: flex; gap: 10px; align-items: center;
+    background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px; padding: 10px;
   }
-  body.light .ach { background: #ffffff; }
   .ach.unlocked {
-    background: linear-gradient(135deg, rgb(24, 58, 48), rgb(24, 48, 70));
-    border-color: rgba(67,233,123,0.5);
+    background: rgba(255,215,0,.08); border-color: #ffd700;
+    box-shadow: 0 0 12px rgba(255,215,0,.25);
   }
-  .ach .icon { font-size: 22px; }
-  .ach .info { flex: 1; }
-  .ach .info b { font-size: 13px; }
-  .ach .info small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .ach .reward { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+  .ach .ic { font-size: 26px; }
+  .ach .txt .n { font-weight: 700; font-size: 12px; }
+  .ach.unlocked .txt .n { color: #ffd700; }
+  .ach .txt .d { font-size: 10px; color: #8aa; }
 
-  .pet-card {
-    position: relative; display: flex; flex-direction: column; align-items: center;
-    text-align: center; gap: 5px; padding: 12px 8px 10px;
-    background: rgb(22, 34, 58);
-    border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden;
-  }
-  body.light .pet-card { background: #ffffff; }
-  .pet-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; opacity: 0.95; }
-  .pet-card.rarity-common::before { background: #90a4ae; }
-  .pet-card.rarity-rare::before { background: #4fc3f7; }
-  .pet-card.rarity-epic::before { background: #b388ff; }
-  .pet-card.rarity-legend::before { background: #ffd166; }
-  .pet-card.rarity-mythic::before { background: linear-gradient(90deg, #ff6ec7, #ff9f43); }
-  .pet-card.owned { border-color: rgba(67,233,123,0.45); background: linear-gradient(135deg, rgb(24, 58, 48), rgb(24, 48, 70)); }
-  .pet-card .p-icon {
-    width: 46px; height: 46px; display: grid; place-items: center;
-    font-size: 25px; border-radius: 14px;
-    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
-    border: 1px solid rgba(120,180,255,0.22);
-  }
-  .pet-card .p-name { font-weight: 700; font-size: 12px; }
-  .pet-card .p-rarity { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; }
-  .rarity-common .p-rarity { color: #90a4ae; }
-  .rarity-rare .p-rarity { color: #4fc3f7; }
-  .rarity-epic .p-rarity { color: #b388ff; }
-  .rarity-legend .p-rarity { color: #ffd166; }
-  .rarity-mythic .p-rarity { color: #ff6ec7; }
-  .pet-card .p-bonus { font-size: 9.5px; color: var(--green); font-weight: 600; line-height: 1.25; }
-  .pet-card .p-level {
-    font-size: 9px; color: var(--accent); font-weight: 700;
-    padding: 2px 6px; border-radius: 8px; background: rgba(79,195,247,0.12);
-  }
-  .pet-card .p-buy, .pet-card .p-upgrade {
-    width: 100%; padding: 7px 6px; border-radius: 11px; border: none;
-    font-weight: 800; font-size: 11px; cursor: pointer; outline: none; white-space: nowrap;
-  }
-  .pet-card .p-buy { color: #1a1300; background: linear-gradient(135deg, #ffd166, #ff9f43); }
-  .pet-card .p-buy:disabled { background: rgba(255,255,255,0.12); color: var(--muted); cursor: not-allowed; }
-  .pet-card .p-buy::after { content: ' 💎'; font-size: 9px; }
-  .pet-card .p-upgrade { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
-  .pet-card .p-upgrade:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.3); }
-  .pet-card .p-upgrade::after { content: ' 💎'; font-size: 9px; }
-  .pet-card .p-upgrade.max { opacity: 0.7; cursor: default; }
-
-  .cards-wrap {
-    display: flex; flex-direction: column; gap: 12px;
-    max-height: 500px; overflow-y: auto; padding-right: 4px;
-  }
-  .pack-box {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 14px; border-radius: 20px;
-    background: rgb(22, 34, 58);
-    border: 1px solid rgba(124,108,255,0.45);
-  }
-  body.light .pack-box { background: #ffffff; }
-  .pack-box .pk-info { flex: 1; }
-  .pack-box .pk-title { font-weight: 800; font-size: 14px; }
-  .pack-box .pk-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-  .pack-box .pk-btn {
-    padding: 11px 15px; border-radius: 14px; border: none;
-    font-weight: 800; font-size: 13.5px; cursor: pointer; color: #fff;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    outline: none; white-space: nowrap;
-  }
-  .pack-box .pk-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.3); }
-  .pack-box .pk-btn::after { content: ' 💎'; font-size: 11px; }
-
-  .card-item {
-    position: relative; border-radius: 16px; padding: 12px 8px;
-    background: rgb(22, 34, 58);
-    border: 1px solid var(--card-border);
-    display: flex; flex-direction: column; align-items: center; gap: 5px;
-    text-align: center; min-height: 128px; justify-content: center;
-  }
-  body.light .card-item { background: #ffffff; }
-  .card-item.owned { background: linear-gradient(135deg, rgb(24, 48, 70), rgb(36, 32, 70)); }
-  .card-item.rarity-common { border-color: rgba(144,164,174,0.5); }
-  .card-item.rarity-rare { border-color: rgba(79,195,247,0.55); }
-  .card-item.rarity-epic { border-color: rgba(179,136,255,0.6); }
-  .card-item.rarity-legend { border-color: rgba(255,209,102,0.65); }
-  .card-item.rarity-mythic { border-color: rgba(255,110,199,0.7); box-shadow: 0 0 18px rgba(255,110,199,0.22); }
-  .card-item .c-icon { font-size: 32px; filter: grayscale(0.6) opacity(0.5); }
-  .card-item.owned .c-icon { filter: none; }
-  .card-item .c-name { font-size: 11.5px; font-weight: 700; }
-  .card-item .c-rarity { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
-  .card-item .c-bonus { font-size: 10px; color: var(--green); font-weight: 600; }
-  .card-item .c-count { position: absolute; top: 6px; right: 8px; font-size: 10px; font-weight: 800; color: var(--gold); }
-
-  .set-bonus {
-    text-align: center; font-size: 11.5px; color: var(--muted);
-    padding: 10px; border-radius: 14px;
-    background: rgb(22, 34, 58);
-    border: 1px solid var(--card-border);
-  }
-  body.light .set-bonus { background: #ffffff; }
-  .set-bonus b { color: var(--accent); }
-
-  .setting-item {
+  .setting-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 16px; border-radius: 16px;
-    background: rgb(22, 34, 58);
-    border: 1px solid var(--card-border);
-    font-size: 13.5px; gap: 10px;
+    padding: 12px; background: rgba(255,255,255,.03);
+    border-radius: 10px; margin-bottom: 8px;
   }
-  body.light .setting-item { background: #ffffff; }
-  .setting-item .label { display: flex; flex-direction: column; gap: 2px; }
-  .setting-item .label b { font-weight: 700; }
-  .setting-item .label small { font-size: 11px; color: var(--muted); }
-
+  .setting-row .lbl { font-weight: 700; font-size: 13px; }
+  .setting-row .sub { font-size: 10px; color: #8aa; margin-top: 2px; }
   .toggle {
-    position: relative; width: 48px; height: 28px;
-    background: rgba(255,255,255,0.15); border-radius: 14px;
-    cursor: pointer; transition: background 0.25s; flex-shrink: 0; border: none; outline: none;
+    width: 44px; height: 24px; border-radius: 12px; background: #333;
+    position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0;
   }
+  .toggle.on { background: #ff6a00; }
   .toggle::after {
-    content: ''; position: absolute; top: 3px; left: 3px;
-    width: 22px; height: 22px; background: #fff; border-radius: 50%; transition: transform 0.25s;
+    content: ''; position: absolute; width: 18px; height: 18px;
+    border-radius: 50%; background: #fff; top: 3px; left: 3px;
+    transition: transform .2s;
   }
-  .toggle.on { background: var(--accent); }
   .toggle.on::after { transform: translateX(20px); }
 
-  .settings-btn {
-    padding: 8px 14px; border-radius: 12px; border: 1px solid var(--card-border);
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
-    color: var(--text); font-size: 12.5px; font-weight: 600;
-    cursor: pointer; transition: all 0.2s; outline: none; white-space: nowrap;
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn {
+    flex: 1; min-width: 120px; padding: 10px 14px; border-radius: 8px;
+    font-weight: 700; font-size: 12px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: .5px;
+    border: 1px solid rgba(255,106,0,.3); background: rgba(255,106,0,.1);
+    color: #ff6a00;
   }
-  .settings-btn:active { background: rgba(79,195,247,0.25); border-color: var(--accent); }
-  .settings-btn.danger { color: #ff5252; border-color: rgba(255,82,82,0.4); }
-  .settings-btn.danger:active { background: rgba(255,82,82,0.2); }
+  .btn:hover { background: rgba(255,106,0,.25); }
+  .btn.cyan { border-color: rgba(0,255,204,.4); background: rgba(0,255,204,.1); color: #00ffcc; }
+  .btn.cyan:hover { background: rgba(0,255,204,.25); }
+  .btn.danger { border-color: rgba(255,50,50,.4); background: rgba(255,50,50,.1); color: #ff5555; }
+  .btn.danger:hover { background: rgba(255,50,50,.3); }
 
-  .range-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-  input[type="range"] { flex: 1; accent-color: var(--accent); height: 6px; cursor: pointer; }
-  .range-val { min-width: 42px; text-align: right; font-size: 12px; color: var(--accent); font-weight: 700; }
-
-  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .preset-btn {
-    padding: 10px; border-radius: 12px; border: 1px solid var(--card-border);
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
-    color: var(--text); font-size: 12px; font-weight: 600;
-    cursor: pointer; transition: all 0.2s; outline: none;
+  #toasts {
+    position: fixed; bottom: 20px; right: 20px; z-index: 500;
+    display: flex; flex-direction: column; gap: 8px; max-width: 300px;
   }
-  .preset-btn.active {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; border-color: transparent;
-  }
-  .preset-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
-
-  .back-btn {
-    width: 42px; height: 42px; border-radius: 14px;
-    border: 1px solid var(--card-border);
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
-    color: var(--text); cursor: pointer;
-    display: grid; place-items: center; transition: all 0.2s;
-    margin-bottom: 12px; padding: 0; outline: none;
-  }
-  .back-btn svg {
-    width: 22px; height: 22px; fill: none;
-    stroke: var(--text); stroke-width: 2.6;
-    stroke-linecap: round; stroke-linejoin: round;
-  }
-  .back-btn:active { background: rgba(79,195,247,0.25); border-color: var(--accent); transform: scale(0.95); }
-
-  .fab {
-    position: fixed; right: 22px; bottom: 22px;
-    width: 56px; height: 56px; border-radius: 50%;
-    border: 1px solid var(--card-border);
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; font-size: 26px; cursor: pointer;
-    z-index: 400; outline: none;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform 0.15s;
-  }
-  .fab.hidden { display: none; }
-  .fab:active { transform: scale(0.95); }
-
-  .menu-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 450;
-    display: none; align-items: center; justify-content: center; padding: 20px;
-  }
-  .menu-overlay.open { display: flex; animation: fadeIn 0.25s ease; }
-  .menu-card {
-    background: rgb(20, 30, 52);
-    border: 1px solid var(--card-border);
-    border-radius: 24px; width: 100%; max-width: 360px; padding: 22px 18px;
-    box-shadow: 0 24px 70px rgba(0,0,0,0.7);
-    display: flex; flex-direction: column; gap: 10px;
-    text-align: center;
-  }
-  body.light .menu-card { background: #ffffff; }
-  .menu-card h2 { font-size: 16px; margin-bottom: 8px; color: var(--gold); }
-  .menu-item {
-    padding: 14px; border-radius: 14px; border: 1px solid var(--card-border);
-    background: rgb(26, 40, 66);
-    color: var(--text); font-size: 14px; font-weight: 700;
-    cursor: pointer; transition: all 0.18s; outline: none;
-  }
-  body.light .menu-item { background: #f1f6ff; }
-  .menu-item:hover { background: rgba(79,195,247,0.18); border-color: var(--accent); }
-  .menu-item.active {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; border-color: transparent;
-  }
-  .menu-close {
-    margin-top: 4px; padding: 10px; border-radius: 14px; border: none;
-    background: rgba(255,255,255,0.08); color: var(--muted);
-    font-size: 13px; cursor: pointer; outline: none;
-  }
-
-  .float {
-    position: fixed; color: var(--gold); font-weight: 800; font-size: 22px;
-    pointer-events: none; animation: rise 0.8s ease-out forwards;
-    text-shadow: 0 0 14px rgba(255,209,102,0.9); z-index: 200;
-  }
-  .float.crit {
-    color: #ff5252; font-size: 28px;
-    text-shadow: 0 0 18px rgba(255,82,82,0.95);
-  }
-  @keyframes rise {
-    from { opacity: 1; transform: translateY(0) scale(1); }
-    to { opacity: 0; transform: translateY(-80px) scale(1.3); }
-  }
-  .particle {
-    position: fixed; width: 7px; height: 7px; border-radius: 50%;
-    pointer-events: none; z-index: 150; animation: burst 0.65s ease-out forwards;
-  }
-  @keyframes burst {
-    0% { opacity: 1; transform: translate(0,0) scale(1); }
-    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
-  }
-
   .toast {
-    position: fixed; top: 22px; left: 50%;
-    transform: translateX(-50%) translateY(-120px);
-    background: linear-gradient(135deg, #ffd166, #ff9f43); color: #1a1300;
-    padding: 12px 22px; border-radius: 30px;
-    font-weight: 800; font-size: 13.5px;
-    z-index: 500; white-space: nowrap;
-    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    background: rgba(0,0,0,.9); border: 1px solid rgba(255,106,0,.5);
+    border-left: 4px solid #ff6a00;
+    border-radius: 10px; padding: 10px 14px;
+    animation: slideIn .3s ease, slideOut .3s ease 3.7s forwards;
+    font-size: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.6);
+    backdrop-filter: blur(10px);
   }
-  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.pink { border-color: #ff6be0; border-left-color: #ff6be0; }
+  .toast.gold { border-color: #ffd700; border-left-color: #ffd700; }
+  .toast.cyan { border-color: #00ffcc; border-left-color: #00ffcc; }
+  .toast.error { border-color: #ff5555; border-left-color: #ff5555; }
+  .toast .tt { font-weight: 800; margin-bottom: 2px; }
+  .toast .tm { color: #8aa; font-size: 11px; }
+  @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideOut { to { transform: translateX(120%); opacity: 0; } }
 
-  .auth-box { display: flex; flex-direction: column; gap: 10px; }
-  #authLogged { flex-direction: column; }
-  .auth-input {
-    width: 100%; padding: 12px 14px; border-radius: 12px;
-    border: 1px solid var(--card-border); background: rgba(255,255,255,0.06);
-    color: var(--text); font-size: 13.5px; outline: none; user-select: text;
+  .confetti {
+    position: fixed; width: 8px; height: 8px; z-index: 400;
+    pointer-events: none; animation: confettiFall 2s linear forwards;
   }
-  .auth-input:focus { border-color: var(--accent); }
-  .auth-row { display: flex; gap: 8px; }
-  .auth-btn {
-    flex: 1; padding: 11px 14px; border-radius: 12px; border: none;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; outline: none;
+  @keyframes confettiFall {
+    0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(720deg); opacity: 0; }
   }
-  .auth-btn:active { transform: scale(0.98); }
-  .auth-btn.ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--card-border); }
-  .auth-status { font-size: 12px; color: var(--muted); text-align: center; }
-  .auth-status.ok { color: var(--green); }
-  .auth-status.err { color: #ff5252; }
+
+  .stat-line {
+    display: flex; justify-content: space-between; padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,.05); font-size: 12px;
+  }
+  .stat-line:last-child { border-bottom: none; }
+  .stat-line .k { color: #8aa; }
+  .stat-line .v { color: #ffd700; font-weight: 700; }
+
+  .save-info {
+    background: rgba(0,255,204,.05); border: 1px solid rgba(0,255,204,.25);
+    border-radius: 10px; padding: 12px; margin-bottom: 10px;
+  }
+  .save-info .row {
+    display: flex; justify-content: space-between;
+    font-size: 11px; padding: 3px 0;
+  }
+  .save-info .row .k { color: #8aa; }
+  .save-info .row .v { color: #00ffcc; font-weight: 700; }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 8px; }
+    .gop-btn { width: 160px; height: 160px; font-size: 66px; }
+    .stat .val { font-size: 14px; }
+    #toasts { bottom: 10px; right: 10px; left: 10px; max-width: none; }
+    #saveIndicator { font-size: 9px; padding: 4px 8px; }
+  }
 </style>
 </head>
 <body>
 
-  <div class="auth-gate" id="authGate">
-    <div class="logo">💎</div>
-    <h1>КЛИКЕР</h1>
-    <div class="sub">Войди или создай аккаунт, чтобы начать играть</div>
-    <input class="auth-input" id="gateLogin" placeholder="Логин" autocomplete="off">
-    <input class="auth-input" id="gatePass" placeholder="Пароль" type="password">
-    <div class="auth-row">
-      <button class="auth-btn" id="gateRegister">Регистрация</button>
-      <button class="auth-btn ghost" id="gateLoginBtn">Войти</button>
-    </div>
-    <div class="auth-status" id="gateStatus"></div>
+<div id="loading">
+  <div class="spin">👊</div>
+  <div class="msg">ЗАГРУЗКА...</div>
+</div>
+
+<div id="saveIndicator">💾 СОХРАНЕНО</div>
+
+<div class="wrap">
+  <header>
+    <h1>🔥 ПАЦАНСКИЙ <span>КЛИКЕР</span> 🔥</h1>
+    <div class="sub">Жми по братве — автоматы фармят — тёлочки бафают — крути CS-кейсы</div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Бабки</div><div class="val" id="money">0</div></div>
+    <div class="stat"><div class="label">В секунду</div><div class="val" id="perSec">0</div></div>
+    <div class="stat"><div class="label">За клик</div><div class="val" id="perClick">1</div></div>
+    <div class="stat"><div class="label">Бонус тёлочек</div><div class="val pink" id="bonusPct">+0%</div></div>
+    <div class="stat"><div class="label">Множитель</div><div class="val cyan" id="multiplier">x1</div></div>
+    <div class="stat"><div class="label">Скинов</div><div class="val" id="skinCount">0</div></div>
   </div>
 
-  <div class="game hidden" id="gameRoot">
-    <div class="top-row" id="topRow">
-      <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
-      <h1>КЛИКЕР</h1>
-      <button class="icon-btn" id="settingsBtn" title="Настройки">⚙️</button>
-    </div>
+  <div class="tabs" id="tabs"></div>
 
-    <div class="panel active" id="panel-game">
-      <div class="update-banner" id="updateBanner">
-        <div class="ub-text"><b>Доступно обновление!</b><br>Нажми, чтобы загрузить новую версию.</div>
-        <button class="ub-btn" id="updateNow">Обновить</button>
-      </div>
-      <div class="score-wrap">
-        <div class="score" id="score">0</div>
-        <div class="score-label">Алмазов</div>
-      </div>
-      <div class="stats">
-        <div class="stat"><b id="perClick">1</b><span>за клик</span></div>
-        <div class="stat"><b id="perSec">0</b><span>в секунду</span></div>
-        <div class="stat"><b id="totalClicks">0</b><span>кликов</span></div>
-      </div>
-      <div class="click-area">
-        <button class="click-btn" id="clickBtn">💎</button>
-      </div>
-    </div>
-
-    <div class="panel" id="panel-shop">
-      <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      </button>
-      <div class="shop-grid" id="shopPanel"></div>
-    </div>
-
-    <div class="panel" id="panel-ach">
-      <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      </button>
-      <div class="ach-list" id="achPanel"></div>
-    </div>
-
-    <div class="panel" id="panel-cards">
-      <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      </button>
-      <div class="cards-wrap">
-        <div class="pack-box">
-          <div class="pk-info">
-            <div class="pk-title">🎴 Пак карточек</div>
-            <div class="pk-sub">Случайная карточка. Повторы дают алмазы.</div>
-          </div>
-          <button class="pk-btn" id="openPack">150</button>
-        </div>
-        <div class="set-bonus" id="setBonus"></div>
-        <div class="cards-grid" id="cardsGrid"></div>
-      </div>
-    </div>
-
-    <div class="panel" id="panel-pets">
-      <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      </button>
-      <div class="pets-grid" id="petsList"></div>
-    </div>
-
-    <div class="panel" id="panel-settings">
-      <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      </button>
-      <div class="settings-list">
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label" style="margin-bottom:6px;">
-            <b>👤 Аккаунт</b>
-            <small id="authLabel">Вы вошли как</small>
-          </div>
-          <div class="auth-box" id="authLogged" style="display:none;">
-            <div class="auth-status ok" id="authWho"></div>
-            <div class="auth-row">
-              <button class="auth-btn" id="authSync">Сохранить</button>
-              <button class="auth-btn ghost" id="authLogout">Выйти</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="setting-item">
-          <div class="label"><b>🌙 Тёмная тема</b><small>Выключить — светлая</small></div>
-          <button class="toggle" id="themeToggle"></button>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🎨 Акцентный цвет</b><small>Цвет кнопок и подсветки</small></div>
-          <div class="preset-grid">
-            <button class="preset-btn active" data-accent="blue">Голубой</button>
-            <button class="preset-btn" data-accent="purple">Фиолетовый</button>
-            <button class="preset-btn" data-accent="green">Зелёный</button>
-            <button class="preset-btn" data-accent="gold">Золотой</button>
-          </div>
-        </div>
-
-        <div class="setting-item">
-          <div class="label"><b>🔊 Звуковые эффекты</b><small>Вкл/выкл все звуки</small></div>
-          <button class="toggle" id="soundToggle"></button>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🎚️ Громкость</b><small>От 0% до 100%</small></div>
-          <div class="range-row">
-            <input type="range" id="volumeRange" min="0" max="100" step="1" value="60">
-            <span class="range-val" id="volumeVal">60%</span>
-          </div>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🎵 Выбор звука</b><small>Нажми, чтобы выбрать эффект</small></div>
-          <div class="preset-grid">
-            <button class="preset-btn active" data-sound="crystal">Кристалл</button>
-            <button class="preset-btn" data-sound="classic">Классика</button>
-            <button class="preset-btn" data-sound="retro">Ретро</button>
-            <button class="preset-btn" data-sound="soft">Мягкий</button>
-          </div>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label" style="margin-bottom:8px;"><b>🖼️ Обои фона</b><small>Загрузи своё изображение</small></div>
-          <div style="display:flex;gap:8px;">
-            <label class="settings-btn" style="flex:1;text-align:center;cursor:pointer;">
-              Выбрать файл
-              <input type="file" id="bgInput" accept="image/*" style="display:none;">
-            </label>
-            <button class="settings-btn" id="clearBg">Сбросить</button>
-          </div>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label" style="margin-bottom:8px;"><b>💎 Картинка кнопки клика</b><small>Замени 💎 на свою картинку</small></div>
-          <div style="display:flex;gap:8px;">
-            <label class="settings-btn" style="flex:1;text-align:center;cursor:pointer;">
-              Выбрать файл
-              <input type="file" id="clickImgInput" accept="image/*" style="display:none;">
-            </label>
-            <button class="settings-btn" id="clearClickImg">Сбросить</button>
-          </div>
-        </div>
-
-        <div class="setting-item">
-          <div class="label"><b>🖼️ Размытие фона</b><small>Размытие панелей поверх обоев</small></div>
-          <button class="toggle" id="blurToggle"></button>
-        </div>
-
-        <div class="setting-item">
-          <div class="label"><b>✨ Размытие кнопок</b><small>Свечение вокруг кнопки клика</small></div>
-          <button class="toggle" id="btnBlurToggle"></button>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🔵 Прозрачность панели</b><small>Фон основной панели игры</small></div>
-          <div class="range-row">
-            <input type="range" id="alphaRange" min="0" max="100" step="1" value="72">
-            <span class="range-val" id="alphaVal">72%</span>
-          </div>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🔘 Прозрачность кнопок</b><small>Магазин, карточки, достижения</small></div>
-          <div class="range-row">
-            <input type="range" id="btnAlphaRange" min="0" max="100" step="1" value="85">
-            <span class="range-val" id="btnAlphaVal">85%</span>
-          </div>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>💎 Размер кнопки клика</b><small>Маленькая / средняя / большая</small></div>
-          <div class="preset-grid cols3">
-            <button class="preset-btn" data-size="small">Маленькая</button>
-            <button class="preset-btn active" data-size="medium">Средняя</button>
-            <button class="preset-btn" data-size="big">Большая</button>
-          </div>
-        </div>
-
-        <div class="setting-item">
-          <div class="label"><b>✨ Эффекты частиц</b><small>Вспышки при клике</small></div>
-          <button class="toggle" id="particlesToggle"></button>
-        </div>
-
-        <div class="setting-item">
-          <div class="label"><b>🧾 Всплывающие +N</b><small>Показывать «+N» при клике</small></div>
-          <button class="toggle" id="floatToggle"></button>
-        </div>
-
-        <div class="setting-item">
-          <div class="label"><b>🔢 Компактные числа</b><small>1K, 1M вместо длинных чисел</small></div>
-          <button class="toggle" id="compactToggle"></button>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label" style="margin-bottom:8px;"><b>⚠️ Сброс прогресса</b><small>Удалит алмазы, улучшения, петов и карточки</small></div>
-          <button class="settings-btn danger" id="reset">Сбросить прогресс</button>
-        </div>
-      </div>
+  <div class="panel tab-content" data-tab="clicker">
+    <h2>Кликер</h2>
+    <div class="clicker">
+      <div class="gop-btn" id="gopBtn"><div class="ring"></div><span>👊</span></div>
+      <div class="combo" id="combo"></div>
+      <div class="hint">Чем быстрее жмёшь — тем выше разгон. Каждый клик = бабки</div>
     </div>
   </div>
 
-  <button class="fab hidden" id="fab" title="Меню">☰</button>
-
-  <div class="menu-overlay" id="menuOverlay">
-    <div class="menu-card">
-      <h2>Разделы</h2>
-      <button class="menu-item active" data-tab="game">🎮 Игра</button>
-      <button class="menu-item" data-tab="shop">🛒 Магазин</button>
-      <button class="menu-item" data-tab="ach">🏆 Достижения</button>
-      <button class="menu-item" data-tab="cards">🃏 Карточки</button>
-      <button class="menu-item" data-tab="pets">🐾 Петы</button>
-      <button class="menu-close" id="menuClose">Закрыть</button>
-    </div>
+  <div class="panel tab-content hidden" data-tab="machines">
+    <h2>Автоматы (пассивный доход)</h2>
+    <div class="list scroll" id="machinesList"></div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="panel pink tab-content hidden" data-tab="companions">
+    <h2>Тёлочки-помощницы</h2>
+    <div class="list scroll" id="companionsList"></div>
+  </div>
+
+  <div class="panel tab-content hidden" data-tab="cases">
+    <h2>CS-кейсы</h2>
+    <div class="case-grid" id="casesGrid"></div>
+    <div class="roulette-wrap" id="rouletteWrap" style="display:none;">
+      <div class="center-line"></div>
+      <div class="corner left">▶</div>
+      <div class="corner right">◀</div>
+      <div class="roulette" id="roulette"></div>
+    </div>
+    <button class="open-btn" id="openBtn" style="display:none;" disabled>КРУТИТЬ</button>
+  </div>
+
+  <div class="panel tab-content hidden" data-tab="inventory">
+    <h2>Инвентарь скинов</h2>
+    <div class="inventory" id="inventoryGrid"></div>
+  </div>
+
+  <div class="panel tab-content hidden" data-tab="prestige">
+    <h2>Престиж</h2>
+    <div class="prestige-box">
+      <div class="lbl">Очков престижа</div>
+      <div class="big" id="prestigePoints">0</div>
+      <div class="desc" id="prestigeDesc"></div>
+    </div>
+    <button class="prestige-btn" id="prestigeBtn" disabled>ПРЕСТИЖ</button>
+    <div class="hint" style="margin-top:10px;">Престиж сбрасывает бабки, автоматы, тёлочек и инвентарь, но даёт +5% множитель за очко.</div>
+  </div>
+
+  <div class="panel tab-content hidden" data-tab="achievements">
+    <h2>Достижения</h2>
+    <div class="ach-grid" id="achGrid"></div>
+  </div>
+
+  <div class="panel tab-content hidden" data-tab="stats">
+    <h2>Статистика</h2>
+    <div id="statsList"></div>
+  </div>
+
+  <div class="panel tab-content hidden" data-tab="settings">
+    <h2>Настройки</h2>
+
+    <div class="save-info">
+      <div class="row"><span class="k">💾 Сохранение</span><span class="v" id="saveStatus">—</span></div>
+      <div class="row"><span class="k">📅 Последний сейв</span><span class="v" id="lastSaveTime">—</span></div>
+      <div class="row"><span class="k">🗄️ localStorage</span><span class="v" id="lsStatus">—</span></div>
+      <div class="row"><span class="k">📦 Размер сейва</span><span class="v" id="saveSize">—</span></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn cyan" id="saveNowBtn">💾 СОХРАНИТЬ СЕЙЧАС</button>
+      <button class="btn cyan" id="exportBtn">📤 ЭКСПОРТ СЕЙВА</button>
+      <button class="btn cyan" id="importBtn">📥 ИМПОРТ СЕЙВА</button>
+    </div>
+
+    <div class="setting-row" style="margin-top:12px;">
+      <div><div class="lbl">🔊 Звуки</div><div class="sub">Клики, дропы, покупки</div></div>
+      <div class="toggle" id="soundToggle"></div>
+    </div>
+    <div class="setting-row">
+      <div><div class="lbl">🎉 Частицы</div><div class="sub">Летящие циферки при клике</div></div>
+      <div class="toggle on" id="particlesToggle"></div>
+    </div>
+    <div class="setting-row">
+      <div><div class="lbl">💾 Автосохранение</div><div class="sub">Каждые 3 секунды</div></div>
+      <div class="toggle on" id="autosaveToggle"></div>
+    </div>
+
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn danger" id="resetBtn">🗑️ СБРОСИТЬ ВСЁ</button>
+    </div>
+    <div class="hint" style="margin-top:10px;">Сброс удалит всё: бабки, автоматы, тёлочек, скины, престиж, ачивки</div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<input type="file" id="importFile" accept=".json" style="display:none;">
 
 <script>
-  const SAVE_KEY = 'diamond_clicker_v15';
-  const OLD_SAVE_KEY_V14 = 'diamond_clicker_v14';
-  const OLD_SAVE_KEY_V13 = 'diamond_clicker_v13';
-  const SESSION_KEY = 'diamond_clicker_session';
-  const ACCOUNTS_KEY = 'diamond_clicker_accounts';
-  const BG_KEY = 'diamond_clicker_bg';
-  const CLICK_IMG_KEY = 'diamond_clicker_clickimg';
-  const UPDATE_SEEN_KEY = 'diamond_clicker_update_seen';
-  const APP_VERSION = 'v15';
+// ============================================================
+//  🔥 ПАЦАНСКИЙ КЛИКЕР v3.1 — IRON SAVE EDITION
+// ============================================================
 
-  const CRIT_MULT = 5;
-  const OFFLINE_MAX_SEC = 2 * 60 * 60;
-  const OFFLINE_EFFICIENCY = 0.5;
-  const MAX_IMG_BYTES = 1.5 * 1024 * 1024; // 1.5 МБ
+const defaultState = {
+  money: 0,
+  totalEarned: 0,
+  clicks: 0,
+  clickPower: 1,
+  machines: {},
+  companions: {},
+  inventory: [],
+  combo: 0,
+  comboTimer: 0,
+  currentCaseId: null,
+  spinning: false,
+  prestige: 0,
+  prestigeCount: 0,
+  casesOpened: 0,
+  achievements: {},
+  sound: true,
+  particles: true,
+  autosave: true,
+  lastSave: Date.now(),
+  saveCount: 0,
+  version: 3.1,
+};
 
-  const UPGRADE_DEFS = [
-    { id: 'click1', icon: '💪', name: 'Сильный клик', desc: '+1 к силе клика', base: 10, growth: 1.6, effect: { perClick: 1 } },
-    { id: 'auto1', icon: '⚡', name: 'Автокликер', desc: '+1 💎 в секунду', base: 50, growth: 1.6, effect: { auto: 1 } },
-    { id: 'click2', icon: '🚀', name: 'Мега клик', desc: '+5 к силе клика', base: 200, growth: 1.65, effect: { perClick: 5 } },
-    { id: 'auto2', icon: '🏭', name: 'Фабрика алмазов', desc: '+5 💎 в секунду', base: 500, growth: 1.65, effect: { auto: 5 } },
-    { id: 'click3', icon: '🔥', name: 'Эпический клик', desc: '+25 к силе клика', base: 2000, growth: 1.7, effect: { perClick: 25 } },
-    { id: 'auto3', icon: '🌌', name: 'Космическая шахта', desc: '+25 💎 в секунду', base: 5000, growth: 1.7, effect: { auto: 25 } },
-    { id: 'click4', icon: '👑', name: 'Королевский удар', desc: '+100 к силе клика', base: 20000, growth: 1.75, effect: { perClick: 100 } },
-    { id: 'auto4', icon: '🪐', name: 'Планетарный завод', desc: '+100 💎 в секунду', base: 50000, growth: 1.75, effect: { auto: 100 } },
-  ];
+let state = { ...defaultState };
 
-  const ACH_DEFS = [
-    { id: 'first', icon: '🎯', name: 'Первый клик', desc: 'Сделать 1 клик', check: s => s.totalClicks >= 1, reward: { score: 5, text: '+5 💎' } },
-    { id: 'click100', icon: '💯', name: 'Сотня кликов', desc: 'Сделать 100 кликов', check: s => s.totalClicks >= 100, reward: { score: 25, text: '+25 💎' } },
-    { id: 'click1000', icon: '🔥', name: 'Тысяча кликов', desc: 'Сделать 1000 кликов', check: s => s.totalClicks >= 1000, reward: { score: 100, text: '+100 💎' } },
-    { id: 'score100', icon: '💰', name: 'Первая сотня', desc: 'Накопить 100 алмазов', check: s => s.score >= 100, reward: { perClick: 1, text: '+1 к клику' } },
-    { id: 'score10k', icon: '💎', name: 'Богач', desc: 'Накопить 10 000 алмазов', check: s => s.score >= 10000, reward: { perClick: 2, text: '+2 к клику' } },
-    { id: 'auto10', icon: '⚡', name: 'Автоматизация', desc: '10 💎 в секунду', check: s => s.auto >= 10, reward: { auto: 2, text: '+2 💎/сек' } },
-    { id: 'auto100', icon: '🏭', name: 'Промышленник', desc: '100 💎 в секунду', check: s => s.auto >= 100, reward: { auto: 5, text: '+5 💎/сек' } },
-    { id: 'upgrades5', icon: '🛒', name: 'Шопоголик', desc: 'Купить 5 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 5, reward: { score: 50, text: '+50 💎' } },
-    { id: 'upgrades20', icon: '🏆', name: 'Магнат', desc: 'Купить 20 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 20, reward: { score: 250, text: '+250 💎' } },
-    { id: 'crits10', icon: '💥', name: 'Критический удар', desc: 'Сделать 10 критов', check: s => s.crits >= 10, reward: { perClick: 3, text: '+3 к клику' } },
-    { id: 'returned', icon: '🌙', name: 'Возвращение', desc: 'Получить оффлайн-доход', check: s => s.offlineCollected >= 1, reward: { score: 100, text: '+100 💎' } },
-  ];
+const MACHINES = [
+  { id: 'shaurma',  icon: '🌯', name: 'Шаурма-точка',   desc: '+1 бабка/сек',      baseCost: 15,      income: 1 },
+  { id: 'garage',   icon: '🔧', name: 'Гараж',          desc: '+6 бабок/сек',      baseCost: 110,     income: 6 },
+  { id: 'lavka',    icon: '🏪', name: 'Ларёк',          desc: '+30 бабок/сек',     baseCost: 720,     income: 30 },
+  { id: 'carwash',  icon: '🚿', name: 'Автомойка',      desc: '+140 бабок/сек',    baseCost: 4200,    income: 140 },
+  { id: 'taxi',     icon: '🚕', name: 'Таксопарк',      desc: '+750 бабок/сек',    baseCost: 24000,   income: 750 },
+  { id: 'service',  icon: '🏭', name: 'Автосервис',     desc: '+3800 бабок/сек',   baseCost: 144000,  income: 3800 },
+  { id: 'factory',  icon: '🏗️', name: 'Завод',          desc: '+19000 бабок/сек',  baseCost: 960000,  income: 19000 },
+  { id: 'oil',      icon: '🛢️', name: 'Нефтевышка',     desc: '+100000 бабок/сек', baseCost: 6000000, income: 100000 },
+  { id: 'bank',     icon: '🏦', name: 'Банк',           desc: '+550000 бабок/сек', baseCost: 40000000,income: 550000 },
+  { id: 'space',    icon: '🚀', name: 'Космодром',      desc: '+3000000 бабок/сек',baseCost: 280000000,income: 3000000 },
+];
 
-  const PET_DEFS = [
-    { id: 'cat', icon: '🐱', name: 'Котёнок', rarity: 'common', rarityName: 'Обычный', price: 150, upPrice: 100, upGrowth: 1.5, desc: 'Мурлычет', perClick: 1, auto: 0, crit: 0.02 },
-    { id: 'dog', icon: '🐶', name: 'Щенок', rarity: 'common', rarityName: 'Обычный', price: 250, upPrice: 150, upGrowth: 1.5, desc: 'Верный', perClick: 0, auto: 1, crit: 0 },
-    { id: 'fox', icon: '🦊', name: 'Лисёнок', rarity: 'rare', rarityName: 'Редкий', price: 1000, upPrice: 600, upGrowth: 1.55, desc: 'Быстрый', perClick: 3, auto: 2, crit: 0.01 },
-    { id: 'owl', icon: '🦉', name: 'Сова', rarity: 'epic', rarityName: 'Эпический', price: 5000, upPrice: 3000, upGrowth: 1.6, desc: 'Мудрая', perClick: 8, auto: 8, crit: 0.02 },
-    { id: 'dragon', icon: '🐉', name: 'Дракончик', rarity: 'legend', rarityName: 'Легендарный', price: 25000, upPrice: 15000, upGrowth: 1.65, desc: 'Огненный', perClick: 25, auto: 25, crit: 0.05 },
-    { id: 'phoenix', icon: '🔥', name: 'Феникс', rarity: 'mythic', rarityName: 'Мифический', price: 100000, upPrice: 60000, upGrowth: 1.7, desc: 'Из пепла', perClick: 80, auto: 80, crit: 0.1 },
-  ];
-  const PET_MAX_LEVEL = 10;
+const COMPANIONS = [
+  { id: 'podruga',   icon: '💁‍♀️', name: 'Подруга',       desc: '+10% к клику за ур.', baseCost: 200,       bonus: 0.10, maxLevel: 10 },
+  { id: 'povar',     icon: '👩‍🍳', name: 'Повариха',      desc: '+15% к клику за ур.', baseCost: 1200,      bonus: 0.15, maxLevel: 10 },
+  { id: 'zvezda',    icon: '👩‍🎤', name: 'Звезда сцены',  desc: '+20% к клику за ур.', baseCost: 8000,      bonus: 0.20, maxLevel: 10 },
+  { id: 'steward',   icon: '👩‍✈️', name: 'Стюардесса',    desc: '+25% к клику за ур.', baseCost: 50000,     bonus: 0.25, maxLevel: 10 },
+  { id: 'biznes',    icon: '👩‍💼', name: 'Бизнес-леди',   desc: '+35% к клику за ур.', baseCost: 300000,    bonus: 0.35, maxLevel: 10 },
+  { id: 'princess',  icon: '👸',   name: 'Принцесса',     desc: '+50% к клику за ур.', baseCost: 2000000,   bonus: 0.50, maxLevel: 10 },
+  { id: 'mermaid',   icon: '🧜‍♀️', name: 'Русалка',       desc: '+75% к клику за ур.', baseCost: 15000000,  bonus: 0.75, maxLevel: 10 },
+  { id: 'dragoness', icon: '🐉',   name: 'Драконица',     desc: '+100% к клику за ур.',baseCost: 100000000, bonus: 1.00, maxLevel: 10 },
+  { id: 'angel',     icon: '👼',   name: 'Ангелица',      desc: '+150% к клику за ур.',baseCost: 800000000, bonus: 1.50, maxLevel: 10 },
+  { id: 'goddess',   icon: '👑',   name: 'Богиня',        desc: '+250% к клику за ур.',baseCost: 6000000000,bonus: 2.50, maxLevel: 10 },
+];
 
-  const CARD_DEFS = [
-    { id: 'c1', icon: '💎', name: 'Кристалл', rarity: 'common', rarityName: 'Обычная', weight: 45, perClick: 1, auto: 0, duplicate: 15, crit: 0.01 },
-    { id: 'c2', icon: '⚡', name: 'Энергия', rarity: 'common', rarityName: 'Обычная', weight: 30, perClick: 0, auto: 1, duplicate: 15, crit: 0 },
-    { id: 'c3', icon: '🌊', name: 'Волна', rarity: 'rare', rarityName: 'Редкая', weight: 14, perClick: 2, auto: 2, duplicate: 40, crit: 0 },
-    { id: 'c4', icon: '🔥', name: 'Пламя', rarity: 'rare', rarityName: 'Редкая', weight: 7, perClick: 4, auto: 1, duplicate: 40, crit: 0.01 },
-    { id: 'c5', icon: '🌪️', name: 'Вихрь', rarity: 'epic', rarityName: 'Эпическая', weight: 3, perClick: 8, auto: 4, duplicate: 100, crit: 0.02 },
-    { id: 'c6', icon: '🌟', name: 'Звезда', rarity: 'legend', rarityName: 'Легендарная', weight: 0.9, perClick: 20, auto: 15, duplicate: 250, crit: 0.03 },
-    { id: 'c7', icon: '👑', name: 'Корона', rarity: 'legend', rarityName: 'Легендарная', weight: 0.1, perClick: 30, auto: 20, duplicate: 250, crit: 0.05 },
-    { id: 'c8', icon: '🌌', name: 'Галактика', rarity: 'mythic', rarityName: 'Мифическая', weight: 0.05, perClick: 60, auto: 60, duplicate: 500, crit: 0.1 },
-  ];
+const SKIN_POOL = {
+  common: [
+    { name: 'Glock / Роза', em: '🔫', price: 15 },
+    { name: 'USP / Лес', em: '🔫', price: 20 },
+    { name: 'P250 / Песок', em: '🔫', price: 18 },
+    { name: 'MAC-10 / Серая', em: '🔫', price: 22 },
+    { name: 'MP9 / Сталь', em: '🔫', price: 25 },
+    { name: 'Tec-9 / Грязь', em: '🔫', price: 28 },
+  ],
+  rare: [
+    { name: 'AK / Красная линия', em: '🎯', price: 120 },
+    { name: 'M4A4 / Пустыня', em: '🎯', price: 150 },
+    { name: 'AWP / Сафари', em: '🔭', price: 180 },
+    { name: 'Deagle / Уроборос', em: '🔫', price: 200 },
+    { name: 'FAMAS / Лазурь', em: '🎯', price: 220 },
+  ],
+  epic: [
+    { name: 'AK / Неон', em: '🎯', price: 900 },
+    { name: 'AWP / Азимов', em: '🔭', price: 1200 },
+    { name: 'M4A1-S / Голубая кровь', em: '🎯', price: 1100 },
+    { name: 'Керамбит / Синий', em: '🔪', price: 1300 },
+  ],
+  legend: [
+    { name: 'AK / Огненный змей', em: '🐍', price: 8000 },
+    { name: 'AWP / Медуза', em: '🪼', price: 12000 },
+    { name: 'Керамбит / Градиент', em: '🔪', price: 15000 },
+    { name: 'M4A4 / Империя', em: '🎯', price: 18000 },
+  ],
+  mythic: [
+    { name: 'AWP / Dragon Lore', em: '🐉', price: 150000 },
+    { name: 'AK / Howl', em: '🐺', price: 120000 },
+    { name: 'M9 / Ruby', em: '⚔️', price: 200000 },
+    { name: 'Керамбит / Emerald', em: '💚', price: 250000 },
+  ],
+};
 
-  function defaultState() {
-    return {
-      score: 0, perClick: 1, auto: 0, totalClicks: 0,
-      counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.72, btnAlpha: 0.85,
-      volume: 0.6, soundPack: 'crystal', blur: true, btnBlur: true,
-      accent: 'blue', clickSize: 'medium', particles: true, float: true, compact: false,
-      pets: {}, petLevels: {}, cards: {},
-      crits: 0, offlineCollected: 0, lastSeen: Date.now(),
-      clickImage: ''
-    };
+const CASES = [
+  { id: 'starter', icon: '📦', name: 'Стартовый', price: 50,    pool: ['common','common','common','rare','rare','epic'] },
+  { id: 'prime',   icon: '🎁', name: 'Прайм',     price: 500,   pool: ['common','rare','rare','epic','epic','legend'] },
+  { id: 'elite',   icon: '💎', name: 'Элитный',   price: 5000,  pool: ['rare','epic','epic','legend','legend','mythic'] },
+  { id: 'dragon',  icon: '🐲', name: 'Драконий',  price: 50000, pool: ['epic','legend','legend','mythic','mythic','mythic'] },
+];
+
+const ACHIEVEMENTS = [
+  { id: 'first_click',  ic: '👊', name: 'Первый удар',   desc: 'Сделай 1 клик',           check: s => s.clicks >= 1 },
+  { id: 'clicks_100',   ic: '💪', name: 'Разминка',      desc: '100 кликов',               check: s => s.clicks >= 100 },
+  { id: 'clicks_1000',  ic: '🦾', name: 'Рука стальная', desc: '1000 кликов',              check: s => s.clicks >= 1000 },
+  { id: 'clicks_10k',   ic: '💥', name: 'Маньяк клика',  desc: '10000 кликов',             check: s => s.clicks >= 10000 },
+  { id: 'clicks_100k',  ic: '⚡', name: 'Клик-бог',      desc: '100000 кликов',            check: s => s.clicks >= 100000 },
+  { id: 'money_1k',     ic: '💵', name: 'Первая штука',  desc: 'Заработай 1K бабок',       check: s => s.totalEarned >= 1e3 },
+  { id: 'money_1m',     ic: '💰', name: 'Лимон',         desc: 'Заработай 1M бабок',       check: s => s.totalEarned >= 1e6 },
+  { id: 'money_1b',     ic: '💎', name: 'Лярд',          desc: 'Заработай 1B бабок',       check: s => s.totalEarned >= 1e9 },
+  { id: 'money_1t',     ic: '🏆', name: 'Триллионер',    desc: 'Заработай 1T бабок',       check: s => s.totalEarned >= 1e12 },
+  { id: 'first_machine',ic: '🏪', name: 'Бизнесмен',     desc: 'Купи первый автомат',      check: s => Object.keys(s.machines).length > 0 },
+  { id: 'first_companion',ic:'💁‍♀️',name: 'Кадровик',     desc: 'Найми первую тёлочку',     check: s => Object.keys(s.companions).length > 0 },
+  { id: 'comp_max',     ic: '👑', name: 'Идеальный коллектив', desc: 'Тёлочка до 10 ур.',   check: s => Object.values(s.companions).some(v => v >= 10) },
+  { id: 'first_case',   ic: '🎁', name: 'Лудоман',       desc: 'Открой первый кейс',       check: s => s.casesOpened >= 1 },
+  { id: 'cases_10',     ic: '🎰', name: 'Кейс-мастер',   desc: 'Открой 10 кейсов',         check: s => s.casesOpened >= 10 },
+  { id: 'cases_100',    ic: '🎲', name: 'Азартный',      desc: 'Открой 100 кейсов',        check: s => s.casesOpened >= 100 },
+  { id: 'rare_drop',    ic: '💙', name: 'Синий дроп',    desc: 'Выбей Rare скин',          check: s => s.inventory.some(i => i.rarity === 'rare') },
+  { id: 'epic_drop',    ic: '💜', name: 'Фиолет',        desc: 'Выбей Epic скин',          check: s => s.inventory.some(i => i.rarity === 'epic') },
+  { id: 'legend_drop',  ic: '💛', name: 'Легенда',       desc: 'Выбей Legend скин',        check: s => s.inventory.some(i => i.rarity === 'legend') },
+  { id: 'mythic_drop',  ic: '💗', name: 'Мифик!',        desc: 'Выбей Mythic скин',        check: s => s.inventory.some(i => i.rarity === 'mythic') },
+  { id: 'prestige_1',   ic: '⭐', name: 'Новая жизнь',   desc: 'Первый престиж',           check: s => s.prestigeCount >= 1 },
+  { id: 'prestige_5',   ic: '🌟', name: 'Цикличный',     desc: '5 престижей',              check: s => s.prestigeCount >= 5 },
+  { id: 'prestige_10',  ic: '✨', name: 'Бесконечность', desc: '10 престижей',             check: s => s.prestigeCount >= 10 },
+];
+
+const $ = id => document.getElementById(id);
+
+function fmt(n) {
+  if (!isFinite(n)) return '∞';
+  if (n < 1000) return Math.floor(n).toString();
+  const units = ['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+  let i = -1;
+  while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
+  return n.toFixed(2).replace(/\.?0+$/,'') + units[i];
+}
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// ==================== АУДИО ====================
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, dur = 0.08, type = 'sine', vol = 0.06) {
+  if (!state.sound || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+function sfxClick() { playTone(600 + Math.random()*200, 0.05, 'triangle', 0.04); }
+function sfxBuy() { playTone(800, 0.1, 'square', 0.04); setTimeout(() => playTone(1000, 0.1, 'square', 0.04), 60); }
+function sfxDrop(rarity) {
+  const freqs = { common: [400], rare: [400, 600], epic: [400, 600, 800], legend: [400, 600, 800, 1000], mythic: [400, 600, 800, 1000, 1200] };
+  (freqs[rarity] || [400]).forEach((f, i) => setTimeout(() => playTone(f, 0.15, 'triangle', 0.06), i * 80));
+}
+function sfxAch() { [523, 659, 784].forEach((f,i) => setTimeout(() => playTone(f, 0.2, 'sine', 0.07), i * 100)); }
+function sfxPrestige() { [523, 659, 784, 1047].forEach((f,i) => setTimeout(() => playTone(f, 0.3, 'sine', 0.08), i * 120)); }
+
+// ==================== ЧАСТИЦЫ ====================
+function spawnFloat(x, y, text, color = '#ffd700') {
+  if (!state.particles) return;
+  const p = document.createElement('div');
+  p.className = 'particle'; p.textContent = text;
+  p.style.left = (x - 20) + 'px'; p.style.top = (y - 20) + 'px';
+  p.style.color = color;
+  p.style.setProperty('--rot', (Math.random()*30 - 15) + 'deg');
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 900);
+}
+function spawnConfetti(n = 30) {
+  const colors = ['#ffd700','#ff6be0','#00ffcc','#ff6a00','#ff2bd6'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = (50 + Math.random()*20 - 10) + '%';
+    c.style.top = '40%';
+    c.style.background = rand(colors);
+    c.style.setProperty('--dx', (Math.random()*400 - 200) + 'px');
+    c.style.setProperty('--dy', (Math.random()*400 + 100) + 'px');
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2000);
   }
-
-  let state = defaultState();
-  UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
-  PET_DEFS.forEach(p => { state.pets[p.id] = 0; state.petLevels[p.id] = 0; });
-  CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
-
-  function saveBg() {
-    try {
-      if (state.bg) localStorage.setItem(BG_KEY, state.bg);
-      else localStorage.removeItem(BG_KEY);
-    } catch (e) {}
-  }
-  function saveClickImage() {
-    try {
-      if (state.clickImage) localStorage.setItem(CLICK_IMG_KEY, state.clickImage);
-      else localStorage.removeItem(CLICK_IMG_KEY);
-    } catch (e) {}
-  }
-  function loadBg() {
-    try {
-      const bg = localStorage.getItem(BG_KEY);
-      if (bg) state.bg = bg;
-    } catch (e) {}
-  }
-  function loadClickImage() {
-    try {
-      const img = localStorage.getItem(CLICK_IMG_KEY);
-      if (img) state.clickImage = img;
-    } catch (e) {}
-  }
-  function loadMedia() { loadBg(); loadClickImage(); }
-
-  function fillDefaults(saved) {
-    const s = defaultState();
-    UPGRADE_DEFS.forEach(u => { s.counts[u.id] = 0; });
-    PET_DEFS.forEach(p => { s.pets[p.id] = 0; s.petLevels[p.id] = 0; });
-    CARD_DEFS.forEach(c => { s.cards[c.id] = 0; });
-    if (saved && typeof saved === 'object') {
-      s.score = Number(saved.score) || 0;
-      s.perClick = Number(saved.perClick) || 1;
-      s.auto = Number(saved.auto) || 0;
-      s.totalClicks = Number(saved.totalClicks) || 0;
-      s.unlocked = Array.isArray(saved.unlocked) ? saved.unlocked : [];
-      s.theme = saved.theme === 'light' ? 'light' : 'dark';
-      s.sound = saved.sound !== false;
-      s.bg = typeof saved.bg === 'string' ? saved.bg : '';
-      s.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.72;
-      s.btnAlpha = typeof saved.btnAlpha === 'number' ? saved.btnAlpha : 0.85;
-      s.volume = typeof saved.volume === 'number' ? saved.volume : 0.6;
-      s.soundPack = saved.soundPack || 'crystal';
-      s.blur = saved.blur !== false;
-      s.btnBlur = saved.btnBlur !== false;
-      s.accent = ['blue','purple','green','gold'].includes(saved.accent) ? saved.accent : 'blue';
-      s.clickSize = ['small','medium','big'].includes(saved.clickSize) ? saved.clickSize : 'medium';
-      s.particles = saved.particles !== false;
-      s.float = saved.float !== false;
-      s.compact = saved.compact === true;
-      s.crits = Number(saved.crits) || 0;
-      s.offlineCollected = Number(saved.offlineCollected) || 0;
-      s.lastSeen = Number(saved.lastSeen) || Date.now();
-      s.clickImage = typeof saved.clickImage === 'string' ? saved.clickImage : '';
-      UPGRADE_DEFS.forEach(u => { s.counts[u.id] = Number(saved.counts && saved.counts[u.id]) || 0; });
-      PET_DEFS.forEach(p => {
-        s.pets[p.id] = Number(saved.pets && saved.pets[p.id]) || 0;
-        s.petLevels[p.id] = Number(saved.petLevels && saved.petLevels[p.id]) || 0;
-      });
-      CARD_DEFS.forEach(c => { s.cards[c.id] = Number(saved.cards && saved.cards[c.id]) || 0; });
-    }
-    return s;
-  }
-
-  function loadProgress() {
-    let raw = null;
-    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) {}
-    // миграция: v14 → v15, v13 → v15
-    if (!raw) {
-      try {
-        const v14 = localStorage.getItem(OLD_SAVE_KEY_V14);
-        const v13 = localStorage.getItem(OLD_SAVE_KEY_V13);
-        const old = v14 || v13;
-        if (old) {
-          raw = old;
-          localStorage.setItem(SAVE_KEY, old);
-          localStorage.removeItem(OLD_SAVE_KEY_V14);
-          localStorage.removeItem(OLD_SAVE_KEY_V13);
-        }
-      } catch (e) {}
-    }
-    try {
-      if (raw) {
-        const saved = JSON.parse(raw);
-        if (saved) state = fillDefaults(saved);
-      }
-    } catch (e) {}
-    loadMedia();
-  }
-  loadProgress();
-
-  const gameRoot = document.getElementById('gameRoot');
-  const authGate = document.getElementById('authGate');
-  const fab = document.getElementById('fab');
-
-  function fmt(n) {
-    if (n < 0) return '-' + fmt(-n);
-    if (!state.compact) return Math.floor(n);
-    if (n >= 1e15) return (n / 1e15).toFixed(2) + 'Qa';
-    if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T';
-    if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
-    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
-    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
-    return Math.floor(n);
-  }
-
-  function applyTheme() {
-    document.body.classList.toggle('light', state.theme === 'light');
-    const t = document.getElementById('themeToggle');
-    if (t) t.classList.toggle('on', state.theme === 'dark');
-  }
-  function applyAccent() {
-    document.body.classList.remove('accent-purple','accent-green','accent-gold');
-    if (state.accent === 'purple') document.body.classList.add('accent-purple');
-    if (state.accent === 'green') document.body.classList.add('accent-green');
-    if (state.accent === 'gold') document.body.classList.add('accent-gold');
-    document.querySelectorAll('[data-accent]').forEach(b => {
-      b.classList.toggle('active', b.dataset.accent === state.accent);
-    });
-  }
-  function applyBg() {
-    if (state.bg) {
-      document.body.classList.add('has-bg');
-      document.body.style.backgroundImage = `url(${state.bg})`;
-    } else {
-      document.body.classList.remove('has-bg');
-      document.body.style.backgroundImage = '';
-    }
-    saveBg();
-  }
-  function applyClickImage() {
-    const btn = document.getElementById('clickBtn');
-    if (!btn) return;
-    if (state.clickImage) {
-      btn.classList.add('has-img');
-      btn.style.backgroundImage = `url(${state.clickImage})`;
-      btn.style.backgroundSize = 'cover';
-      btn.style.backgroundPosition = 'center';
-    } else {
-      btn.classList.remove('has-img');
-      btn.style.backgroundImage = '';
-    }
-    saveClickImage();
-  }
-  function applyBlur() {
-    document.body.classList.toggle('no-bgblur', !state.blur);
-    const t = document.getElementById('blurToggle');
-    if (t) t.classList.toggle('on', state.blur);
-  }
-  function applyBtnBlur() {
-    document.body.classList.toggle('no-btnblur', !state.btnBlur);
-    const t = document.getElementById('btnBlurToggle');
-    if (t) t.classList.toggle('on', state.btnBlur);
-  }
-  function applyAlpha() {
-    document.documentElement.style.setProperty('--card-alpha', state.alpha);
-    const r = document.getElementById('alphaRange');
-    const v = document.getElementById('alphaVal');
-    if (r) r.value = Math.round(state.alpha * 100);
-    if (v) v.textContent = Math.round(state.alpha * 100) + '%';
-  }
-  function applyBtnAlpha() {
-    document.documentElement.style.setProperty('--btn-alpha', state.btnAlpha);
-    const r = document.getElementById('btnAlphaRange');
-    const v = document.getElementById('btnAlphaVal');
-    if (r) r.value = Math.round(state.btnAlpha * 100);
-    if (v) v.textContent = Math.round(state.btnAlpha * 100) + '%';
-    const cards = document.querySelectorAll('.upgrade, .ach, .pet-card, .card-item, .pack-box, .setting-item, .set-bonus, .menu-item, .preset-btn');
-    cards.forEach(el => { el.style.opacity = state.btnAlpha; });
-  }
-  function applyVolume() {
-    const r = document.getElementById('volumeRange');
-    const v = document.getElementById('volumeVal');
-    if (r) r.value = Math.round(state.volume * 100);
-    if (v) v.textContent = Math.round(state.volume * 100) + '%';
-  }
-  function applySoundPack() {
-    document.querySelectorAll('[data-sound]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.sound === state.soundPack);
-    });
-  }
-  function applySoundBtn() {
-    const btn = document.getElementById('soundBtn');
-    if (btn) btn.textContent = state.sound ? '🔊' : '🔇';
-    const st = document.getElementById('soundToggle');
-    if (st) st.classList.toggle('on', state.sound);
-  }
-  function applyClickSize() {
-    const btn = document.getElementById('clickBtn');
-    btn.classList.remove('small','big');
-    if (state.clickSize === 'small') btn.classList.add('small');
-    if (state.clickSize === 'big') btn.classList.add('big');
-    document.querySelectorAll('[data-size]').forEach(b => {
-      b.classList.toggle('active', b.dataset.size === state.clickSize);
-    });
-  }
-  function applyMiscToggles() {
-    const p = document.getElementById('particlesToggle');
-    if (p) p.classList.toggle('on', state.particles);
-    const f = document.getElementById('floatToggle');
-    if (f) f.classList.toggle('on', state.float);
-    const c = document.getElementById('compactToggle');
-    if (c) c.classList.toggle('on', state.compact);
-  }
-
-  function applyAllUI() {
-    applyTheme(); applyAccent(); applyBg(); applyClickImage();
-    applyBlur(); applyBtnBlur();
-    applyAlpha(); applyBtnAlpha(); applyVolume(); applySoundPack(); applySoundBtn();
-    applyClickSize(); applyMiscToggles();
-  }
-
-  const priceOf = (def) => Math.floor(def.base * Math.pow(def.growth, state.counts[def.id]));
-  const petUpPriceOf = (def) => {
-    const lvl = state.petLevels[def.id] || 0;
-    return Math.floor(def.upPrice * Math.pow(def.upGrowth, lvl));
-  };
-  function petMult(def) {
-    const lvl = state.petLevels[def.id] || 1;
-    return lvl <= 0 ? 0 : 1 + (lvl - 1) * 0.35;
-  }
-  function petClickBonus(def) { return Math.round(def.perClick * petMult(def)); }
-  function petAutoBonus(def) { return Math.round(def.auto * petMult(def)); }
-  function totalPetClick() { return PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? petClickBonus(p) : 0), 0); }
-  function totalPetAuto() { return PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? petAutoBonus(p) : 0), 0); }
-  function totalCardClick() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.perClick : 0), 0); }
-  function totalCardAuto() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.auto : 0), 0); }
-
-  function totalCritChance() {
-    let chance = 0.05;
-    PET_DEFS.forEach(p => {
-      if (state.pets[p.id] > 0 && p.crit) {
-        const lvl = state.petLevels[p.id] || 1;
-        chance += p.crit * (1 + (lvl - 1) * 0.15);
-      }
-    });
-    CARD_DEFS.forEach(c => {
-      if (state.cards[c.id] > 0 && c.crit) chance += c.crit;
-    });
-    return Math.min(chance, 0.5);
-  }
-
-  const scoreEl = document.getElementById('score');
-  const perClickEl = document.getElementById('perClick');
-  const perSecEl = document.getElementById('perSec');
-  const totalClicksEl = document.getElementById('totalClicks');
-  const clickBtn = document.getElementById('clickBtn');
-  const shopPanel = document.getElementById('shopPanel');
-  const achPanel = document.getElementById('achPanel');
-  const petsList = document.getElementById('petsList');
-  const cardsGrid = document.getElementById('cardsGrid');
-  const setBonus = document.getElementById('setBonus');
-  const openPackBtn = document.getElementById('openPack');
-  const topRow = document.getElementById('topRow');
-  const toastEl = document.getElementById('toast');
-  const updateBanner = document.getElementById('updateBanner');
-
-  let audioCtx = null;
-  function getCtx() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
-
-  function playClickSound() {
-    if (!state.sound || state.volume <= 0) return;
-    try {
-      const ctx = getCtx(); const now = ctx.currentTime; const vol = state.volume;
-      if (state.soundPack === 'crystal') {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(880 + Math.random() * 120, now);
-        osc.frequency.exponentialRampToValueAtTime(1760, now + 0.06);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.18 * vol, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.26);
-      } else if (state.soundPack === 'classic') {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.value = 660;
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.2 * vol, now + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.16);
-      } else if (state.soundPack === 'retro') {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.setValueAtTime(660, now + 0.05);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.12 * vol, now + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.16);
-      } else {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(420, now + 0.12);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.15 * vol, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.22);
-      }
-    } catch (e) {}
-  }
-
-  function playBuySound() {
-    if (!state.sound || state.volume <= 0) return;
-    try {
-      const ctx = getCtx(), now = ctx.currentTime, vol = state.volume;
-      [523, 659, 784].forEach((freq, i) => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.value = freq;
-        const t = now + i * 0.08;
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.12 * vol, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.26);
-      });
-    } catch (e) {}
-  }
-
-  function playAchievementSound() {
-    if (!state.sound || state.volume <= 0) return;
-    try {
-      const ctx = getCtx(), now = ctx.currentTime, vol = state.volume;
-      [784, 988, 1175, 1568].forEach((freq, i) => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'triangle'; osc.frequency.value = freq;
-        const t = now + i * 0.09;
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.14 * vol, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.42);
-      });
-    } catch (e) {}
-  }
-
-  UPGRADE_DEFS.forEach(def => {
-    const btn = document.createElement('button');
-    btn.className = 'upgrade';
-    btn.dataset.id = def.id;
-    btn.innerHTML = `
-      <span class="u-icon">${def.icon}</span>
-      <span class="name">${def.name}</span>
-      <span class="desc">${def.desc}</span>
-      <span class="count" data-count></span>
-      <span class="price" data-price></span>
-    `;
-    btn.addEventListener('click', () => buyUpgrade(def.id));
-    shopPanel.appendChild(btn);
-  });
-
-  ACH_DEFS.forEach(def => {
-    const el = document.createElement('div');
-    el.className = 'ach';
-    el.dataset.id = def.id;
-    el.innerHTML = `
-      <span class="icon">${def.icon}</span>
-      <div class="info">
-        <b>${def.name}</b>
-        <small>${def.desc}</small>
-        <span class="reward">Награда: ${def.reward.text}</span>
-      </div>
-      <span class="status">🔒</span>
-    `;
-    achPanel.appendChild(el);
-  });
-
-  let petsSig = '';
-  let cardsSig = '';
-
-  function petsSignature() {
-    return JSON.stringify([
-      PET_DEFS.map(p => [state.pets[p.id] || 0, state.petLevels[p.id] || 0]),
-      Math.floor(state.score / 1)
-    ]);
-  }
-  function cardsSignature() {
-    return JSON.stringify([
-      CARD_DEFS.map(c => state.cards[c.id] || 0),
-      Math.floor(state.score / 1)
-    ]);
-  }
-
-  function buildPets(force) {
-    const sig = petsSignature();
-    if (!force && sig === petsSig) return;
-    petsSig = sig;
-    petsList.innerHTML = '';
-    PET_DEFS.forEach(def => {
-      const owned = state.pets[def.id] > 0;
-      const lvl = state.petLevels[def.id] || 0;
-      const maxLvl = lvl >= PET_MAX_LEVEL;
-      const upPrice = petUpPriceOf(def);
-      const el = document.createElement('div');
-      el.className = `pet-card rarity-${def.rarity} ${owned ? 'owned' : ''}`;
-      el.dataset.id = def.id;
-      el.innerHTML = `
-        <span class="p-icon">${def.icon}</span>
-        <div class="p-name">${def.name}</div>
-        <div class="p-rarity">${def.rarityName}</div>
-        ${owned ? `<div class="p-level">Ур. ${lvl}/${PET_MAX_LEVEL}</div>` : ''}
-        <div class="p-bonus">+${owned ? petClickBonus(def) : def.perClick} клик<br>+${owned ? petAutoBonus(def) : def.auto} 💎/с</div>
-        ${owned
-          ? (maxLvl
-              ? `<button class="p-upgrade max" disabled>Макс.</button>`
-              : `<button class="p-upgrade" data-upgrade="${def.id}" ${state.score < upPrice ? 'disabled' : ''}>${upPrice} 💎</button>`)
-          : `<button class="p-buy" data-buy="${def.id}" ${state.score < def.price ? 'disabled' : ''}>${def.price} 💎</button>`}
-      `;
-      el.style.opacity = state.btnAlpha;
-      petsList.appendChild(el);
-    });
-    petsList.querySelectorAll('[data-buy]').forEach(btn => {
-      btn.addEventListener('click', () => buyPet(btn.dataset.buy));
-    });
-    petsList.querySelectorAll('[data-upgrade]').forEach(btn => {
-      btn.addEventListener('click', () => upgradePet(btn.dataset.upgrade));
-    });
-  }
-
-  function buildCards(force) {
-    const sig = cardsSignature();
-    if (!force && sig === cardsSig) return;
-    cardsSig = sig;
-    cardsGrid.innerHTML = '';
-    CARD_DEFS.forEach(def => {
-      const count = state.cards[def.id] || 0;
-      const owned = count > 0;
-      const el = document.createElement('div');
-      el.className = `card-item rarity-${def.rarity} ${owned ? 'owned' : ''}`;
-      el.dataset.id = def.id;
-      el.innerHTML = `
-        ${count > 1 ? `<span class="c-count">x${count}</span>` : ''}
-        <span class="c-icon">${def.icon}</span>
-        <span class="c-name">${def.name}</span>
-        <span class="c-rarity">${def.rarityName}</span>
-        <span class="c-bonus">+${def.perClick} клик · +${def.auto} 💎/с</span>
-      `;
-      el.style.opacity = state.btnAlpha;
-      cardsGrid.appendChild(el);
-    });
-    const totalBonusClick = CARD_DEFS.reduce((sum, c) => sum + (state.cards[c.id] > 0 ? c.perClick : 0), 0);
-    const totalBonusAuto = CARD_DEFS.reduce((sum, c) => sum + (state.cards[c.id] > 0 ? c.auto : 0), 0);
-    const ownedCount = CARD_DEFS.filter(c => state.cards[c.id] > 0).length;
-    setBonus.innerHTML = `Собрано: <b>${ownedCount}/${CARD_DEFS.length}</b> · Бонус: <b>+${totalBonusClick}</b> клик, <b>+${totalBonusAuto}</b> 💎/сек`;
-    openPackBtn.disabled = state.score < 150;
-  }
-
-  function persistAccount() {
-    if (!currentUser) return;
-    try {
-      const accounts = getAccounts();
-      if (accounts[currentUser]) {
-        accounts[currentUser].state = { ...state, bg: '', clickImage: '' };
-        setAccounts(accounts);
-      }
-    } catch (e) {}
-  }
-
-  function save() {
-    state.lastSeen = Date.now();
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
-    persistAccount();
-  }
-
-  function showToast(text) {
-    toastEl.textContent = text;
-    toastEl.classList.add('show');
-    clearTimeout(toastEl._timer);
-    toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2300);
-  }
-
-  function checkAchievements() {
-    ACH_DEFS.forEach(def => {
-      if (!state.unlocked.includes(def.id) && def.check(state)) {
-        state.unlocked.push(def.id);
-        if (def.reward.score) state.score += def.reward.score;
-        if (def.reward.perClick) state.perClick += def.reward.perClick;
-        if (def.reward.auto) state.auto += def.reward.auto;
-        showToast(`🏆 ${def.name}: ${def.reward.text}`);
-        playAchievementSound();
-      }
-    });
-  }
-
-  function update() {
-    const pc = state.perClick + totalPetClick() + totalCardClick();
-    const ps = state.auto + totalPetAuto() + totalCardAuto();
-
-    scoreEl.textContent = fmt(state.score);
-    perClickEl.textContent = fmt(pc);
-    perSecEl.textContent = fmt(ps);
-    totalClicksEl.textContent = fmt(state.totalClicks);
-
-    UPGRADE_DEFS.forEach(def => {
-      const btn = shopPanel.querySelector(`[data-id="${def.id}"]`);
-      const price = priceOf(def);
-      btn.querySelector('[data-price]').textContent = fmt(price);
-      const count = state.counts[def.id];
-      btn.querySelector('[data-count]').textContent = count > 0 ? `Куплено: ${count}` : '';
-      btn.disabled = state.score < price;
-      btn.style.opacity = state.btnAlpha;
-    });
-
-    ACH_DEFS.forEach(def => {
-      const el = achPanel.querySelector(`[data-id="${def.id}"]`);
-      const unlocked = state.unlocked.includes(def.id);
-      el.classList.toggle('unlocked', unlocked);
-      el.querySelector('.status').textContent = unlocked ? '✅' : '🔒';
-      el.style.opacity = state.btnAlpha;
-    });
-
-    buildPets(false);
-    buildCards(false);
-    checkAchievements();
-    save();
-  }
-
-  function floatText(x, y, text, crit) {
-    if (!state.float) return;
-    const el = document.createElement('div');
-    el.className = 'float' + (crit ? ' crit' : '');
-    el.textContent = text;
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 800);
-  }
-
-  function spawnParticles(x, y, crit) {
-    if (!state.particles) return;
-    const colors = crit
-      ? ['#ff5252', '#ffd166', '#ffffff', '#ff9f43']
-      : ['#4fc3f7', '#ffd166', '#ffffff', '#7c6cff'];
-    const count = crit ? 14 : 7;
-    for (let i = 0; i < count; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 45 + Math.random() * 55;
-      p.style.left = x + 'px';
-      p.style.top = y + 'px';
-      p.style.background = colors[Math.floor(Math.random() * colors.length)];
-      p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
-      p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
-      document.body.appendChild(p);
-      setTimeout(() => p.remove(), 650);
-    }
-  }
-
-  clickBtn.addEventListener('click', (e) => {
-    const base = state.perClick + totalPetClick() + totalCardClick();
-    const isCrit = Math.random() < totalCritChance();
-    const gain = isCrit ? base * CRIT_MULT : base;
-    if (isCrit) state.crits++;
-    state.score += gain;
-    state.totalClicks++;
-    const rect = clickBtn.getBoundingClientRect();
-    const x = e.clientX || rect.left + rect.width / 2;
-    const y = e.clientY || rect.top;
-    floatText(x, y - 20, (isCrit ? 'КРИТ! ' : '') + '+' + fmt(gain), isCrit);
-    spawnParticles(x, y, isCrit);
-    playClickSound();
-    if (isCrit) {
-      scoreEl.classList.add('crit');
-      setTimeout(() => scoreEl.classList.remove('crit'), 350);
-    } else {
-      scoreEl.classList.add('pop');
-      setTimeout(() => scoreEl.classList.remove('pop'), 120);
-    }
-    update();
-  });
-
-  function buyUpgrade(id) {
-    const def = UPGRADE_DEFS.find(u => u.id === id);
-    const price = priceOf(def);
-    if (state.score < price) return;
-    state.score -= price;
-    state.counts[id]++;
-    if (def.effect.perClick) state.perClick += def.effect.perClick;
-    if (def.effect.auto) state.auto += def.effect.auto;
-    playBuySound();
-    update();
-  }
-
-  function buyPet(id) {
-    const def = PET_DEFS.find(p => p.id === id);
-    if (!def) return;
-    if (state.pets[id] > 0) return;
-    if (state.score < def.price) return;
-    state.score -= def.price;
-    state.pets[id] = 1;
-    state.petLevels[id] = 1;
-    playBuySound();
-    showToast(`🐾 Куплен питомец: ${def.name}`);
-    update();
-  }
-
-  function upgradePet(id) {
-    const def = PET_DEFS.find(p => p.id === id);
-    if (!def) return;
-    const lvl = state.petLevels[id] || 0;
-    if (lvl <= 0 || lvl >= PET_MAX_LEVEL) return;
-    const price = petUpPriceOf(def);
-    if (state.score < price) return;
-    state.score -= price;
-    state.petLevels[id]++;
-    playBuySound();
-    showToast(`⬆️ ${def.name} улучшен до ур. ${state.petLevels[id]}`);
-    update();
-  }
-
-  function openCardPack() {
-    if (state.score < 150) return;
-    state.score -= 150;
-    const totalWeight = CARD_DEFS.reduce((sum, c) => sum + c.weight, 0);
-    let r = Math.random() * totalWeight;
-    let chosen = CARD_DEFS[0];
-    for (const c of CARD_DEFS) {
-      r -= c.weight;
-      if (r <= 0) { chosen = c; break; }
-    }
-    state.cards[chosen.id] = (state.cards[chosen.id] || 0) + 1;
-    if (state.cards[chosen.id] > 1) {
-      state.score += chosen.duplicate;
-      showToast(`🃏 Повтор: ${chosen.name} (+${chosen.duplicate} 💎)`);
-    } else {
-      showToast(`🃏 Новая карточка: ${chosen.name}!`);
-    }
-    playAchievementSound();
-    update();
-  }
-
-  const menuOverlay = document.getElementById('menuOverlay');
-  const menuItems = document.querySelectorAll('.menu-item');
-
-  function syncMenuActive(tab) {
-    menuItems.forEach(i => { i.classList.toggle('active', i.dataset.tab === tab); });
-  }
-
-  function showTab(tab) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.getElementById('panel-' + tab).classList.add('active');
-    topRow.classList.toggle('hidden', tab !== 'game');
-    fab.classList.toggle('hidden', tab !== 'game');
-    syncMenuActive(tab);
-  }
-
-  function closeMenu() { menuOverlay.classList.remove('open'); }
-  fab.addEventListener('click', () => {
-    syncMenuActive('game');
-    menuOverlay.classList.add('open');
-  });
-  document.getElementById('menuClose').addEventListener('click', closeMenu);
-  menuOverlay.addEventListener('click', (e) => { if (e.target === menuOverlay) closeMenu(); });
-
-  menuItems.forEach(item => {
-    item.addEventListener('click', () => {
-      showTab(item.dataset.tab);
-      closeMenu();
-    });
-  });
-
-  document.getElementById('settingsBtn').addEventListener('click', () => showTab('settings'));
-  document.querySelectorAll('[data-back]').forEach(btn => {
-    btn.addEventListener('click', () => showTab('game'));
-  });
-
-  document.getElementById('themeToggle').addEventListener('click', () => {
-    state.theme = state.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(); save();
-  });
-
-  document.getElementById('blurToggle').addEventListener('click', () => {
-    state.blur = !state.blur;
-    applyBlur(); save();
-  });
-
-  document.getElementById('btnBlurToggle').addEventListener('click', () => {
-    state.btnBlur = !state.btnBlur;
-    applyBtnBlur(); save();
-  });
-
-  document.getElementById('soundToggle').addEventListener('click', () => {
-    state.sound = !state.sound;
-    applySoundBtn();
-    if (state.sound) playClickSound();
-    save();
-  });
-
-  document.getElementById('soundBtn').addEventListener('click', () => {
-    state.sound = !state.sound;
-    applySoundBtn();
-    if (state.sound) playClickSound();
-    save();
-  });
-
-  document.getElementById('volumeRange').addEventListener('input', (e) => {
-    state.volume = Number(e.target.value) / 100;
-    applyVolume(); save();
-  });
-
-  document.querySelectorAll('[data-sound]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.soundPack = btn.dataset.sound;
-      applySoundPack(); playClickSound(); save();
-    });
-  });
-
-  document.querySelectorAll('[data-accent]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.accent = btn.dataset.accent;
-      applyAccent(); save();
-    });
-  });
-
-  document.querySelectorAll('[data-size]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.clickSize = btn.dataset.size;
-      applyClickSize(); save();
-    });
-  });
-
-  document.getElementById('particlesToggle').addEventListener('click', () => {
-    state.particles = !state.particles;
-    applyMiscToggles(); save();
-  });
-
-  document.getElementById('floatToggle').addEventListener('click', () => {
-    state.float = !state.float;
-    applyMiscToggles(); save();
-  });
-
-  document.getElementById('compactToggle').addEventListener('click', () => {
-    state.compact = !state.compact;
-    applyMiscToggles(); update(); save();
-  });
-
-  document.getElementById('bgInput').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (file.size > MAX_IMG_BYTES) { showToast('Файл слишком большой (макс 1.5 МБ)'); e.target.value = ''; return; }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      state.bg = ev.target.result;
-      applyBg(); save(); showToast('Обои загружены');
-      e.target.value = '';
-    };
-    reader.readAsDataURL(file);
-  });
-
-  document.getElementById('clearBg').addEventListener('click', () => {
-    state.bg = ''; applyBg(); save(); showToast('Обои сброшены');
-  });
-
-  document.getElementById('clickImgInput').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (file.size > MAX_IMG_BYTES) { showToast('Файл слишком большой (макс 1.5 МБ)'); e.target.value = ''; return; }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      state.clickImage = ev.target.result;
-      applyClickImage(); save(); showToast('Картинка кнопки установлена');
-      e.target.value = '';
-    };
-    reader.readAsDataURL(file);
-  });
-
-  document.getElementById('clearClickImg').addEventListener('click', () => {
-    state.clickImage = ''; applyClickImage(); save(); showToast('Картинка кнопки сброшена');
-  });
-
-  document.getElementById('alphaRange').addEventListener('input', (e) => {
-    state.alpha = Number(e.target.value) / 100;
-    applyAlpha(); save();
-  });
-
-  document.getElementById('btnAlphaRange').addEventListener('input', (e) => {
-    state.btnAlpha = Number(e.target.value) / 100;
-    applyBtnAlpha(); save();
-  });
-
-  document.getElementById('reset').addEventListener('click', () => {
-    if (!confirm('Точно сбросить весь прогресс (включая петов, уровни и карточки)?')) return;
-    if (!confirm('Это действие НЕОБРАТИМО. Продолжить?')) return;
-    const keep = {
-      theme: state.theme, sound: state.sound, alpha: state.alpha, btnAlpha: state.btnAlpha,
-      volume: state.volume, soundPack: state.soundPack, blur: state.blur,
-      btnBlur: state.btnBlur, accent: state.accent, clickSize: state.clickSize,
-      particles: state.particles, float: state.float, compact: state.compact,
-      bg: state.bg, clickImage: state.clickImage
-    };
-    state = defaultState();
-    UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
-    PET_DEFS.forEach(p => { state.pets[p.id] = 0; state.petLevels[p.id] = 0; });
-    CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
-    Object.assign(state, keep);
-    petsSig = ''; cardsSig = '';
-    save();
-    update();
-    showToast('Прогресс сброшен');
-  });
-
-  openPackBtn.addEventListener('click', openCardPack);
-
-  function checkUpdateBanner() {
-    let seen = '';
-    try { seen = localStorage.getItem(UPDATE_SEEN_KEY) || ''; } catch (e) {}
-    if (seen !== APP_VERSION) {
-      updateBanner.classList.add('show');
-    }
-  }
-  document.getElementById('updateNow').addEventListener('click', () => {
-    try { localStorage.setItem(UPDATE_SEEN_KEY, APP_VERSION); } catch (e) {}
-    location.reload();
-  });
-
-  function hash(str) {
-    let h = 0;
-    for (let i = 0; i < str.length; i++) {
-      h = ((h << 5) - h) + str.charCodeAt(i);
-      h |= 0;
-    }
-    return String(Math.abs(h));
-  }
-
-  function getAccounts() {
-    try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {}; }
-    catch (e) { return {}; }
-  }
-  function setAccounts(acc) { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc)); }
-
-  let currentUser = null;
-
-  function setGateStatus(text, cls) {
-    const el = document.getElementById('gateStatus');
-    el.textContent = text;
-    el.className = 'auth-status' + (cls ? ' ' + cls : '');
-  }
-
-  function showGate() {
-    authGate.classList.remove('hidden');
-    gameRoot.classList.add('hidden');
-    fab.classList.add('hidden');
-  }
-
-  function showGame() {
-    authGate.classList.add('hidden');
-    gameRoot.classList.remove('hidden');
-    showTab('game');
-    fab.classList.remove('hidden');
-  }
-
-  function updateAuthUI() {
-    const logged = document.getElementById('authLogged');
-    const label = document.getElementById('authLabel');
-    if (currentUser) {
-      label.textContent = 'Вы вошли как ' + currentUser;
-      document.getElementById('authWho').textContent = '👤 ' + currentUser;
-      logged.style.display = 'flex';
-    } else {
-      label.textContent = 'Вы не авторизованы';
-      logged.style.display = 'none';
-    }
-  }
-
-  function saveSession(login) {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ login, ts: Date.now() }));
-  }
-  function clearSession() { localStorage.removeItem(SESSION_KEY); }
-  function loadSession() {
-    try {
-      const s = JSON.parse(localStorage.getItem(SESSION_KEY));
-      return s && s.login ? s.login : null;
-    } catch (e) { return null; }
-  }
-
-  function loadAccountState(login) {
-    const accounts = getAccounts();
-    const acc = accounts[login];
-    if (!acc) return false;
-    state = fillDefaults(acc.state || {});
-    loadMedia();
+}
+
+function toast(title, msg = '', type = '') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = `<div class="tt">${title}</div>${msg ? `<div class="tm">${msg}</div>` : ''}`;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+// ==================== РАСЧЁТЫ ====================
+function costOf(m) { return Math.floor(m.baseCost * Math.pow(1.15, state.machines[m.id] || 0)); }
+function costOfCompanion(c) { return Math.floor(c.baseCost * Math.pow(2.2, state.companions[c.id] || 0)); }
+function getTotalCompanionBonus() {
+  let total = 0;
+  for (const c of COMPANIONS) total += (state.companions[c.id] || 0) * c.bonus;
+  return total;
+}
+function getPrestigeMultiplier() { return 1 + state.prestige * 0.05; }
+function totalIncomePerSec() {
+  let s = 0;
+  for (const m of MACHINES) s += (state.machines[m.id] || 0) * m.income;
+  return s * getPrestigeMultiplier();
+}
+function getClickPower() {
+  const base = state.clickPower + Math.floor(state.combo / 5);
+  return Math.max(1, Math.floor(base * (1 + getTotalCompanionBonus()) * getPrestigeMultiplier()));
+}
+function prestigePointsAvailable() { return Math.floor(Math.sqrt(state.totalEarned / 1e7)); }
+function prestigePointsTotal() { return state.prestige + prestigePointsAvailable(); }
+
+// ==================== 💾 СОХРАНЕНИЕ ====================
+const SAVE_KEY = 'pacan_clicker_v3';
+const SAVE_VERSION = 3.1;
+
+// Проверка доступности localStorage
+function isLocalStorageAvailable() {
+  try {
+    const x = '__ls_test_' + Date.now();
+    localStorage.setItem(x, x);
+    localStorage.removeItem(x);
     return true;
-  }
+  } catch(e) { return false; }
+}
 
-  function applyOfflineIncome() {
-    const last = Number(state.lastSeen) || Date.now();
-    const now = Date.now();
-    const diffSec = Math.max(0, Math.floor((now - last) / 1000));
-    if (diffSec < 60) return;
-    const cappedSec = Math.min(diffSec, OFFLINE_MAX_SEC);
-    const ps = state.auto + totalPetAuto() + totalCardAuto();
-    if (ps <= 0) return;
-    const gain = Math.floor(ps * cappedSec * OFFLINE_EFFICIENCY);
-    if (gain > 0) {
-      state.score += gain;
-      state.offlineCollected += 1;
-      showToast(`🌙 Пока тебя не было: +${fmt(gain)} 💎`);
+let lsAvailable = false;
+let saveInFlight = false;
+let lastSaveSuccess = 0;
+
+function showSaveIndicator(text = '💾 СОХРАНЕНО', isError = false) {
+  const el = $('saveIndicator');
+  el.textContent = text;
+  el.classList.toggle('error', isError);
+  el.classList.add('show');
+  clearTimeout(el._timeout);
+  el._timeout = setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+function saveGame(manual = false, silent = false) {
+  if (saveInFlight) return false;
+  saveInFlight = true;
+  try {
+    if (!lsAvailable) {
+      if (manual) toast('❌ Ошибка', 'localStorage недоступен', 'error');
+      saveInFlight = false;
+      return false;
     }
-  }
 
-  document.getElementById('gateRegister').addEventListener('click', () => {
-    const login = document.getElementById('gateLogin').value.trim();
-    const pass = document.getElementById('gatePass').value;
-    if (login.length < 3) return setGateStatus('Логин минимум 3 символа', 'err');
-    if (pass.length < 4) return setGateStatus('Пароль минимум 4 символа', 'err');
-    const accounts = getAccounts();
-    if (accounts[login]) return setGateStatus('Такой логин уже занят', 'err');
-    accounts[login] = { pass: hash(pass), state: { ...state, bg: '', clickImage: '' } };
-    setAccounts(accounts);
-    currentUser = login;
-    saveSession(login);
-    updateAuthUI();
-    setGateStatus('Аккаунт создан!', 'ok');
-    showToast('Аккаунт создан');
-    setTimeout(() => {
-      update();
-      applyAllUI();
-      showGame();
-    }, 300);
-  });
+    // Обновляем мету
+    state.lastSave = Date.now();
+    state.saveCount = (state.saveCount || 0) + 1;
+    state.version = SAVE_VERSION;
 
-  document.getElementById('gateLoginBtn').addEventListener('click', () => {
-    const login = document.getElementById('gateLogin').value.trim();
-    const pass = document.getElementById('gatePass').value;
-    if (!login || !pass) return setGateStatus('Введи логин и пароль', 'err');
-    const accounts = getAccounts();
-    const acc = accounts[login];
-    if (!acc) return setGateStatus('Аккаунт не найден', 'err');
-    if (acc.pass !== hash(pass)) return setGateStatus('Неверный пароль', 'err');
+    // Сериализация
+    const json = JSON.stringify(state);
+    localStorage.setItem(SAVE_KEY, json);
 
-    currentUser = login;
-    saveSession(login);
-    loadAccountState(login);
-    applyOfflineIncome();
-    updateAuthUI();
-    update();
-    applyAllUI();
-    setGateStatus('Вход выполнен', 'ok');
-    showToast('Прогресс загружен');
-    setTimeout(showGame, 300);
-  });
+    lastSaveSuccess = Date.now();
+    updateSaveInfo();
 
-  document.getElementById('gatePass').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') document.getElementById('gateLoginBtn').click();
-  });
-  document.getElementById('gateLogin').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') document.getElementById('gatePass').focus();
-  });
-
-  document.getElementById('authSync').addEventListener('click', () => {
-    if (!currentUser) return;
-    persistAccount();
-    showToast('Прогресс сохранён в аккаунт');
-  });
-
-  document.getElementById('authLogout').addEventListener('click', () => {
-    persistAccount();
-    currentUser = null;
-    clearSession();
-    updateAuthUI();
-    showToast('Вы вышли из аккаунта');
-    showGate();
-  });
-
-  setInterval(() => {
-    if (state.auto + totalPetAuto() + totalCardAuto() > 0 && !gameRoot.classList.contains('hidden')) {
-      state.score += (state.auto + totalPetAuto() + totalCardAuto()) / 10;
-      update();
+    if (!silent) showSaveIndicator('💾 СОХРАНЕНО');
+    if (manual) toast('💾 Сохранено', `${(json.length/1024).toFixed(1)} KB · ${state.saveCount} сейвов`, 'cyan');
+    saveInFlight = false;
+    return true;
+  } catch(e) {
+    saveInFlight = false;
+    console.error('Save failed:', e);
+    showSaveIndicator('❌ ОШИБКА СЕЙВА', true);
+    if (manual) toast('❌ Ошибка сохранения', e.message || 'См. консоль', 'error');
+    // Проверим на quota
+    if (e.name === 'QuotaExceededError') {
+      toast('⚠️ Хранилище переполнено', 'Продай скины или почисти', 'error');
     }
-  }, 100);
+    return false;
+  }
+}
 
-  (function init() {
-    const savedLogin = loadSession();
-    if (savedLogin) {
-      const ok = loadAccountState(savedLogin);
-      if (ok) {
-        currentUser = savedLogin;
-        applyOfflineIncome();
-        updateAuthUI();
-        update();
-        applyAllUI();
-        checkUpdateBanner();
-        showGame();
-        return;
+function loadGame() {
+  if (!lsAvailable) {
+    console.warn('localStorage недоступен — прогресс не загружен');
+    return { loaded: false, reason: 'no_ls' };
+  }
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return { loaded: false, reason: 'no_data' };
+
+    const d = JSON.parse(raw);
+
+    // Валидация — только известные ключи
+    const cleanState = { ...defaultState };
+    for (const key of Object.keys(defaultState)) {
+      if (d[key] !== undefined && d[key] !== null) {
+        cleanState[key] = d[key];
       }
-      clearSession();
     }
-    update();
-    applyAllUI();
-    checkUpdateBanner();
-    showGate();
-  })();
+
+    // Санитизация
+    cleanState.machines = cleanState.machines || {};
+    cleanState.companions = cleanState.companions || {};
+    cleanState.inventory = Array.isArray(cleanState.inventory) ? cleanState.inventory : [];
+    cleanState.achievements = cleanState.achievements || {};
+    cleanState.spinning = false;
+    cleanState.currentCaseId = null;
+    cleanState.combo = 0;
+    cleanState.comboTimer = 0;
+
+    // Проверка чисел
+    if (typeof cleanState.money !== 'number' || !isFinite(cleanState.money)) cleanState.money = 0;
+    if (typeof cleanState.totalEarned !== 'number' || !isFinite(cleanState.totalEarned)) cleanState.totalEarned = 0;
+    if (typeof cleanState.clicks !== 'number') cleanState.clicks = 0;
+    if (typeof cleanState.prestige !== 'number') cleanState.prestige = 0;
+
+    state = cleanState;
+
+    // Оффлайн-доход
+    const elapsed = Math.min((Date.now() - (state.lastSave || Date.now())) / 1000, 7200);
+    let offlineIncome = 0;
+    if (elapsed > 60) {
+      offlineIncome = totalIncomePerSec() * elapsed * 0.5;
+      if (offlineIncome > 0) {
+        state.money += offlineIncome;
+        state.totalEarned += offlineIncome;
+      }
+    }
+
+    updateSaveInfo();
+    return { loaded: true, offlineIncome, elapsed };
+  } catch(e) {
+    console.error('Load failed:', e);
+    return { loaded: false, reason: 'parse_error', error: e.message };
+  }
+}
+
+function updateSaveInfo() {
+  if (!$('saveStatus')) return;
+  const now = Date.now();
+  const ago = lastSaveSuccess ? Math.floor((now - lastSaveSuccess) / 1000) : null;
+  $('saveStatus').textContent = lsAvailable ? (lastSaveSuccess ? '✅ Работает' : '⏳ Ожидание') : '❌ Недоступно';
+  if (lastSaveSuccess) {
+    const d = new Date(lastSaveSuccess);
+    $('lastSaveTime').textContent = d.toLocaleTimeString('ru-RU') + (ago !== null && ago > 5 ? ` (${ago}с назад)` : '');
+  }
+  $('lsStatus').textContent = lsAvailable ? '✅ Доступен' : '❌ Заблокирован';
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    $('saveSize').textContent = raw ? `${(raw.length/1024).toFixed(2)} KB` : '—';
+  } catch(e) {}
+}
+
+// Экспорт/импорт
+function exportSave() {
+  try {
+    state.lastSave = Date.now();
+    const json = JSON.stringify(state, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const date = new Date().toISOString().slice(0,19).replace(/[:T]/g, '-');
+    a.href = url;
+    a.download = `pacan-clicker-save-${date}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('📤 Экспорт готов', `${(json.length/1024).toFixed(1)} KB скачано`, 'cyan');
+  } catch(e) {
+    toast('❌ Ошибка экспорта', e.message, 'error');
+  }
+}
+
+function importSave(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (!confirm('Импортировать сейв? Текущий прогресс будет ЗАМЕНЁН.')) return;
+
+      const cleanState = { ...defaultState };
+      for (const key of Object.keys(defaultState)) {
+        if (d[key] !== undefined && d[key] !== null) cleanState[key] = d[key];
+      }
+      cleanState.spinning = false;
+      cleanState.currentCaseId = null;
+      cleanState.lastSave = Date.now();
+      state = cleanState;
+
+      saveGame(true);
+      refreshAll();
+      renderAchievements();
+      toast('📥 Импорт успешен', `Бабки: ${fmt(state.money)}`, 'cyan');
+    } catch(err) {
+      toast('❌ Ошибка импорта', err.message, 'error');
+    }
+  };
+  reader.onerror = () => toast('❌ Ошибка чтения файла', '', 'error');
+  reader.readAsText(file);
+}
+
+// ==================== РЕНДЕР ====================
+function renderMachines() {
+  const el = $('machinesList');
+  el.innerHTML = '';
+  for (const m of MACHINES) {
+    const owned = state.machines[m.id] || 0;
+    const cost = costOf(m);
+    const canBuy = state.money >= cost;
+    const row = document.createElement('div');
+    row.className = 'item-row' + (canBuy ? '' : ' locked');
+    row.innerHTML = `
+      <div class="icon">${m.icon}</div>
+      <div class="info">
+        <div class="name">${m.name}</div>
+        <div class="desc">${m.desc} · <span style="color:#ffd700;">${fmt(m.income * getPrestigeMultiplier())}/сек</span></div>
+      </div>
+      <div class="cost">💰 ${fmt(cost)}</div>
+      ${owned > 0 ? `<div class="owned">x${owned}</div>` : ''}
+    `;
+    row.addEventListener('click', () => buyMachine(m));
+    el.appendChild(row);
+  }
+}
+
+function renderCompanions() {
+  const el = $('companionsList');
+  el.innerHTML = '';
+  for (const c of COMPANIONS) {
+    const lvl = state.companions[c.id] || 0;
+    const maxed = lvl >= c.maxLevel;
+    const cost = costOfCompanion(c);
+    const canBuy = !maxed && state.money >= cost;
+    const row = document.createElement('div');
+    row.className = 'item-row pink' + (maxed ? ' maxed' : (canBuy ? '' : ' locked'));
+    row.innerHTML = `
+      <div class="avatar">${c.icon}</div>
+      <div class="info">
+        <div class="name">${c.name} ${lvl > 0 ? `<span class="lvl">ур. ${lvl}/${c.maxLevel}</span>` : ''}</div>
+        <div class="desc">${c.desc} ${lvl > 0 ? `(сейчас +${(lvl*c.bonus*100).toFixed(0)}%)` : ''}</div>
+      </div>
+      <div class="action">
+        ${maxed ? `<div class="max-tag">МАКС</div>` : `<div class="cost">💰 ${fmt(cost)}</div><button class="buy-btn">${lvl > 0 ? 'Улучшить' : 'Нанять'}</button>`}
+      </div>
+    `;
+    row.addEventListener('click', () => buyCompanion(c));
+    el.appendChild(row);
+  }
+}
+
+function renderCases() {
+  const el = $('casesGrid');
+  el.innerHTML = '';
+  for (const c of CASES) {
+    const canBuy = state.money >= c.price;
+    const card = document.createElement('div');
+    card.className = 'case-card' + (canBuy ? '' : ' locked');
+    const odds = {};
+    c.pool.forEach(r => odds[r] = (odds[r]||0) + 1);
+    const oddsStr = Object.entries(odds).map(([r,n]) => `${r[0].toUpperCase()}${Math.round(n/c.pool.length*100)}%`).join(' · ');
+    card.innerHTML = `
+      <div class="ico">${c.icon}</div>
+      <div class="name">${c.name}</div>
+      <div class="price">${fmt(c.price)} 💰</div>
+      <div class="odds">${oddsStr}</div>
+    `;
+    card.addEventListener('click', () => selectCase(c));
+    el.appendChild(card);
+  }
+}
+
+function renderInventory() {
+  const el = $('inventoryGrid');
+  $('skinCount').textContent = state.inventory.length;
+  if (state.inventory.length === 0) {
+    el.innerHTML = '<div class="empty" style="grid-column:1/-1;">Пусто. Крути кейс — выбей скин.</div>';
+    return;
+  }
+  el.innerHTML = '';
+  const sorted = [...state.inventory].sort((a,b) => b.price - a.price);
+  for (const item of sorted) {
+    const div = document.createElement('div');
+    div.className = 'inv-item ' + item.rarity;
+    div.innerHTML = `
+      <div class="em">${item.em}</div>
+      <div class="nm">${item.name}</div>
+      <div class="price">${fmt(item.price)}</div>
+      <button class="sell">Продать</button>
+    `;
+    div.querySelector('.sell').addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.money += item.price;
+      state.totalEarned += item.price;
+      const idx = state.inventory.indexOf(item);
+      if (idx >= 0) state.inventory.splice(idx, 1);
+      sfxBuy();
+      saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+      refreshAll();
+    });
+    el.appendChild(div);
+  }
+}
+
+function renderAchievements() {
+  const el = $('achGrid');
+  el.innerHTML = '';
+  for (const a of ACHIEVEMENTS) {
+    const has = !!state.achievements[a.id];
+    const div = document.createElement('div');
+    div.className = 'ach' + (has ? ' unlocked' : '');
+    div.innerHTML = `
+      <div class="ic">${has ? a.ic : '🔒'}</div>
+      <div class="txt">
+        <div class="n">${a.name}</div>
+        <div class="d">${a.desc}</div>
+      </div>
+    `;
+    el.appendChild(div);
+  }
+  updateTabBadge('achievements', Object.keys(state.achievements).length);
+}
+
+function renderStats() {
+  const el = $('statsList');
+  const totalMachines = Object.values(state.machines).reduce((a,b) => a+b, 0);
+  const totalCompLevels = Object.values(state.companions).reduce((a,b) => a+b, 0);
+  const stats = [
+    ['Всего заработано', fmt(state.totalEarned) + ' 💰'],
+    ['Кликов сделано', fmt(state.clicks)],
+    ['Автоматов куплено', fmt(totalMachines)],
+    ['Уровней тёлочек', fmt(totalCompLevels)],
+    ['Кейсов открыто', fmt(state.casesOpened)],
+    ['Скинов в инвентаре', fmt(state.inventory.length)],
+    ['Престижей', fmt(state.prestigeCount)],
+    ['Очков престижа', fmt(state.prestige)],
+    ['Множитель', 'x' + getPrestigeMultiplier().toFixed(2)],
+    ['Ачивок открыто', `${Object.keys(state.achievements).length}/${ACHIEVEMENTS.length}`],
+    ['Сохранений сделано', fmt(state.saveCount || 0)],
+  ];
+  el.innerHTML = stats.map(([k,v]) => `<div class="stat-line"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+}
+
+function renderPrestige() {
+  const avail = prestigePointsAvailable();
+  const total = prestigePointsTotal();
+  $('prestigePoints').textContent = total;
+  const curMult = getPrestigeMultiplier();
+  const nextMult = 1 + total * 0.05;
+  $('prestigeDesc').innerHTML = `
+    Сейчас: <b style="color:#ffd700;">x${curMult.toFixed(2)}</b> к клику и доходу<br>
+    После престижа: <b style="color:#00ffcc;">x${nextMult.toFixed(2)}</b> (+${avail} очков)<br>
+    <span style="font-size:10px;color:#556;">Нужно ещё ${fmt(Math.max(0, Math.pow(avail+1,2) * 1e7 - state.totalEarned))} для след. очка</span>
+  `;
+  $('prestigeBtn').disabled = avail <= 0;
+  $('prestigeBtn').textContent = avail > 0 ? `ПРЕСТИЖ (+${avail} очков)` : 'ПОКА НЕЛЬЗЯ';
+}
+
+function updateStats() {
+  $('money').textContent = fmt(state.money);
+  $('perSec').textContent = fmt(totalIncomePerSec());
+  $('perClick').textContent = fmt(getClickPower());
+  const pct = Math.round(getTotalCompanionBonus() * 100);
+  $('bonusPct').textContent = (pct >= 0 ? '+' : '') + pct + '%';
+  $('multiplier').textContent = 'x' + getPrestigeMultiplier().toFixed(2);
+}
+
+function refreshAll() {
+  updateStats();
+  renderMachines();
+  renderCompanions();
+  renderCases();
+  renderInventory();
+  renderStats();
+  renderPrestige();
+  updateSaveInfo();
+}
+
+// ==================== ДЕЙСТВИЯ ====================
+function buyMachine(m) {
+  const cost = costOf(m);
+  if (state.money < cost) return;
+  state.money -= cost;
+  state.machines[m.id] = (state.machines[m.id] || 0) + 1;
+  sfxBuy();
+  checkAchievements();
+  saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+  refreshAll();
+}
+
+function buyCompanion(c) {
+  const lvl = state.companions[c.id] || 0;
+  if (lvl >= c.maxLevel) return;
+  const cost = costOfCompanion(c);
+  if (state.money < cost) return;
+  state.money -= cost;
+  state.companions[c.id] = lvl + 1;
+  sfxBuy();
+  checkAchievements();
+  saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+  refreshAll();
+}
+
+function selectCase(c) {
+  if (state.spinning) return;
+  if (state.money < c.price) return;
+  state.currentCaseId = c.id;
+  state.money -= c.price;
+  saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+  refreshAll();
+  $('openBtn').style.display = 'block';
+  $('openBtn').disabled = false;
+  $('openBtn').textContent = `КРУТИТЬ «${c.name}»`;
+  $('roulette').innerHTML = '<div style="color:#8aa;font-size:12px;padding:0 20px;white-space:nowrap;">Жми «КРУТИТЬ»</div>';
+  $('roulette').style.transform = 'translateX(0)';
+  $('rouletteWrap').style.display = 'block';
+}
+
+function openCase() {
+  if (state.spinning || !state.currentCaseId) return;
+  const c = CASES.find(x => x.id === state.currentCaseId);
+  if (!c) { state.currentCaseId = null; return; }
+  state.spinning = true;
+  $('openBtn').disabled = true;
+
+  const slots = [];
+  for (let i = 0; i < 50; i++) {
+    const rarity = rand(c.pool);
+    slots.push({ ...rand(SKIN_POOL[rarity]), rarity });
+  }
+  const winIndex = 40;
+  const winRarity = rand(c.pool);
+  const winSkin = { ...rand(SKIN_POOL[winRarity]), rarity: winRarity };
+  slots[winIndex] = winSkin;
+
+  const roulette = $('roulette');
+  roulette.innerHTML = '';
+  slots.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'item ' + s.rarity;
+    el.innerHTML = `<div class="em">${s.em}</div><div>${s.name.split(' / ')[0]}</div>`;
+    roulette.appendChild(el);
+  });
+
+  const slotW = 86;
+  const wrapW = $('rouletteWrap').clientWidth;
+  const targetX = -(winIndex * slotW - wrapW / 2 + slotW / 2);
+  const jitter = (Math.random() - 0.5) * (slotW * 0.6);
+
+  roulette.style.transform = 'translateX(0)';
+  void roulette.offsetWidth;
+  roulette.style.transform = `translateX(${targetX + jitter}px)`;
+
+  sfxClick();
+
+  setTimeout(() => {
+    state.inventory.push(winSkin);
+    state.casesOpened++;
+    state.spinning = false;
+    state.currentCaseId = null;
+    $('openBtn').style.display = 'none';
+    sfxDrop(winRarity);
+
+    const rarityColors = { common: '#6b7280', rare: '#3b82f6', epic: '#a855f7', legend: '#ffd700', mythic: '#ff2bd6' };
+    const rarityNames = { common: 'Common', rare: 'Rare', epic: 'Epic', legend: 'Legend', mythic: '🔥 MYTHIC 🔥' };
+    toast(`🎉 ${winSkin.name}`, rarityNames[winRarity], winRarity === 'mythic' ? 'pink' : (winRarity === 'legend' ? 'gold' : ''));
+
+    if (winRarity === 'mythic' || winRarity === 'legend') {
+      spawnConfetti(winRarity === 'mythic' ? 50 : 25);
+    }
+    spawnFloat(window.innerWidth/2, window.innerHeight/2, `🎉 ${winSkin.name}`, rarityColors[winRarity]);
+
+    checkAchievements();
+    saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+    refreshAll();
+  }, 4300);
+}
+
+function doPrestige() {
+  const avail = prestigePointsAvailable();
+  if (avail <= 0) return;
+  if (!confirm(`Точно престиж? Получишь +${avail} очков (x${(1+(state.prestige+avail)*0.05).toFixed(2)} множитель), но потеряешь бабки, автоматы, тёлочек и инвентарь.`)) return;
+
+  state.prestige += avail;
+  state.prestigeCount++;
+  state.money = 0;
+  state.totalEarned = 0;
+  state.machines = {};
+  state.companions = {};
+  state.inventory = [];
+  state.combo = 0;
+  state.currentCaseId = null;
+
+  sfxPrestige();
+  spawnConfetti(80);
+  toast('⭐ ПРЕСТИЖ!', `+${avail} очков · множитель x${getPrestigeMultiplier().toFixed(2)}`, 'gold');
+
+  $('rouletteWrap').style.display = 'none';
+  $('openBtn').style.display = 'none';
+
+  checkAchievements();
+  saveGame(true);  // 🔥 СЕЙВ СРАЗУ + тост
+  refreshAll();
+}
+
+function checkAchievements() {
+  let newUnlocks = 0;
+  for (const a of ACHIEVEMENTS) {
+    if (state.achievements[a.id]) continue;
+    if (a.check(state)) {
+      state.achievements[a.id] = true;
+      newUnlocks++;
+      sfxAch();
+      toast(`🏆 ${a.name}`, a.desc, 'gold');
+    }
+  }
+  if (newUnlocks > 0) renderAchievements();
+}
+
+// ==================== ТАБЫ ====================
+const TABS = [
+  { id: 'clicker',     icon: '👊', name: 'Кликер' },
+  { id: 'machines',    icon: '🏭', name: 'Автоматы' },
+  { id: 'companions',  icon: '🎀', name: 'Тёлочки' },
+  { id: 'cases',       icon: '📦', name: 'Кейсы' },
+  { id: 'inventory',   icon: '🎒', name: 'Инвентарь' },
+  { id: 'prestige',    icon: '⭐', name: 'Престиж' },
+  { id: 'achievements',icon: '🏆', name: 'Ачивки' },
+  { id: 'stats',       icon: '📊', name: 'Статы' },
+  { id: 'settings',    icon: '⚙️', name: 'Настройки' },
+];
+let currentTab = 'clicker';
+
+function renderTabs() {
+  const el = $('tabs');
+  el.innerHTML = '';
+  for (const t of TABS) {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (t.id === currentTab ? ' active' : '');
+    btn.dataset.tab = t.id;
+    btn.innerHTML = `${t.icon} ${t.name}<span class="badge hidden" id="badge-${t.id}"></span>`;
+    btn.addEventListener('click', () => switchTab(t.id));
+    el.appendChild(btn);
+  }
+}
+
+function switchTab(id) {
+  currentTab = id;
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === id));
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.toggle('hidden', el.dataset.tab !== id));
+  if (id === 'settings') updateSaveInfo();
+}
+
+function updateTabBadge(tab, count) {
+  const b = $('badge-' + tab);
+  if (!b) return;
+  if (count > 0) { b.textContent = count; b.classList.remove('hidden'); }
+  else b.classList.add('hidden');
+}
+
+// ==================== КЛИК ====================
+$('gopBtn').addEventListener('click', (e) => {
+  initAudio();
+  const power = getClickPower();
+  state.money += power;
+  state.totalEarned += power;
+  state.clicks++;
+  state.combo++;
+  state.comboTimer = 1.2;
+
+  const rect = $('gopBtn').getBoundingClientRect();
+  const x = e.clientX || (rect.left + rect.width/2);
+  const y = e.clientY || (rect.top + rect.height/2);
+  spawnFloat(x, y, '+' + fmt(power));
+  sfxClick();
+
+  $('combo').textContent = state.combo >= 5 ? `🔥 РАЗГОН x${state.combo}` : '';
+
+  checkAchievements();
+  updateStats();
+  renderMachines();
+  renderCompanions();
+  renderCases();
+  // клик не сохраняем — слишком часто, ждём автосейв
+});
+
+// ==================== НАСТРОЙКИ ====================
+function bindToggle(id, key) {
+  const el = $(id);
+  el.classList.toggle('on', state[key]);
+  el.addEventListener('click', () => {
+    state[key] = !state[key];
+    el.classList.toggle('on', state[key]);
+    saveGame(true, true);
+  });
+}
+
+// ==================== КНОПКИ ====================
+$('openBtn').addEventListener('click', openCase);
+$('prestigeBtn').addEventListener('click', doPrestige);
+$('saveNowBtn').addEventListener('click', () => saveGame(true));
+$('exportBtn').addEventListener('click', exportSave);
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', (e) => {
+  if (e.target.files[0]) importSave(e.target.files[0]);
+  e.target.value = '';
+});
+
+$('resetBtn').addEventListener('click', () => {
+  if (!confirm('⚠️ ТОЧНО сбросить ВЕСЬ прогресс? Это необратимо.')) return;
+  if (!confirm('Последний раз спрашиваю. Уверен?')) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch(e) {}
+  state = { ...defaultState };
+  state.lastSave = Date.now();
+  $('rouletteWrap').style.display = 'none';
+  $('openBtn').style.display = 'none';
+  refreshAll();
+  renderAchievements();
+  saveGame(true);
+  toast('🗑️ Сброшено', 'Начинаем заново, брат', 'pink');
+});
+
+// ==================== ТИК ====================
+let lastTick = performance.now();
+let saveTimer = 0;
+
+function loop(now) {
+  const dt = Math.min((now - lastTick) / 1000, 1);
+  lastTick = now;
+
+  const inc = totalIncomePerSec() * dt;
+  state.money += inc;
+  state.totalEarned += inc;
+
+  if (state.comboTimer > 0) {
+    state.comboTimer -= dt;
+    if (state.comboTimer <= 0) {
+      state.combo = 0;
+      $('combo').textContent = '';
+    }
+  }
+
+  // Автосейв каждые 3 секунды
+  saveTimer += dt;
+  if (saveTimer >= 3 && state.autosave) {
+    saveTimer = 0;
+    saveGame(false, true);
+  }
+
+  updateStats();
+  requestAnimationFrame(loop);
+}
+
+// ==================== 🔥 СОБЫТИЯ СОХРАНЕНИЯ ====================
+// Сохраняем при КАЖДОМ удобном случае
+
+// 1. Закрытие/обновление вкладки (beforeunload — срабатывает всегда)
+window.addEventListener('beforeunload', () => saveGame(false, true));
+
+// 2. pagehide — более надёжно на мобилках (Safari, Chrome Android)
+window.addEventListener('pagehide', () => saveGame(false, true));
+
+// 3. visibilitychange — когда юзер переключил вкладку/свернул браузер
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveGame(false, true);
+});
+
+// 4. blur — когда окно теряет фокус
+window.addEventListener('blur', () => saveGame(false, true));
+
+// 5. Контекстное меню (правый клик) — на всякий случай
+window.addEventListener('contextmenu', () => saveGame(false, true));
+
+// 6. Касание/клик — инициализация аудио + подстраховка
+document.addEventListener('click', () => initAudio(), { once: true });
+
+// ==================== СТАРТ ====================
+function boot() {
+  initAudio();
+  lsAvailable = isLocalStorageAvailable();
+
+  if (!lsAvailable) {
+    setTimeout(() => {
+      toast('⚠️ localStorage недоступен', 'Сохранение может не работать. Экспортируй сейв вручную.', 'error');
+    }, 1500);
+  }
+
+  const result = loadGame();
+
+  renderTabs();
+  bindToggle('soundToggle', 'sound');
+  bindToggle('particlesToggle', 'particles');
+  bindToggle('autosaveToggle', 'autosave');
+  refreshAll();
+  renderAchievements();
+  checkAchievements();
+
+  setTimeout(() => {
+    $('loading').classList.add('hide');
+    setTimeout(() => $('loading').remove(), 700);
+  }, 500);
+
+  requestAnimationFrame(loop);
+
+  // Уведомления после загрузки
+  setTimeout(() => {
+    if (result.loaded) {
+      toast('✅ Прогресс загружен', `Бабки: ${fmt(state.money)} · Сейвов: ${state.saveCount || 1}`, 'cyan');
+      if (result.offlineIncome > 0) {
+        setTimeout(() => {
+          toast('💤 Оффлайн-доход', `+${fmt(result.offlineIncome)} за ${Math.floor(result.elapsed/60)} мин`, 'gold');
+        }, 700);
+      }
+    } else if (result.reason === 'no_data') {
+      toast('👊 Погнали!', 'Жми по братве чтобы начать', 'cyan');
+    } else if (result.reason === 'no_ls') {
+      toast('❌ localStorage недоступен', 'Прогресс НЕ сохранится. См. настройки.', 'error');
+    } else if (result.reason === 'parse_error') {
+      toast('⚠️ Сейв повреждён', 'Начинаем с нуля. Жми «Сброс» для чистого старта.', 'error');
+    }
+  }, 1500);
+
+  // Периодическое обновление индикатора
+  setInterval(updateSaveInfo, 10000);
+}
+
+document.addEventListener('DOMContentLoaded', boot);
 </script>
 </body>
 </html>
