@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>💎 Алмазный Кликер</title>
+<title>💎 Кликер</title>
 <style>
   :root {
     --bg: #070b14;
@@ -173,10 +173,13 @@
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 0 0 6px rgba(79,195,247,0.12), 0 14px 50px rgba(47,127,212,0.6), inset 0 -8px 20px rgba(0,0,0,0.35);
     transition: transform 0.08s ease; position: relative; z-index: 2; outline: none;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
   }
   .click-btn.small { width: 135px; height: 135px; font-size: 64px; }
   .click-btn.big { width: 205px; height: 205px; font-size: 96px; }
   .click-btn:active { transform: scale(0.9); }
+  .click-btn.has-img { color: transparent; text-shadow: none; }
+  .click-btn.has-img::before { opacity: 0.45; }
   .click-btn::before {
     content: ''; position: absolute; inset: -16px; border-radius: 50%;
     background: conic-gradient(from 0deg, transparent, rgba(79,195,247,0.5), transparent, rgba(124,108,255,0.5), transparent);
@@ -519,7 +522,7 @@
 
   <div class="auth-gate" id="authGate">
     <div class="logo">💎</div>
-    <h1>АЛМАЗНЫЙ КЛИКЕР</h1>
+    <h1>КЛИКЕР</h1>
     <div class="sub">Войди или создай аккаунт, чтобы начать играть</div>
     <input class="auth-input" id="gateLogin" placeholder="Логин" autocomplete="off">
     <input class="auth-input" id="gatePass" placeholder="Пароль" type="password">
@@ -533,7 +536,7 @@
   <div class="game hidden" id="gameRoot">
     <div class="top-row" id="topRow">
       <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
-      <h1>АЛМАЗНЫЙ КЛИКЕР</h1>
+      <h1>КЛИКЕР</h1>
       <button class="icon-btn" id="settingsBtn" title="Настройки">⚙️</button>
     </div>
 
@@ -662,6 +665,17 @@
           </div>
         </div>
 
+        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
+          <div class="label" style="margin-bottom:8px;"><b>💎 Картинка кнопки клика</b><small>Замени 💎 на свою картинку</small></div>
+          <div style="display:flex;gap:8px;">
+            <label class="settings-btn" style="flex:1;text-align:center;cursor:pointer;">
+              Выбрать файл
+              <input type="file" id="clickImgInput" accept="image/*" style="display:none;">
+            </label>
+            <button class="settings-btn" id="clearClickImg">Сбросить</button>
+          </div>
+        </div>
+
         <div class="setting-item">
           <div class="label"><b>🖼️ Размытие фона</b><small>Размытие панелей поверх обоев</small></div>
           <button class="toggle" id="blurToggle"></button>
@@ -737,17 +751,20 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  const SAVE_KEY = 'diamond_clicker_v14';
-  const OLD_SAVE_KEY = 'diamond_clicker_v13';
+  const SAVE_KEY = 'diamond_clicker_v15';
+  const OLD_SAVE_KEY_V14 = 'diamond_clicker_v14';
+  const OLD_SAVE_KEY_V13 = 'diamond_clicker_v13';
   const SESSION_KEY = 'diamond_clicker_session';
   const ACCOUNTS_KEY = 'diamond_clicker_accounts';
   const BG_KEY = 'diamond_clicker_bg';
+  const CLICK_IMG_KEY = 'diamond_clicker_clickimg';
   const UPDATE_SEEN_KEY = 'diamond_clicker_update_seen';
-  const APP_VERSION = 'v14';
+  const APP_VERSION = 'v15';
 
   const CRIT_MULT = 5;
-  const OFFLINE_MAX_SEC = 2 * 60 * 60;   // 2 часа
-  const OFFLINE_EFFICIENCY = 0.5;        // 50%
+  const OFFLINE_MAX_SEC = 2 * 60 * 60;
+  const OFFLINE_EFFICIENCY = 0.5;
+  const MAX_IMG_BYTES = 1.5 * 1024 * 1024; // 1.5 МБ
 
   const UPGRADE_DEFS = [
     { id: 'click1', icon: '💪', name: 'Сильный клик', desc: '+1 к силе клика', base: 10, growth: 1.6, effect: { perClick: 1 } },
@@ -802,7 +819,8 @@
       volume: 0.6, soundPack: 'crystal', blur: true, btnBlur: true,
       accent: 'blue', clickSize: 'medium', particles: true, float: true, compact: false,
       pets: {}, petLevels: {}, cards: {},
-      crits: 0, offlineCollected: 0, lastSeen: Date.now()
+      crits: 0, offlineCollected: 0, lastSeen: Date.now(),
+      clickImage: ''
     };
   }
 
@@ -817,12 +835,25 @@
       else localStorage.removeItem(BG_KEY);
     } catch (e) {}
   }
+  function saveClickImage() {
+    try {
+      if (state.clickImage) localStorage.setItem(CLICK_IMG_KEY, state.clickImage);
+      else localStorage.removeItem(CLICK_IMG_KEY);
+    } catch (e) {}
+  }
   function loadBg() {
     try {
       const bg = localStorage.getItem(BG_KEY);
       if (bg) state.bg = bg;
     } catch (e) {}
   }
+  function loadClickImage() {
+    try {
+      const img = localStorage.getItem(CLICK_IMG_KEY);
+      if (img) state.clickImage = img;
+    } catch (e) {}
+  }
+  function loadMedia() { loadBg(); loadClickImage(); }
 
   function fillDefaults(saved) {
     const s = defaultState();
@@ -852,6 +883,7 @@
       s.crits = Number(saved.crits) || 0;
       s.offlineCollected = Number(saved.offlineCollected) || 0;
       s.lastSeen = Number(saved.lastSeen) || Date.now();
+      s.clickImage = typeof saved.clickImage === 'string' ? saved.clickImage : '';
       UPGRADE_DEFS.forEach(u => { s.counts[u.id] = Number(saved.counts && saved.counts[u.id]) || 0; });
       PET_DEFS.forEach(p => {
         s.pets[p.id] = Number(saved.pets && saved.pets[p.id]) || 0;
@@ -865,14 +897,17 @@
   function loadProgress() {
     let raw = null;
     try { raw = localStorage.getItem(SAVE_KEY); } catch (e) {}
-    // миграция v13 → v14
+    // миграция: v14 → v15, v13 → v15
     if (!raw) {
       try {
-        const old = localStorage.getItem(OLD_SAVE_KEY);
+        const v14 = localStorage.getItem(OLD_SAVE_KEY_V14);
+        const v13 = localStorage.getItem(OLD_SAVE_KEY_V13);
+        const old = v14 || v13;
         if (old) {
           raw = old;
           localStorage.setItem(SAVE_KEY, old);
-          localStorage.removeItem(OLD_SAVE_KEY);
+          localStorage.removeItem(OLD_SAVE_KEY_V14);
+          localStorage.removeItem(OLD_SAVE_KEY_V13);
         }
       } catch (e) {}
     }
@@ -882,7 +917,7 @@
         if (saved) state = fillDefaults(saved);
       }
     } catch (e) {}
-    loadBg();
+    loadMedia();
   }
   loadProgress();
 
@@ -924,6 +959,20 @@
       document.body.style.backgroundImage = '';
     }
     saveBg();
+  }
+  function applyClickImage() {
+    const btn = document.getElementById('clickBtn');
+    if (!btn) return;
+    if (state.clickImage) {
+      btn.classList.add('has-img');
+      btn.style.backgroundImage = `url(${state.clickImage})`;
+      btn.style.backgroundSize = 'cover';
+      btn.style.backgroundPosition = 'center';
+    } else {
+      btn.classList.remove('has-img');
+      btn.style.backgroundImage = '';
+    }
+    saveClickImage();
   }
   function applyBlur() {
     document.body.classList.toggle('no-bgblur', !state.blur);
@@ -987,7 +1036,8 @@
   }
 
   function applyAllUI() {
-    applyTheme(); applyAccent(); applyBg(); applyBlur(); applyBtnBlur();
+    applyTheme(); applyAccent(); applyBg(); applyClickImage();
+    applyBlur(); applyBtnBlur();
     applyAlpha(); applyBtnAlpha(); applyVolume(); applySoundPack(); applySoundBtn();
     applyClickSize(); applyMiscToggles();
   }
@@ -1008,7 +1058,6 @@
   function totalCardClick() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.perClick : 0), 0); }
   function totalCardAuto() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.auto : 0), 0); }
 
-  // Крит: базовые 5% + бонусы от петов и карточек (масштабируются уровнем пета)
   function totalCritChance() {
     let chance = 0.05;
     PET_DEFS.forEach(p => {
@@ -1156,14 +1205,13 @@
     achPanel.appendChild(el);
   });
 
-  // Кэш сигнатур для петов/карточек — чтобы не пересоздавать DOM каждый тик
   let petsSig = '';
   let cardsSig = '';
 
   function petsSignature() {
     return JSON.stringify([
       PET_DEFS.map(p => [state.pets[p.id] || 0, state.petLevels[p.id] || 0]),
-      Math.floor(state.score / 1) // пересобираем при изменении score (для disabled кнопок)
+      Math.floor(state.score / 1)
     ]);
   }
   function cardsSignature() {
@@ -1242,7 +1290,7 @@
     try {
       const accounts = getAccounts();
       if (accounts[currentUser]) {
-        accounts[currentUser].state = { ...state, bg: '' };
+        accounts[currentUser].state = { ...state, bg: '', clickImage: '' };
         setAccounts(accounts);
       }
     } catch (e) {}
@@ -1530,16 +1578,35 @@
   document.getElementById('bgInput').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    if (file.size > MAX_IMG_BYTES) { showToast('Файл слишком большой (макс 1.5 МБ)'); e.target.value = ''; return; }
     const reader = new FileReader();
     reader.onload = (ev) => {
       state.bg = ev.target.result;
       applyBg(); save(); showToast('Обои загружены');
+      e.target.value = '';
     };
     reader.readAsDataURL(file);
   });
 
   document.getElementById('clearBg').addEventListener('click', () => {
     state.bg = ''; applyBg(); save(); showToast('Обои сброшены');
+  });
+
+  document.getElementById('clickImgInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > MAX_IMG_BYTES) { showToast('Файл слишком большой (макс 1.5 МБ)'); e.target.value = ''; return; }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      state.clickImage = ev.target.result;
+      applyClickImage(); save(); showToast('Картинка кнопки установлена');
+      e.target.value = '';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('clearClickImg').addEventListener('click', () => {
+    state.clickImage = ''; applyClickImage(); save(); showToast('Картинка кнопки сброшена');
   });
 
   document.getElementById('alphaRange').addEventListener('input', (e) => {
@@ -1560,7 +1627,7 @@
       volume: state.volume, soundPack: state.soundPack, blur: state.blur,
       btnBlur: state.btnBlur, accent: state.accent, clickSize: state.clickSize,
       particles: state.particles, float: state.float, compact: state.compact,
-      bg: state.bg
+      bg: state.bg, clickImage: state.clickImage
     };
     state = defaultState();
     UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
@@ -1652,16 +1719,15 @@
     const acc = accounts[login];
     if (!acc) return false;
     state = fillDefaults(acc.state || {});
-    loadBg();
+    loadMedia();
     return true;
   }
 
-  // Оффлайн-доход: начисляем при загрузке
   function applyOfflineIncome() {
     const last = Number(state.lastSeen) || Date.now();
     const now = Date.now();
     const diffSec = Math.max(0, Math.floor((now - last) / 1000));
-    if (diffSec < 60) return; // меньше минуты — не считаем
+    if (diffSec < 60) return;
     const cappedSec = Math.min(diffSec, OFFLINE_MAX_SEC);
     const ps = state.auto + totalPetAuto() + totalCardAuto();
     if (ps <= 0) return;
@@ -1680,7 +1746,7 @@
     if (pass.length < 4) return setGateStatus('Пароль минимум 4 символа', 'err');
     const accounts = getAccounts();
     if (accounts[login]) return setGateStatus('Такой логин уже занят', 'err');
-    accounts[login] = { pass: hash(pass), state: { ...state, bg: '' } };
+    accounts[login] = { pass: hash(pass), state: { ...state, bg: '', clickImage: '' } };
     setAccounts(accounts);
     currentUser = login;
     saveSession(login);
