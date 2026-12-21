@@ -37,86 +37,62 @@
     padding: 16px; color: var(--text); overflow-x: hidden;
     transition: background 0.4s, color 0.4s;
   }
-  body.has-bg { background-size: cover; background-position: center; }
-  body.has-bg::before { content: ''; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 0; pointer-events: none; }
+  body.has-bg { background-size: cover; background-position: center; background-attachment: fixed; }
+  body.has-bg::before {
+    content: ''; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 0; pointer-events: none; transition: opacity 0.25s;
+  }
   body.light.has-bg::before { background: rgba(255,255,255,0.45); }
+  body.no-blur.has-bg::before { opacity: 0; }
 
   .game {
     width: 100%; max-width: 430px; min-height: 640px;
     display: flex; flex-direction: column;
     background: rgba(18, 28, 48, var(--card-alpha));
     border: 1px solid var(--card-border); border-radius: 28px; padding: 18px;
-    backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
-    position: relative; z-index: 1; transition: background 0.25s;
+    position: relative; z-index: 1; transition: background 0.25s, backdrop-filter 0.25s;
   }
   body.light .game { background: rgba(255,255,255,var(--card-alpha)); }
   .game.hidden { display: none; }
+  body.no-blur .game { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
-  /* === ЭКРАН ВХОДА === */
   .auth-gate {
     width: 100%; max-width: 430px;
     display: flex; flex-direction: column;
     background: rgba(18, 28, 48, var(--card-alpha));
     border: 1px solid var(--card-border); border-radius: 28px; padding: 26px 22px;
-    backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
     position: relative; z-index: 1;
   }
   body.light .auth-gate { background: rgba(255,255,255,var(--card-alpha)); }
   .auth-gate.hidden { display: none; }
-  .auth-gate .logo {
-    text-align: center; font-size: 54px; margin-bottom: 6px;
-    filter: drop-shadow(0 0 24px rgba(79,195,247,0.5));
-  }
+  body.no-blur .auth-gate { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .auth-gate .logo { text-align: center; font-size: 54px; margin-bottom: 6px; filter: drop-shadow(0 0 24px rgba(79,195,247,0.5)); }
   .auth-gate h1 {
     font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 6px;
     background: linear-gradient(90deg, var(--accent), var(--accent-2));
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .auth-gate .sub {
-    text-align: center; color: var(--muted); font-size: 12.5px; margin-bottom: 22px;
-  }
+  .auth-gate .sub { text-align: center; color: var(--muted); font-size: 12.5px; margin-bottom: 22px; }
   .auth-gate .auth-input {
-    width: 100%;
-    padding: 13px 15px;
-    border-radius: 14px;
-    border: 1px solid var(--card-border);
-    background: rgba(255,255,255,0.06);
-    color: var(--text);
-    font-size: 14px;
-    outline: none;
-    user-select: text;
-    margin-bottom: 10px;
+    width: 100%; padding: 13px 15px; border-radius: 14px;
+    border: 1px solid var(--card-border); background: rgba(255,255,255,0.06);
+    color: var(--text); font-size: 14px; outline: none; user-select: text; margin-bottom: 10px;
   }
   .auth-gate .auth-input:focus { border-color: var(--accent); }
   .auth-gate .auth-row { display: flex; gap: 10px; margin-top: 6px; }
   .auth-gate .auth-btn {
-    flex: 1;
-    padding: 13px 14px;
-    border-radius: 14px;
-    border: none;
+    flex: 1; padding: 13px 14px; border-radius: 14px; border: none;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    outline: none;
+    color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; outline: none;
     transition: transform 0.1s;
   }
   .auth-gate .auth-btn:active { transform: scale(0.97); }
-  .auth-gate .auth-btn.ghost {
-    background: rgba(255,255,255,0.07);
-    color: var(--text);
-    border: 1px solid var(--card-border);
-  }
-  .auth-gate .auth-status {
-    font-size: 12.5px;
-    color: var(--muted);
-    text-align: center;
-    margin-top: 12px;
-    min-height: 18px;
-  }
+  .auth-gate .auth-btn.ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--card-border); }
+  .auth-gate .auth-status { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 12px; min-height: 18px; }
   .auth-gate .auth-status.ok { color: var(--green); }
   .auth-gate .auth-status.err { color: #ff5252; }
 
@@ -179,36 +155,67 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  /* ===== МАГАЗИН ===== */
   .shop-list, .ach-list, .settings-list {
-    display: flex; flex-direction: column; gap: 8px;
-    max-height: 470px; overflow-y: auto; padding-right: 4px;
+    display: flex; flex-direction: column; gap: 10px;
+    max-height: 500px; overflow-y: auto; padding-right: 4px;
   }
   .shop-list::-webkit-scrollbar, .ach-list::-webkit-scrollbar, .settings-list::-webkit-scrollbar { width: 5px; }
   .shop-list::-webkit-scrollbar-thumb, .ach-list::-webkit-scrollbar-thumb, .settings-list::-webkit-scrollbar-thumb { background: rgba(120,180,255,0.3); border-radius: 5px; }
 
   .upgrade {
-    display: flex; justify-content: space-between; align-items: center;
-    background: rgba(255,255,255,0.045); border: 1px solid var(--card-border);
-    color: var(--text); padding: 12px 14px; border-radius: 16px; cursor: pointer;
-    text-align: left; width: 100%;
-    transition: background 0.12s, border-color 0.12s, transform 0.12s, box-shadow 0.12s;
-    outline: none; -webkit-tap-highlight-color: transparent;
-    appearance: none; -webkit-appearance: none;
+    position: relative;
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+    border: 1px solid var(--card-border);
+    border-radius: 20px; padding: 14px 14px 14px 12px;
+    cursor: pointer; text-align: left; width: 100%; color: var(--text);
+    transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s, background 0.14s;
+    outline: none; overflow: hidden;
   }
-  .upgrade:hover:not(:disabled) { background: rgba(255,255,255,0.045); border-color: var(--card-border); transform: none; }
+  .upgrade::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2)); opacity: 0.85;
+  }
+  .upgrade:hover:not(:disabled) {
+    transform: translateY(-2px); border-color: rgba(79,195,247,0.55);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35), 0 0 22px rgba(79,195,247,0.15);
+  }
   .upgrade:active:not(:disabled) {
-    background: rgba(79,195,247,0.25); border-color: var(--accent);
-    transform: scale(0.98);
-    box-shadow: 0 0 18px rgba(79,195,247,0.45), inset 0 0 12px rgba(79,195,247,0.18);
+    transform: scale(0.985);
+    box-shadow: 0 0 18px rgba(79,195,247,0.45), inset 0 0 14px rgba(79,195,247,0.15);
+    border-color: var(--accent);
   }
-  .upgrade:focus, .upgrade:focus-visible { outline: none; }
-  .upgrade:disabled { opacity: 0.38; cursor: not-allowed; }
-  .upgrade .left { display: flex; flex-direction: column; gap: 3px; }
-  .upgrade .name { font-weight: 700; font-size: 13.5px; }
-  .upgrade .desc { font-size: 11px; color: var(--muted); }
-  .upgrade .count { font-size: 10.5px; color: var(--accent); }
-  .upgrade .price { font-weight: 800; color: var(--gold); font-size: 15px; margin-left: 10px; white-space: nowrap; }
+  .upgrade:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.25); }
+  .upgrade:disabled::before { opacity: 0.3; }
 
+  .upgrade .u-icon {
+    width: 46px; height: 46px; flex-shrink: 0; display: grid; place-items: center;
+    font-size: 24px; border-radius: 14px;
+    background: radial-gradient(circle at 30% 25%, rgba(79,195,247,0.35), rgba(124,108,255,0.18));
+    border: 1px solid rgba(120,180,255,0.25); box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .upgrade .left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .upgrade .name {
+    font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .upgrade .desc { font-size: 11.5px; color: var(--muted); }
+  .upgrade .count {
+    font-size: 10.5px; color: var(--accent); font-weight: 600;
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;
+  }
+  .upgrade .count:empty { display: none; }
+  .upgrade .price {
+    flex-shrink: 0; font-weight: 800; font-size: 14px; color: #1a1300;
+    background: linear-gradient(135deg, #ffd166, #ff9f43);
+    padding: 8px 12px; border-radius: 12px; white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(255,159,67,0.35);
+  }
+  .upgrade:disabled .price { background: rgba(255,255,255,0.1); color: var(--muted); box-shadow: none; }
+  .upgrade .price::after { content: ' 💎'; font-size: 11px; }
+
+  /* ===== ДОСТИЖЕНИЯ ===== */
   .ach {
     display: flex; align-items: center; gap: 12px; padding: 12px 14px;
     border-radius: 16px; background: rgba(255,255,255,0.045);
@@ -218,12 +225,125 @@
     background: linear-gradient(135deg, rgba(67,233,123,0.14), rgba(79,195,247,0.1));
     border-color: rgba(67,233,123,0.5);
   }
-  .ach:active { background: rgba(79,195,247,0.22); border-color: var(--accent); }
   .ach .icon { font-size: 22px; }
   .ach .info { flex: 1; }
   .ach .info b { font-size: 13px; }
   .ach .info small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
   .ach .reward { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+
+  /* ===== ПЕТЫ ===== */
+  .pets-list {
+    display: flex; flex-direction: column; gap: 10px;
+    max-height: 500px; overflow-y: auto; padding-right: 4px;
+  }
+  .pets-list::-webkit-scrollbar { width: 5px; }
+  .pets-list::-webkit-scrollbar-thumb { background: rgba(120,180,255,0.3); border-radius: 5px; }
+
+  .pet-card {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+    border: 1px solid var(--card-border); border-radius: 20px;
+    padding: 14px 14px 14px 12px; overflow: hidden;
+  }
+  .pet-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; opacity: 0.9;
+  }
+  .pet-card.rarity-common::before { background: #90a4ae; }
+  .pet-card.rarity-rare::before { background: #4fc3f7; }
+  .pet-card.rarity-epic::before { background: #b388ff; }
+  .pet-card.rarity-legend::before { background: #ffd166; }
+  .pet-card.rarity-mythic::before { background: linear-gradient(180deg, #ff6ec7, #ff9f43); }
+
+  .pet-card.owned { border-color: rgba(67,233,123,0.45); }
+  .pet-card .p-icon {
+    width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center;
+    font-size: 28px; border-radius: 16px;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+    border: 1px solid rgba(120,180,255,0.22);
+  }
+  .pet-card .p-info { flex: 1; min-width: 0; }
+  .pet-card .p-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .pet-card .p-rarity { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+  .rarity-common .p-rarity { color: #90a4ae; }
+  .rarity-rare .p-rarity { color: #4fc3f7; }
+  .rarity-epic .p-rarity { color: #b388ff; }
+  .rarity-legend .p-rarity { color: #ffd166; }
+  .rarity-mythic .p-rarity { color: #ff6ec7; }
+  .pet-card .p-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .pet-card .p-bonus { font-size: 11px; color: var(--green); margin-top: 3px; font-weight: 600; }
+  .pet-card .p-buy {
+    flex-shrink: 0; padding: 9px 13px; border-radius: 12px; border: none;
+    font-weight: 800; font-size: 13px; cursor: pointer; color: #1a1300;
+    background: linear-gradient(135deg, #ffd166, #ff9f43);
+    box-shadow: 0 6px 16px rgba(255,159,67,0.35);
+    outline: none; white-space: nowrap;
+  }
+  .pet-card .p-buy:disabled { background: rgba(255,255,255,0.1); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+  .pet-card .p-buy::after { content: ' 💎'; font-size: 10px; }
+  .pet-card .p-owned {
+    flex-shrink: 0; font-size: 11px; color: var(--green); font-weight: 700;
+    padding: 6px 10px; border-radius: 10px; background: rgba(67,233,123,0.12);
+    border: 1px solid rgba(67,233,123,0.35);
+  }
+
+  /* ===== КАРТОЧКИ ===== */
+  .cards-wrap {
+    display: flex; flex-direction: column; gap: 12px;
+    max-height: 500px; overflow-y: auto; padding-right: 4px;
+  }
+  .cards-wrap::-webkit-scrollbar { width: 5px; }
+  .cards-wrap::-webkit-scrollbar-thumb { background: rgba(120,180,255,0.3); border-radius: 5px; }
+
+  .pack-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(124,108,255,0.18), rgba(79,195,247,0.12));
+    border: 1px solid rgba(124,108,255,0.4);
+  }
+  .pack-box .pk-info { flex: 1; }
+  .pack-box .pk-title { font-weight: 800; font-size: 14px; }
+  .pack-box .pk-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .pack-box .pk-btn {
+    padding: 11px 15px; border-radius: 14px; border: none;
+    font-weight: 800; font-size: 13.5px; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 22px rgba(79,195,247,0.45); outline: none; white-space: nowrap;
+  }
+  .pack-box .pk-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .pack-box .pk-btn::after { content: ' 💎'; font-size: 11px; }
+
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .card-item {
+    position: relative; border-radius: 16px; padding: 12px 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    text-align: center; min-height: 130px; justify-content: center;
+    transition: transform 0.15s;
+  }
+  .card-item.owned { background: linear-gradient(135deg, rgba(79,195,247,0.14), rgba(124,108,255,0.1)); }
+  .card-item.rarity-common { border-color: rgba(144,164,174,0.5); }
+  .card-item.rarity-rare { border-color: rgba(79,195,247,0.55); }
+  .card-item.rarity-epic { border-color: rgba(179,136,255,0.6); }
+  .card-item.rarity-legend { border-color: rgba(255,209,102,0.65); }
+  .card-item.rarity-mythic { border-color: rgba(255,110,199,0.7); box-shadow: 0 0 20px rgba(255,110,199,0.25); }
+  .card-item .c-icon { font-size: 34px; filter: grayscale(0.6) opacity(0.5); }
+  .card-item.owned .c-icon { filter: none; }
+  .card-item .c-name { font-size: 12px; font-weight: 700; }
+  .card-item .c-rarity { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  .card-item .c-bonus { font-size: 10.5px; color: var(--green); font-weight: 600; }
+  .card-item .c-count {
+    position: absolute; top: 8px; right: 10px; font-size: 10px; font-weight: 800;
+    color: var(--gold);
+  }
+
+  .set-bonus {
+    text-align: center; font-size: 11.5px; color: var(--muted);
+    padding: 10px; border-radius: 14px; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+  }
+  .set-bonus b { color: var(--accent); }
 
   .setting-item {
     display: flex; justify-content: space-between; align-items: center;
@@ -271,7 +391,6 @@
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #fff; border-color: transparent; box-shadow: 0 0 16px rgba(79,195,247,0.45);
   }
-  .preset-btn:active { transform: scale(0.97); }
 
   .back-btn {
     width: 36px; height: 36px; border-radius: 12px;
@@ -308,8 +427,9 @@
     border-radius: 24px; width: 100%; max-width: 360px; padding: 22px 18px;
     box-shadow: 0 24px 70px rgba(0,0,0,0.7);
     display: flex; flex-direction: column; gap: 10px;
-    text-align: center; backdrop-filter: blur(18px);
+    text-align: center; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   }
+  body.no-blur .menu-card { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .menu-card h2 { font-size: 16px; margin-bottom: 8px; color: var(--gold); }
   .menu-item {
     padding: 14px; border-radius: 14px; border: 1px solid var(--card-border);
@@ -326,14 +446,6 @@
     background: rgba(255,255,255,0.08); color: var(--muted);
     font-size: 13px; cursor: pointer; outline: none;
   }
-
-  .placeholder {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 10px; text-align: center; color: var(--muted); padding: 40px 10px;
-  }
-  .placeholder .big-emoji { font-size: 64px; }
-  .placeholder b { color: var(--text); font-size: 16px; }
-  .placeholder small { font-size: 12px; opacity: 0.8; }
 
   .float {
     position: fixed; color: var(--gold); font-weight: 800; font-size: 22px;
@@ -366,7 +478,6 @@
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
-  /* === АККАУНТ (в настройках) === */
   .auth-box { display: flex; flex-direction: column; gap: 10px; }
   #authLogged { flex-direction: column; }
   .auth-input {
@@ -382,10 +493,7 @@
     color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; outline: none;
   }
   .auth-btn:active { transform: scale(0.98); }
-  .auth-btn.ghost {
-    background: rgba(255,255,255,0.07); color: var(--text);
-    border: 1px solid var(--card-border);
-  }
+  .auth-btn.ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--card-border); }
   .auth-status { font-size: 12px; color: var(--muted); text-align: center; }
   .auth-status.ok { color: var(--green); }
   .auth-status.err { color: #ff5252; }
@@ -393,7 +501,6 @@
 </head>
 <body>
 
-  <!-- === ЭКРАН ВХОДА === -->
   <div class="auth-gate" id="authGate">
     <div class="logo">💎</div>
     <h1>АЛМАЗНЫЙ КЛИКЕР</h1>
@@ -407,7 +514,6 @@
     <div class="auth-status" id="gateStatus"></div>
   </div>
 
-  <!-- === ИГРА === -->
   <div class="game hidden" id="gameRoot">
     <div class="top-row" id="topRow">
       <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
@@ -442,20 +548,22 @@
 
     <div class="panel" id="panel-cards">
       <button class="back-btn" data-back title="Назад">←</button>
-      <div class="placeholder">
-        <span class="big-emoji">🃏</span>
-        <b>Карточки</b>
-        <small>Скоро здесь появятся коллекционные карточки с бонусами.</small>
+      <div class="cards-wrap">
+        <div class="pack-box">
+          <div class="pk-info">
+            <div class="pk-title">🎴 Пак карточек</div>
+            <div class="pk-sub">Случайная карточка. Повторы дают алмазы.</div>
+          </div>
+          <button class="pk-btn" id="openPack">150</button>
+        </div>
+        <div class="set-bonus" id="setBonus"></div>
+        <div class="cards-grid" id="cardsGrid"></div>
       </div>
     </div>
 
     <div class="panel" id="panel-pets">
       <button class="back-btn" data-back title="Назад">←</button>
-      <div class="placeholder">
-        <span class="big-emoji">🐾</span>
-        <b>Петы</b>
-        <small>Питомцы, которые помогают кликать и приносят алмазы. Скоро!</small>
-      </div>
+      <div class="pets-list" id="petsList"></div>
     </div>
 
     <div class="panel" id="panel-settings">
@@ -514,6 +622,11 @@
           </div>
         </div>
 
+        <div class="setting-item">
+          <div class="label"><b>🖼️ Размытие фона</b><small>Выключи, чтобы картинка была чёткой</small></div>
+          <button class="toggle" id="blurToggle"></button>
+        </div>
+
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
           <div class="label"><b>🔵 Прозрачность панели</b><small>Сделай синий прямоугольник прозрачнее</small></div>
           <div class="range-row">
@@ -523,7 +636,7 @@
         </div>
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label" style="margin-bottom:8px;"><b>⚠️ Сброс прогресса</b><small>Удалит все алмазы и улучшения</small></div>
+          <div class="label" style="margin-bottom:8px;"><b>⚠️ Сброс прогресса</b><small>Удалит все алмазы, улучшения, петов и карточки</small></div>
           <button class="settings-btn danger" id="reset">Сбросить прогресс</button>
         </div>
       </div>
@@ -547,7 +660,7 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  const SAVE_KEY = 'diamond_clicker_v9';
+  const SAVE_KEY = 'diamond_clicker_v10';
   const SESSION_KEY = 'diamond_clicker_session';
   const ACCOUNTS_KEY = 'diamond_clicker_accounts';
 
@@ -574,16 +687,39 @@
     { id: 'upgrades20', icon: '🏆', name: 'Магнат', desc: 'Купить 20 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 20, reward: { score: 250, text: '+250 💎' } },
   ];
 
+  const PET_DEFS = [
+    { id: 'cat', icon: '🐱', name: 'Котёнок', rarity: 'common', rarityName: 'Обычный', price: 150, desc: 'Мурлычет и помогает кликать', perClick: 1, auto: 0 },
+    { id: 'dog', icon: '🐶', name: 'Щенок', rarity: 'common', rarityName: 'Обычный', price: 250, desc: 'Верный помощник', perClick: 0, auto: 1 },
+    { id: 'fox', icon: '🦊', name: 'Лисёнок', rarity: 'rare', rarityName: 'Редкий', price: 1000, desc: 'Хитрый и быстрый', perClick: 3, auto: 2 },
+    { id: 'owl', icon: '🦉', name: 'Сова', rarity: 'epic', rarityName: 'Эпический', price: 5000, desc: 'Мудрая ночная охотница', perClick: 8, auto: 8 },
+    { id: 'dragon', icon: '🐉', name: 'Дракончик', rarity: 'legend', rarityName: 'Легендарный', price: 25000, desc: 'Дышит алмазным огнём', perClick: 25, auto: 25 },
+    { id: 'phoenix', icon: '🔥', name: 'Феникс', rarity: 'mythic', rarityName: 'Мифический', price: 100000, desc: 'Возрождается из пепла', perClick: 80, auto: 80 },
+  ];
+
+  const CARD_DEFS = [
+    { id: 'c1', icon: '💎', name: 'Кристалл', rarity: 'common', rarityName: 'Обычная', weight: 45, perClick: 1, auto: 0, duplicate: 15 },
+    { id: 'c2', icon: '⚡', name: 'Энергия', rarity: 'common', rarityName: 'Обычная', weight: 30, perClick: 0, auto: 1, duplicate: 15 },
+    { id: 'c3', icon: '🌊', name: 'Волна', rarity: 'rare', rarityName: 'Редкая', weight: 14, perClick: 2, auto: 2, duplicate: 40 },
+    { id: 'c4', icon: '🔥', name: 'Пламя', rarity: 'rare', rarityName: 'Редкая', weight: 7, perClick: 4, auto: 1, duplicate: 40 },
+    { id: 'c5', icon: '🌪️', name: 'Вихрь', rarity: 'epic', rarityName: 'Эпическая', weight: 3, perClick: 8, auto: 4, duplicate: 100 },
+    { id: 'c6', icon: '🌟', name: 'Звезда', rarity: 'legend', rarityName: 'Легендарная', weight: 0.9, perClick: 20, auto: 15, duplicate: 250 },
+    { id: 'c7', icon: '👑', name: 'Корона', rarity: 'legend', rarityName: 'Легендарная', weight: 0.1, perClick: 30, auto: 20, duplicate: 250 },
+    { id: 'c8', icon: '🌌', name: 'Галактика', rarity: 'mythic', rarityName: 'Мифическая', weight: 0.05, perClick: 60, auto: 60, duplicate: 500 },
+  ];
+
   function defaultState() {
     return {
       score: 0, perClick: 1, auto: 0, totalClicks: 0,
       counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.72,
-      volume: 0.6, soundPack: 'crystal'
+      volume: 0.6, soundPack: 'crystal', blur: true,
+      pets: {}, cards: {}
     };
   }
 
   let state = defaultState();
   UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
+  PET_DEFS.forEach(p => { state.pets[p.id] = 0; });
+  CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
 
   function loadProgress() {
     try {
@@ -601,7 +737,10 @@
         state.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.72;
         state.volume = typeof saved.volume === 'number' ? saved.volume : 0.6;
         state.soundPack = saved.soundPack || 'crystal';
+        state.blur = saved.blur !== false;
         UPGRADE_DEFS.forEach(u => { state.counts[u.id] = Number(saved.counts && saved.counts[u.id]) || 0; });
+        PET_DEFS.forEach(p => { state.pets[p.id] = Number(saved.pets && saved.pets[p.id]) || 0; });
+        CARD_DEFS.forEach(c => { state.cards[c.id] = Number(saved.cards && saved.cards[c.id]) || 0; });
       }
     } catch (e) {}
   }
@@ -625,6 +764,11 @@
       document.body.style.backgroundImage = '';
     }
   }
+  function applyBlur() {
+    document.body.classList.toggle('no-blur', !state.blur);
+    const t = document.getElementById('blurToggle');
+    if (t) t.classList.toggle('on', state.blur);
+  }
   function applyAlpha() {
     document.documentElement.style.setProperty('--card-alpha', state.alpha);
     const r = document.getElementById('alphaRange');
@@ -644,7 +788,7 @@
     });
   }
 
-  applyTheme(); applyBg(); applyAlpha(); applyVolume(); applySoundPack();
+  applyTheme(); applyBg(); applyBlur(); applyAlpha(); applyVolume(); applySoundPack();
 
   const priceOf = (def) => Math.floor(def.base * Math.pow(def.growth, state.counts[def.id]));
   const scoreEl = document.getElementById('score');
@@ -654,6 +798,10 @@
   const clickBtn = document.getElementById('clickBtn');
   const shopPanel = document.getElementById('shopPanel');
   const achPanel = document.getElementById('achPanel');
+  const petsList = document.getElementById('petsList');
+  const cardsGrid = document.getElementById('cardsGrid');
+  const setBonus = document.getElementById('setBonus');
+  const openPackBtn = document.getElementById('openPack');
   const topRow = document.getElementById('topRow');
   const toastEl = document.getElementById('toast');
 
@@ -758,8 +906,9 @@
     btn.className = 'upgrade';
     btn.dataset.id = def.id;
     btn.innerHTML = `
+      <span class="u-icon">${def.icon}</span>
       <div class="left">
-        <span class="name">${def.icon} ${def.name}</span>
+        <span class="name">${def.name}</span>
         <span class="desc">${def.desc}</span>
         <span class="count" data-count></span>
       </div>
@@ -785,6 +934,61 @@
     achPanel.appendChild(el);
   });
 
+  function buildPets() {
+    petsList.innerHTML = '';
+    PET_DEFS.forEach(def => {
+      const owned = state.pets[def.id] > 0;
+      const el = document.createElement('div');
+      el.className = `pet-card rarity-${def.rarity} ${owned ? 'owned' : ''}`;
+      el.dataset.id = def.id;
+      el.innerHTML = `
+        <span class="p-icon">${def.icon}</span>
+        <div class="p-info">
+          <div class="p-name">${def.name}</div>
+          <div class="p-rarity">${def.rarityName}</div>
+          <div class="p-desc">${def.desc}</div>
+          <div class="p-bonus">+${def.perClick} к клику · +${def.auto} 💎/сек</div>
+        </div>
+        ${owned
+          ? `<span class="p-owned">✅ Куплен</span>`
+          : `<button class="p-buy" data-buy="${def.id}">${def.price}</button>`}
+      `;
+      petsList.appendChild(el);
+    });
+    petsList.querySelectorAll('[data-buy]').forEach(btn => {
+      btn.addEventListener('click', () => buyPet(btn.dataset.buy));
+    });
+  }
+
+  function buildCards() {
+    cardsGrid.innerHTML = '';
+    CARD_DEFS.forEach(def => {
+      const count = state.cards[def.id] || 0;
+      const owned = count > 0;
+      const el = document.createElement('div');
+      el.className = `card-item rarity-${def.rarity} ${owned ? 'owned' : ''}`;
+      el.dataset.id = def.id;
+      el.innerHTML = `
+        ${count > 1 ? `<span class="c-count">x${count}</span>` : ''}
+        <span class="c-icon">${def.icon}</span>
+        <span class="c-name">${def.name}</span>
+        <span class="c-rarity">${def.rarityName}</span>
+        <span class="c-bonus">+${def.perClick} клик · +${def.auto} 💎/с</span>
+      `;
+      cardsGrid.appendChild(el);
+    });
+
+    const totalBonusClick = CARD_DEFS.reduce((sum, c) => {
+      return sum + (state.cards[c.id] > 0 ? c.perClick : 0);
+    }, 0);
+    const totalBonusAuto = CARD_DEFS.reduce((sum, c) => {
+      return sum + (state.cards[c.id] > 0 ? c.auto : 0);
+    }, 0);
+    const ownedCount = CARD_DEFS.filter(c => state.cards[c.id] > 0).length;
+    setBonus.innerHTML = `Собрано карточек: <b>${ownedCount}/${CARD_DEFS.length}</b> · Бонус коллекции: <b>+${totalBonusClick}</b> к клику, <b>+${totalBonusAuto}</b> 💎/сек`;
+    openPackBtn.disabled = state.score < 150;
+  }
+
   function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
 
   function showToast(text) {
@@ -808,9 +1012,25 @@
   }
 
   function update() {
+    // Суммарные бонусы от петов и карточек
+    let petClick = 0, petAuto = 0;
+    PET_DEFS.forEach(p => {
+      if (state.pets[p.id] > 0) {
+        petClick += p.perClick;
+        petAuto += p.auto;
+      }
+    });
+    let cardClick = 0, cardAuto = 0;
+    CARD_DEFS.forEach(c => {
+      if (state.cards[c.id] > 0) {
+        cardClick += c.perClick;
+        cardAuto += c.auto;
+      }
+    });
+
     scoreEl.textContent = Math.floor(state.score);
-    perClickEl.textContent = state.perClick;
-    perSecEl.textContent = state.auto;
+    perClickEl.textContent = state.perClick + petClick + cardClick;
+    perSecEl.textContent = state.auto + petAuto + cardAuto;
     totalClicksEl.textContent = state.totalClicks;
 
     UPGRADE_DEFS.forEach(def => {
@@ -828,6 +1048,10 @@
       el.classList.toggle('unlocked', unlocked);
       el.querySelector('.status').textContent = unlocked ? '✅' : '🔒';
     });
+
+    // Обновляем петов и карточки
+    buildPets();
+    buildCards();
 
     checkAchievements();
     save();
@@ -861,12 +1085,15 @@
   }
 
   clickBtn.addEventListener('click', (e) => {
-    state.score += state.perClick;
+    const petClick = PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? p.perClick : 0), 0);
+    const cardClick = CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.perClick : 0), 0);
+    const gain = state.perClick + petClick + cardClick;
+    state.score += gain;
     state.totalClicks++;
     const rect = clickBtn.getBoundingClientRect();
     const x = e.clientX || rect.left + rect.width / 2;
     const y = e.clientY || rect.top;
-    floatText(x, y - 20, '+' + state.perClick);
+    floatText(x, y - 20, '+' + gain);
     spawnParticles(x, y);
     playClickSound();
     scoreEl.classList.add('pop');
@@ -886,26 +1113,69 @@
     update();
   }
 
+  function buyPet(id) {
+    const def = PET_DEFS.find(p => p.id === id);
+    if (!def) return;
+    if (state.pets[id] > 0) return;
+    if (state.score < def.price) return;
+    state.score -= def.price;
+    state.pets[id] = 1;
+    playBuySound();
+    showToast(`🐾 Куплен питомец: ${def.name}`);
+    update();
+  }
+
+  function openCardPack() {
+    if (state.score < 150) return;
+    state.score -= 150;
+    // Взвешенный выбор карточки
+    const totalWeight = CARD_DEFS.reduce((sum, c) => sum + c.weight, 0);
+    let r = Math.random() * totalWeight;
+    let chosen = CARD_DEFS[0];
+    for (const c of CARD_DEFS) {
+      r -= c.weight;
+      if (r <= 0) { chosen = c; break; }
+    }
+    state.cards[chosen.id] = (state.cards[chosen.id] || 0) + 1;
+    if (state.cards[chosen.id] > 1) {
+      state.score += chosen.duplicate;
+      showToast(`🃏 Повтор: ${chosen.name} (+${chosen.duplicate} 💎)`);
+    } else {
+      showToast(`🃏 Новая карточка: ${chosen.name}!`);
+    }
+    playAchievementSound();
+    update();
+  }
+
+  // === ВКЛАДКИ И МЕНЮ ===
+  const menuOverlay = document.getElementById('menuOverlay');
+  const menuItems = document.querySelectorAll('.menu-item');
+
+  function syncMenuActive(tab) {
+    menuItems.forEach(i => {
+      i.classList.toggle('active', i.dataset.tab === tab);
+    });
+  }
+
   function showTab(tab) {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById('panel-' + tab).classList.add('active');
     topRow.classList.toggle('hidden', tab !== 'game');
     fab.classList.toggle('hidden', tab !== 'game');
+    syncMenuActive(tab);
   }
 
-  const menuOverlay = document.getElementById('menuOverlay');
-  const menuItems = document.querySelectorAll('.menu-item');
-
   function closeMenu() { menuOverlay.classList.remove('open'); }
-  fab.addEventListener('click', () => menuOverlay.classList.add('open'));
+  fab.addEventListener('click', () => {
+    syncMenuActive('game');
+    menuOverlay.classList.add('open');
+  });
   document.getElementById('menuClose').addEventListener('click', closeMenu);
   menuOverlay.addEventListener('click', (e) => { if (e.target === menuOverlay) closeMenu(); });
 
   menuItems.forEach(item => {
     item.addEventListener('click', () => {
       const tab = item.dataset.tab;
-      menuItems.forEach(i => i.classList.remove('active'));
-      item.classList.add('active');
       showTab(tab);
       closeMenu();
     });
@@ -919,6 +1189,11 @@
   document.getElementById('themeToggle').addEventListener('click', () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
     applyTheme(); save();
+  });
+
+  document.getElementById('blurToggle').addEventListener('click', () => {
+    state.blur = !state.blur;
+    applyBlur(); save();
   });
 
   document.getElementById('soundToggle').addEventListener('click', () => {
@@ -970,13 +1245,17 @@
   });
 
   document.getElementById('reset').addEventListener('click', () => {
-    if (confirm('Точно сбросить весь прогресс?')) {
+    if (confirm('Точно сбросить весь прогресс (включая петов и карточки)?')) {
       state.score = 0; state.perClick = 1; state.auto = 0;
       state.totalClicks = 0; state.unlocked = [];
       UPGRADE_DEFS.forEach(u => state.counts[u.id] = 0);
+      PET_DEFS.forEach(p => state.pets[p.id] = 0);
+      CARD_DEFS.forEach(c => state.cards[c.id] = 0);
       update(); showToast('Прогресс сброшен');
     }
   });
+
+  openPackBtn.addEventListener('click', openCardPack);
 
   // ================= ЛОКАЛЬНЫЕ АККАУНТЫ =================
   function hash(str) {
@@ -989,13 +1268,10 @@
   }
 
   function getAccounts() {
-    try {
-      return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {};
-    } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {}; }
+    catch (e) { return {}; }
   }
-  function setAccounts(acc) {
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc));
-  }
+  function setAccounts(acc) { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc)); }
 
   let currentUser = null;
 
@@ -1034,9 +1310,7 @@
   function saveSession(login) {
     localStorage.setItem(SESSION_KEY, JSON.stringify({ login, ts: Date.now() }));
   }
-  function clearSession() {
-    localStorage.removeItem(SESSION_KEY);
-  }
+  function clearSession() { localStorage.removeItem(SESSION_KEY); }
   function loadSession() {
     try {
       const s = JSON.parse(localStorage.getItem(SESSION_KEY));
@@ -1044,7 +1318,6 @@
     } catch (e) { return null; }
   }
 
-  // Регистрация
   document.getElementById('gateRegister').addEventListener('click', () => {
     const login = document.getElementById('gateLogin').value.trim();
     const pass = document.getElementById('gatePass').value;
@@ -1062,7 +1335,6 @@
     setTimeout(showGame, 500);
   });
 
-  // Вход
   document.getElementById('gateLoginBtn').addEventListener('click', () => {
     const login = document.getElementById('gateLogin').value.trim();
     const pass = document.getElementById('gatePass').value;
@@ -1072,12 +1344,15 @@
     if (!acc) return setGateStatus('Аккаунт не найден', 'err');
     if (acc.pass !== hash(pass)) return setGateStatus('Неверный пароль', 'err');
 
-    // Загружаем прогресс аккаунта
     state = defaultState();
     UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
+    PET_DEFS.forEach(p => { state.pets[p.id] = 0; });
+    CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
     if (acc.state) {
       Object.assign(state, acc.state);
       UPGRADE_DEFS.forEach(u => { if (state.counts[u.id] == null) state.counts[u.id] = 0; });
+      PET_DEFS.forEach(p => { if (state.pets[p.id] == null) state.pets[p.id] = 0; });
+      CARD_DEFS.forEach(c => { if (state.cards[c.id] == null) state.cards[c.id] = 0; });
     }
     save();
 
@@ -1085,13 +1360,12 @@
     saveSession(login);
     updateAuthUI();
     update();
-    applyTheme(); applyBg(); applyAlpha(); applyVolume(); applySoundPack();
+    applyTheme(); applyBg(); applyBlur(); applyAlpha(); applyVolume(); applySoundPack();
     setGateStatus('Вход выполнен', 'ok');
     showToast('Прогресс загружен');
     setTimeout(showGame, 500);
   });
 
-  // Enter = войти
   document.getElementById('gatePass').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') document.getElementById('gateLoginBtn').click();
   });
@@ -1099,7 +1373,6 @@
     if (e.key === 'Enter') document.getElementById('gatePass').focus();
   });
 
-  // Сохранить прогресс в аккаунт (кнопка в настройках)
   document.getElementById('authSync').addEventListener('click', () => {
     if (!currentUser) return;
     const accounts = getAccounts();
@@ -1109,7 +1382,6 @@
     showToast('Прогресс сохранён в аккаунт');
   });
 
-  // Выйти
   document.getElementById('authLogout').addEventListener('click', () => {
     if (currentUser) {
       const accounts = getAccounts();
@@ -1131,12 +1403,13 @@
 
   setInterval(() => {
     if (state.auto > 0 && !gameRoot.classList.contains('hidden')) {
-      state.score += state.auto / 10;
+      const petAuto = PET_DEFS.reduce((s, p) => s + (state.pets[p.id] > 0 ? p.auto : 0), 0);
+      const cardAuto = CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.auto : 0), 0);
+      state.score += (state.auto + petAuto + cardAuto) / 10;
       update();
     }
   }, 100);
 
-  // ================= СТАРТ =================
   (function init() {
     update();
     const savedLogin = loadSession();
@@ -1146,13 +1419,17 @@
         currentUser = savedLogin;
         state = defaultState();
         UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
+        PET_DEFS.forEach(p => { state.pets[p.id] = 0; });
+        CARD_DEFS.forEach(c => { state.cards[c.id] = 0; });
         if (accounts[savedLogin].state) {
           Object.assign(state, accounts[savedLogin].state);
           UPGRADE_DEFS.forEach(u => { if (state.counts[u.id] == null) state.counts[u.id] = 0; });
+          PET_DEFS.forEach(p => { if (state.pets[p.id] == null) state.pets[p.id] = 0; });
+          CARD_DEFS.forEach(c => { if (state.cards[c.id] == null) state.cards[c.id] = 0; });
         }
         updateAuthUI();
         update();
-        applyTheme(); applyBg(); applyAlpha(); applyVolume(); applySoundPack();
+        applyTheme(); applyBg(); applyBlur(); applyAlpha(); applyVolume(); applySoundPack();
         showGame();
         return;
       }
