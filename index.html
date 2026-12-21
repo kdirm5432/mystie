@@ -37,18 +37,6 @@
   header h1 span { color: #ff6a00; }
   header .sub { font-size: 11px; color: #8aa; margin-top: 3px; }
 
-  /* SAVE INDICATOR */
-  #saveIndicator {
-    position: fixed; top: 10px; right: 10px; z-index: 1000;
-    background: rgba(0,0,0,.85); border: 1px solid rgba(0,255,204,.4);
-    border-radius: 8px; padding: 6px 10px; font-size: 10px;
-    color: #00ffcc; font-weight: 700;
-    opacity: 0; transition: opacity .3s; backdrop-filter: blur(8px);
-    pointer-events: none;
-  }
-  #saveIndicator.show { opacity: 1; }
-  #saveIndicator.error { color: #ff5555; border-color: rgba(255,85,85,.5); }
-
   .stats {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
     gap: 8px; margin-bottom: 12px;
@@ -377,7 +365,6 @@
     .gop-btn { width: 160px; height: 160px; font-size: 66px; }
     .stat .val { font-size: 14px; }
     #toasts { bottom: 10px; right: 10px; left: 10px; max-width: none; }
-    #saveIndicator { font-size: 9px; padding: 4px 8px; }
   }
 </style>
 </head>
@@ -387,8 +374,6 @@
   <div class="spin">👊</div>
   <div class="msg">ЗАГРУЗКА...</div>
 </div>
-
-<div id="saveIndicator">💾 СОХРАНЕНО</div>
 
 <div class="wrap">
   <header>
@@ -506,7 +491,7 @@
 
 <script>
 // ============================================================
-//  🔥 ПАЦАНСКИЙ КЛИКЕР v3.1 — IRON SAVE EDITION
+//  🔥 ПАЦАНСКИЙ КЛИКЕР v3.2 — CLEAN SAVE EDITION
 // ============================================================
 
 const defaultState = {
@@ -530,7 +515,7 @@ const defaultState = {
   autosave: true,
   lastSave: Date.now(),
   saveCount: 0,
-  version: 3.1,
+  version: 3.2,
 };
 
 let state = { ...defaultState };
@@ -723,11 +708,10 @@ function getClickPower() {
 function prestigePointsAvailable() { return Math.floor(Math.sqrt(state.totalEarned / 1e7)); }
 function prestigePointsTotal() { return state.prestige + prestigePointsAvailable(); }
 
-// ==================== 💾 СОХРАНЕНИЕ ====================
+// ==================== 💾 СОХРАНЕНИЕ (без визуального индикатора) ====================
 const SAVE_KEY = 'pacan_clicker_v3';
-const SAVE_VERSION = 3.1;
+const SAVE_VERSION = 3.2;
 
-// Проверка доступности localStorage
 function isLocalStorageAvailable() {
   try {
     const x = '__ls_test_' + Date.now();
@@ -741,15 +725,6 @@ let lsAvailable = false;
 let saveInFlight = false;
 let lastSaveSuccess = 0;
 
-function showSaveIndicator(text = '💾 СОХРАНЕНО', isError = false) {
-  const el = $('saveIndicator');
-  el.textContent = text;
-  el.classList.toggle('error', isError);
-  el.classList.add('show');
-  clearTimeout(el._timeout);
-  el._timeout = setTimeout(() => el.classList.remove('show'), 1500);
-}
-
 function saveGame(manual = false, silent = false) {
   if (saveInFlight) return false;
   saveInFlight = true;
@@ -760,28 +735,23 @@ function saveGame(manual = false, silent = false) {
       return false;
     }
 
-    // Обновляем мету
     state.lastSave = Date.now();
     state.saveCount = (state.saveCount || 0) + 1;
     state.version = SAVE_VERSION;
 
-    // Сериализация
     const json = JSON.stringify(state);
     localStorage.setItem(SAVE_KEY, json);
 
     lastSaveSuccess = Date.now();
     updateSaveInfo();
 
-    if (!silent) showSaveIndicator('💾 СОХРАНЕНО');
     if (manual) toast('💾 Сохранено', `${(json.length/1024).toFixed(1)} KB · ${state.saveCount} сейвов`, 'cyan');
     saveInFlight = false;
     return true;
   } catch(e) {
     saveInFlight = false;
     console.error('Save failed:', e);
-    showSaveIndicator('❌ ОШИБКА СЕЙВА', true);
     if (manual) toast('❌ Ошибка сохранения', e.message || 'См. консоль', 'error');
-    // Проверим на quota
     if (e.name === 'QuotaExceededError') {
       toast('⚠️ Хранилище переполнено', 'Продай скины или почисти', 'error');
     }
@@ -800,7 +770,6 @@ function loadGame() {
 
     const d = JSON.parse(raw);
 
-    // Валидация — только известные ключи
     const cleanState = { ...defaultState };
     for (const key of Object.keys(defaultState)) {
       if (d[key] !== undefined && d[key] !== null) {
@@ -808,7 +777,6 @@ function loadGame() {
       }
     }
 
-    // Санитизация
     cleanState.machines = cleanState.machines || {};
     cleanState.companions = cleanState.companions || {};
     cleanState.inventory = Array.isArray(cleanState.inventory) ? cleanState.inventory : [];
@@ -818,7 +786,6 @@ function loadGame() {
     cleanState.combo = 0;
     cleanState.comboTimer = 0;
 
-    // Проверка чисел
     if (typeof cleanState.money !== 'number' || !isFinite(cleanState.money)) cleanState.money = 0;
     if (typeof cleanState.totalEarned !== 'number' || !isFinite(cleanState.totalEarned)) cleanState.totalEarned = 0;
     if (typeof cleanState.clicks !== 'number') cleanState.clicks = 0;
@@ -826,7 +793,6 @@ function loadGame() {
 
     state = cleanState;
 
-    // Оффлайн-доход
     const elapsed = Math.min((Date.now() - (state.lastSave || Date.now())) / 1000, 7200);
     let offlineIncome = 0;
     if (elapsed > 60) {
@@ -1003,7 +969,7 @@ function renderInventory() {
       const idx = state.inventory.indexOf(item);
       if (idx >= 0) state.inventory.splice(idx, 1);
       sfxBuy();
-      saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+      saveGame(true, true);
       refreshAll();
     });
     el.appendChild(div);
@@ -1092,7 +1058,7 @@ function buyMachine(m) {
   state.machines[m.id] = (state.machines[m.id] || 0) + 1;
   sfxBuy();
   checkAchievements();
-  saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+  saveGame(true, true);
   refreshAll();
 }
 
@@ -1105,7 +1071,7 @@ function buyCompanion(c) {
   state.companions[c.id] = lvl + 1;
   sfxBuy();
   checkAchievements();
-  saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+  saveGame(true, true);
   refreshAll();
 }
 
@@ -1114,7 +1080,7 @@ function selectCase(c) {
   if (state.money < c.price) return;
   state.currentCaseId = c.id;
   state.money -= c.price;
-  saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+  saveGame(true, true);
   refreshAll();
   $('openBtn').style.display = 'block';
   $('openBtn').disabled = false;
@@ -1179,7 +1145,7 @@ function openCase() {
     spawnFloat(window.innerWidth/2, window.innerHeight/2, `🎉 ${winSkin.name}`, rarityColors[winRarity]);
 
     checkAchievements();
-    saveGame(true, true);  // 🔥 СЕЙВ СРАЗУ
+    saveGame(true, true);
     refreshAll();
   }, 4300);
 }
@@ -1207,7 +1173,7 @@ function doPrestige() {
   $('openBtn').style.display = 'none';
 
   checkAchievements();
-  saveGame(true);  // 🔥 СЕЙВ СРАЗУ + тост
+  saveGame(true);
   refreshAll();
 }
 
@@ -1286,10 +1252,8 @@ $('gopBtn').addEventListener('click', (e) => {
 
   checkAchievements();
   updateStats();
-  renderMachines();
-  renderCompanions();
-  renderCases();
-  // клик не сохраняем — слишком часто, ждём автосейв
+  // Не рендерим списки на каждый клик, чтобы не тормозило.
+  // Они обновятся при переключении вкладки или следующем действии.
 });
 
 // ==================== НАСТРОЙКИ ====================
@@ -1348,7 +1312,6 @@ function loop(now) {
     }
   }
 
-  // Автосейв каждые 3 секунды
   saveTimer += dt;
   if (saveTimer >= 3 && state.autosave) {
     saveTimer = 0;
@@ -1360,26 +1323,14 @@ function loop(now) {
 }
 
 // ==================== 🔥 СОБЫТИЯ СОХРАНЕНИЯ ====================
-// Сохраняем при КАЖДОМ удобном случае
-
-// 1. Закрытие/обновление вкладки (beforeunload — срабатывает всегда)
 window.addEventListener('beforeunload', () => saveGame(false, true));
-
-// 2. pagehide — более надёжно на мобилках (Safari, Chrome Android)
 window.addEventListener('pagehide', () => saveGame(false, true));
-
-// 3. visibilitychange — когда юзер переключил вкладку/свернул браузер
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) saveGame(false, true);
 });
-
-// 4. blur — когда окно теряет фокус
 window.addEventListener('blur', () => saveGame(false, true));
-
-// 5. Контекстное меню (правый клик) — на всякий случай
 window.addEventListener('contextmenu', () => saveGame(false, true));
 
-// 6. Касание/клик — инициализация аудио + подстраховка
 document.addEventListener('click', () => initAudio(), { once: true });
 
 // ==================== СТАРТ ====================
@@ -1410,7 +1361,6 @@ function boot() {
 
   requestAnimationFrame(loop);
 
-  // Уведомления после загрузки
   setTimeout(() => {
     if (result.loaded) {
       toast('✅ Прогресс загружен', `Бабки: ${fmt(state.money)} · Сейвов: ${state.saveCount || 1}`, 'cyan');
@@ -1428,7 +1378,6 @@ function boot() {
     }
   }, 1500);
 
-  // Периодическое обновление индикатора
   setInterval(updateSaveInfo, 10000);
 }
 
