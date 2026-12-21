@@ -1,5 +1,862 @@
 <!DOCTYPE html>
-<html>
-<head><title>Мой сайт</title></head>
-<body><h1>Привет!</h1></body>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💎 Алмазный Кликер</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --bg-glow: #14264a;
+    --card: rgba(18, 28, 48, 0.72);
+    --card-border: rgba(120, 180, 255, 0.18);
+    --text: #eaf2ff;
+    --muted: #7f95b5;
+    --accent: #4fc3f7;
+    --accent-2: #7c6cff;
+    --gold: #ffd166;
+    --green: #43e97b;
+  }
+
+  body.light {
+    --bg: #eef5ff;
+    --bg-glow: #cfe3ff;
+    --card: rgba(255, 255, 255, 0.82);
+    --card-border: rgba(20, 60, 120, 0.12);
+    --text: #0b1a30;
+    --muted: #5a7090;
+    --accent: #1e88e5;
+    --accent-2: #6c5ce7;
+    --gold: #d99a00;
+  }
+
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background: radial-gradient(ellipse at 50% -10%, var(--bg-glow), var(--bg) 60%);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    color: var(--text);
+    overflow-x: hidden;
+    transition: background 0.4s, color 0.4s;
+  }
+
+  body.has-bg { background-size: cover; background-position: center; }
+  body.has-bg::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 0;
+    pointer-events: none;
+  }
+  body.light.has-bg::before { background: rgba(255,255,255,0.45); }
+
+  .game {
+    width: 100%;
+    max-width: 430px;
+    min-height: 640px;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 28px;
+    padding: 18px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+    position: relative;
+    z-index: 1;
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    flex: 1;
+    text-align: center;
+  }
+
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: all 0.2s;
+    outline: none;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+  .icon-btn:focus { outline: none; }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: rgba(0,0,0,0.25);
+    padding: 5px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    outline: none;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(79,195,247,0.35);
+  }
+  .tab:focus { outline: none; }
+
+  .panel { display: none; flex: 1; flex-direction: column; }
+  .panel.active { display: flex; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .score-wrap { text-align: center; margin: 4px 0 14px; }
+  .score {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(180deg, #fff, var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 24px rgba(255,209,102,0.45));
+    transition: transform 0.12s;
+  }
+  .score.pop { transform: scale(1.06); }
+  .score-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 10px 6px;
+    margin-bottom: 16px;
+  }
+  .stat { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .stat b { font-size: 14px; color: var(--accent); }
+  .stat span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .click-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .click-btn {
+    width: 175px; height: 175px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 32% 28%, #a8ecff, #2f7fd4 55%, #143a7a);
+    font-size: 82px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 0 0 6px rgba(79,195,247,0.12),
+      0 14px 50px rgba(47,127,212,0.6),
+      inset 0 -8px 20px rgba(0,0,0,0.35);
+    transition: transform 0.08s ease;
+    position: relative;
+    z-index: 2;
+    outline: none;
+  }
+  .click-btn:active { transform: scale(0.9); }
+  .click-btn:focus { outline: none; }
+
+  .click-btn::before {
+    content: '';
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent, rgba(79,195,247,0.5), transparent, rgba(124,108,255,0.5), transparent);
+    filter: blur(10px);
+    animation: spin 6s linear infinite;
+    z-index: -1;
+    opacity: 0.75;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .shop-list, .ach-list, .settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 430px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .shop-list::-webkit-scrollbar,
+  .ach-list::-webkit-scrollbar,
+  .settings-list::-webkit-scrollbar { width: 5px; }
+  .shop-list::-webkit-scrollbar-thumb,
+  .ach-list::-webkit-scrollbar-thumb,
+  .settings-list::-webkit-scrollbar-thumb { background: rgba(120,180,255,0.3); border-radius: 5px; }
+
+  /* === УЛУЧШЕНИЯ: подсветка ТОЛЬКО при нажатии === */
+  .upgrade {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.045);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 16px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: background 0.12s, border-color 0.12s, transform 0.12s, box-shadow 0.12s;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  /* Убираем hover-подсветку, оставляем только active */
+  .upgrade:hover:not(:disabled) {
+    background: rgba(255,255,255,0.045);
+    border-color: var(--card-border);
+    transform: none;
+  }
+  /* Подсветка при нажатии */
+  .upgrade:active:not(:disabled) {
+    background: rgba(79,195,247,0.25);
+    border-color: var(--accent);
+    transform: scale(0.98);
+    box-shadow: 0 0 18px rgba(79,195,247,0.45), inset 0 0 12px rgba(79,195,247,0.18);
+  }
+  .upgrade:focus { outline: none; }
+  .upgrade:focus-visible { outline: none; }
+  .upgrade:disabled { opacity: 0.38; cursor: not-allowed; }
+
+  .upgrade .left { display: flex; flex-direction: column; gap: 3px; }
+  .upgrade .name { font-weight: 700; font-size: 13.5px; }
+  .upgrade .desc { font-size: 11px; color: var(--muted); }
+  .upgrade .count { font-size: 10.5px; color: var(--accent); }
+  .upgrade .price {
+    font-weight: 800;
+    color: var(--gold);
+    font-size: 15px;
+    margin-left: 10px;
+    white-space: nowrap;
+  }
+
+  .ach {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.045);
+    border: 1px solid var(--card-border);
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .ach.unlocked {
+    background: linear-gradient(135deg, rgba(67,233,123,0.14), rgba(79,195,247,0.1));
+    border-color: rgba(67,233,123,0.5);
+  }
+  .ach:active {
+    background: rgba(79,195,247,0.22);
+    border-color: var(--accent);
+  }
+  .ach .icon { font-size: 22px; }
+  .ach .info { flex: 1; }
+  .ach .info b { font-size: 13px; }
+  .ach .info small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+  .setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.045);
+    border: 1px solid var(--card-border);
+    font-size: 13.5px;
+    gap: 10px;
+  }
+  .setting-item .label { display: flex; flex-direction: column; gap: 2px; }
+  .setting-item .label b { font-weight: 700; }
+  .setting-item .label small { font-size: 11px; color: var(--muted); }
+
+  .toggle {
+    position: relative;
+    width: 48px; height: 28px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 0.25s;
+    flex-shrink: 0;
+    border: none;
+    outline: none;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 22px; height: 22px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.25s;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { transform: translateX(20px); }
+
+  .settings-btn {
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    outline: none;
+    white-space: nowrap;
+  }
+  .settings-btn:active {
+    background: rgba(79,195,247,0.25);
+    border-color: var(--accent);
+    box-shadow: 0 0 14px rgba(79,195,247,0.4);
+  }
+  .settings-btn.danger { color: #ff5252; border-color: rgba(255,82,82,0.4); }
+  .settings-btn.danger:active { background: rgba(255,82,82,0.2); }
+
+  .float {
+    position: fixed;
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 22px;
+    pointer-events: none;
+    animation: rise 0.8s ease-out forwards;
+    text-shadow: 0 0 14px rgba(255,209,102,0.9);
+    z-index: 200;
+  }
+  @keyframes rise {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(-80px) scale(1.3); }
+  }
+
+  .particle {
+    position: fixed;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 150;
+    animation: burst 0.65s ease-out forwards;
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+  }
+
+  .toast {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-120px);
+    background: linear-gradient(135deg, #ffd166, #ff9f43);
+    color: #1a1300;
+    padding: 12px 22px;
+    border-radius: 30px;
+    font-weight: 800;
+    font-size: 13.5px;
+    box-shadow: 0 10px 34px rgba(255,159,67,0.5);
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    z-index: 300;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div class="game">
+    <div class="top-row">
+      <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
+      <h1>АЛМАЗНЫЙ КЛИКЕР</h1>
+      <button class="icon-btn" id="settingsBtn" title="Настройки">⚙️</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="game">Игра</button>
+      <button class="tab" data-tab="shop">Магазин</button>
+      <button class="tab" data-tab="ach">Награды</button>
+    </div>
+
+    <div class="panel active" id="panel-game">
+      <div class="score-wrap">
+        <div class="score" id="score">0</div>
+        <div class="score-label">Алмазов</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="perClick">1</b><span>за клик</span></div>
+        <div class="stat"><b id="perSec">0</b><span>в секунду</span></div>
+        <div class="stat"><b id="totalClicks">0</b><span>кликов</span></div>
+      </div>
+      <div class="click-area">
+        <button class="click-btn" id="clickBtn">💎</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-shop">
+      <div class="shop-list" id="shopPanel"></div>
+    </div>
+
+    <div class="panel" id="panel-ach">
+      <div class="ach-list" id="achPanel"></div>
+    </div>
+
+    <div class="panel" id="panel-settings">
+      <div class="settings-list">
+        <div class="setting-item">
+          <div class="label">
+            <b>🌙 Тёмная тема</b>
+            <small>Выключить — светлая</small>
+          </div>
+          <button class="toggle" id="themeToggle"></button>
+        </div>
+
+        <div class="setting-item">
+          <div class="label">
+            <b>🔊 Звуковые эффекты</b>
+            <small>Клик, покупка, награды</small>
+          </div>
+          <button class="toggle" id="soundToggle"></button>
+        </div>
+
+        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
+          <div class="label" style="margin-bottom:8px;">
+            <b>🖼️ Обои фона</b>
+            <small>Загрузи своё изображение</small>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <label class="settings-btn" style="flex:1;text-align:center;cursor:pointer;">
+              Выбрать файл
+              <input type="file" id="bgInput" accept="image/*" style="display:none;">
+            </label>
+            <button class="settings-btn" id="clearBg">Сбросить</button>
+          </div>
+        </div>
+
+        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
+          <div class="label" style="margin-bottom:8px;">
+            <b>⚠️ Сброс прогресса</b>
+            <small>Удалит все алмазы и улучшения</small>
+          </div>
+          <button class="settings-btn danger" id="reset">Сбросить прогресс</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const SAVE_KEY = 'diamond_clicker_v5';
+
+  const UPGRADE_DEFS = [
+    { id: 'click1', icon: '💪', name: 'Сильный клик', desc: '+1 к силе клика', base: 10, growth: 1.6, effect: { perClick: 1 } },
+    { id: 'auto1', icon: '⚡', name: 'Автокликер', desc: '+1 💎 в секунду', base: 50, growth: 1.6, effect: { auto: 1 } },
+    { id: 'click2', icon: '🚀', name: 'Мега клик', desc: '+5 к силе клика', base: 200, growth: 1.65, effect: { perClick: 5 } },
+    { id: 'auto2', icon: '🏭', name: 'Фабрика алмазов', desc: '+5 💎 в секунду', base: 500, growth: 1.65, effect: { auto: 5 } },
+    { id: 'click3', icon: '🔥', name: 'Эпический клик', desc: '+25 к силе клика', base: 2000, growth: 1.7, effect: { perClick: 25 } },
+    { id: 'auto3', icon: '🌌', name: 'Космическая шахта', desc: '+25 💎 в секунду', base: 5000, growth: 1.7, effect: { auto: 25 } },
+    { id: 'click4', icon: '👑', name: 'Королевский удар', desc: '+100 к силе клика', base: 20000, growth: 1.75, effect: { perClick: 100 } },
+    { id: 'auto4', icon: '🪐', name: 'Планетарный завод', desc: '+100 💎 в секунду', base: 50000, growth: 1.75, effect: { auto: 100 } },
+  ];
+
+  const ACH_DEFS = [
+    { id: 'first', icon: '🎯', name: 'Первый клик', desc: 'Сделать 1 клик', check: s => s.totalClicks >= 1 },
+    { id: 'click100', icon: '💯', name: 'Сотня кликов', desc: 'Сделать 100 кликов', check: s => s.totalClicks >= 100 },
+    { id: 'click1000', icon: '🔥', name: 'Тысяча кликов', desc: 'Сделать 1000 кликов', check: s => s.totalClicks >= 1000 },
+    { id: 'score100', icon: '💰', name: 'Первая сотня', desc: 'Накопить 100 алмазов', check: s => s.score >= 100 },
+    { id: 'score10k', icon: '💎', name: 'Богач', desc: 'Накопить 10 000 алмазов', check: s => s.score >= 10000 },
+    { id: 'auto10', icon: '⚡', name: 'Автоматизация', desc: '10 💎 в секунду', check: s => s.auto >= 10 },
+    { id: 'auto100', icon: '🏭', name: 'Промышленник', desc: '100 💎 в секунду', check: s => s.auto >= 100 },
+    { id: 'upgrades5', icon: '🛒', name: 'Шопоголик', desc: 'Купить 5 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 5 },
+    { id: 'upgrades20', icon: '🏆', name: 'Магнат', desc: 'Купить 20 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 20 },
+  ];
+
+  let state = {
+    score: 0, perClick: 1, auto: 0, totalClicks: 0,
+    counts: {}, unlocked: [], theme: 'dark', sound: true, bg: ''
+  };
+  UPGRADE_DEFS.forEach(u => { state.counts[u.id] = 0; });
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (saved && typeof saved === 'object') {
+      state.score = Number(saved.score) || 0;
+      state.perClick = Number(saved.perClick) || 1;
+      state.auto = Number(saved.auto) || 0;
+      state.totalClicks = Number(saved.totalClicks) || 0;
+      state.unlocked = Array.isArray(saved.unlocked) ? saved.unlocked : [];
+      state.theme = saved.theme === 'light' ? 'light' : 'dark';
+      state.sound = saved.sound !== false;
+      state.bg = typeof saved.bg === 'string' ? saved.bg : '';
+      if (saved.counts) UPGRADE_DEFS.forEach(u => { state.counts[u.id] = Number(saved.counts[u.id]) || 0; });
+    }
+  } catch (e) {}
+
+  function applyTheme() {
+    document.body.classList.toggle('light', state.theme === 'light');
+    const t = document.getElementById('themeToggle');
+    if (t) t.classList.toggle('on', state.theme === 'dark');
+  }
+
+  function applyBg() {
+    if (state.bg) {
+      document.body.classList.add('has-bg');
+      document.body.style.backgroundImage = `url(${state.bg})`;
+    } else {
+      document.body.classList.remove('has-bg');
+      document.body.style.backgroundImage = '';
+    }
+  }
+
+  applyTheme();
+  applyBg();
+
+  const priceOf = (def) => Math.floor(def.base * Math.pow(def.growth, state.counts[def.id]));
+
+  const scoreEl = document.getElementById('score');
+  const perClickEl = document.getElementById('perClick');
+  const perSecEl = document.getElementById('perSec');
+  const totalClicksEl = document.getElementById('totalClicks');
+  const clickBtn = document.getElementById('clickBtn');
+  const shopPanel = document.getElementById('shopPanel');
+  const achPanel = document.getElementById('achPanel');
+  const toastEl = document.getElementById('toast');
+
+  let audioCtx = null;
+  function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playClickSound() {
+    if (!state.sound) return;
+    try {
+      const ctx = getCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(880 + Math.random() * 120, now);
+      osc.frequency.exponentialRampToValueAtTime(1760, now + 0.06);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.26);
+
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(2200, now);
+      osc2.frequency.exponentialRampToValueAtTime(3200, now + 0.08);
+      gain2.gain.setValueAtTime(0.001, now);
+      gain2.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc2.connect(gain2).connect(ctx.destination);
+      osc2.start(now); osc2.stop(now + 0.2);
+    } catch (e) {}
+  }
+
+  function playBuySound() {
+    if (!state.sound) return;
+    try {
+      const ctx = getCtx();
+      const now = ctx.currentTime;
+      [523, 659, 784].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t = now + i * 0.08;
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  function playAchievementSound() {
+    if (!state.sound) return;
+    try {
+      const ctx = getCtx();
+      const now = ctx.currentTime;
+      [784, 988, 1175, 1568].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        const t = now + i * 0.09;
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.42);
+      });
+    } catch (e) {}
+  }
+
+  UPGRADE_DEFS.forEach(def => {
+    const btn = document.createElement('button');
+    btn.className = 'upgrade';
+    btn.dataset.id = def.id;
+    btn.innerHTML = `
+      <div class="left">
+        <span class="name">${def.icon} ${def.name}</span>
+        <span class="desc">${def.desc}</span>
+        <span class="count" data-count></span>
+      </div>
+      <span class="price" data-price></span>
+    `;
+    btn.addEventListener('click', () => buyUpgrade(def.id));
+    shopPanel.appendChild(btn);
+  });
+
+  ACH_DEFS.forEach(def => {
+    const el = document.createElement('div');
+    el.className = 'ach';
+    el.dataset.id = def.id;
+    el.innerHTML = `
+      <span class="icon">${def.icon}</span>
+      <div class="info">
+        <b>${def.name}</b>
+        <small>${def.desc}</small>
+      </div>
+      <span class="status">🔒</span>
+    `;
+    achPanel.appendChild(el);
+  });
+
+  function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+
+  function showToast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function checkAchievements() {
+    ACH_DEFS.forEach(def => {
+      if (!state.unlocked.includes(def.id) && def.check(state)) {
+        state.unlocked.push(def.id);
+        showToast(`🏆 Достижение: ${def.name}`);
+        playAchievementSound();
+      }
+    });
+  }
+
+  function update() {
+    scoreEl.textContent = Math.floor(state.score);
+    perClickEl.textContent = state.perClick;
+    perSecEl.textContent = state.auto;
+    totalClicksEl.textContent = state.totalClicks;
+
+    UPGRADE_DEFS.forEach(def => {
+      const btn = shopPanel.querySelector(`[data-id="${def.id}"]`);
+      const price = priceOf(def);
+      btn.querySelector('[data-price]').textContent = price;
+      const count = state.counts[def.id];
+      btn.querySelector('[data-count]').textContent = count > 0 ? `Куплено: ${count}` : '';
+      btn.disabled = state.score < price;
+    });
+
+    ACH_DEFS.forEach(def => {
+      const el = achPanel.querySelector(`[data-id="${def.id}"]`);
+      const unlocked = state.unlocked.includes(def.id);
+      el.classList.toggle('unlocked', unlocked);
+      el.querySelector('.status').textContent = unlocked ? '✅' : '🔒';
+    });
+
+    checkAchievements();
+    save();
+  }
+
+  function floatText(x, y, text) {
+    const el = document.createElement('div');
+    el.className = 'float';
+    el.textContent = text;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+
+  function spawnParticles(x, y) {
+    const colors = ['#4fc3f7', '#ffd166', '#ffffff', '#7c6cff'];
+    for (let i = 0; i < 7; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 45 + Math.random() * 55;
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 650);
+    }
+  }
+
+  clickBtn.addEventListener('click', (e) => {
+    state.score += state.perClick;
+    state.totalClicks++;
+    const rect = clickBtn.getBoundingClientRect();
+    const x = e.clientX || rect.left + rect.width / 2;
+    const y = e.clientY || rect.top;
+    floatText(x, y - 20, '+' + state.perClick);
+    spawnParticles(x, y);
+    playClickSound();
+    scoreEl.classList.add('pop');
+    setTimeout(() => scoreEl.classList.remove('pop'), 120);
+    update();
+  });
+
+  function buyUpgrade(id) {
+    const def = UPGRADE_DEFS.find(u => u.id === id);
+    const price = priceOf(def);
+    if (state.score < price) return;
+    state.score -= price;
+    state.counts[id]++;
+    if (def.effect.perClick) state.perClick += def.effect.perClick;
+    if (def.effect.auto) state.auto += def.effect.auto;
+    playBuySound();
+    update();
+  }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  document.getElementById('settingsBtn').addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-settings').classList.add('active');
+  });
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    save();
+  });
+
+  document.getElementById('soundToggle').addEventListener('click', () => {
+    state.sound = !state.sound;
+    document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+    document.getElementById('soundToggle').classList.toggle('on', state.sound);
+    if (state.sound) playClickSound();
+    save();
+  });
+
+  document.getElementById('soundBtn').addEventListener('click', () => {
+    state.sound = !state.sound;
+    document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+    document.getElementById('soundToggle').classList.toggle('on', state.sound);
+    if (state.sound) playClickSound();
+    save();
+  });
+
+  document.getElementById('bgInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      state.bg = ev.target.result;
+      applyBg();
+      save();
+      showToast('Обои загружены');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('clearBg').addEventListener('click', () => {
+    state.bg = '';
+    applyBg();
+    save();
+    showToast('Обои сброшены');
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    if (confirm('Точно сбросить весь прогресс?')) {
+      state.score = 0; state.perClick = 1; state.auto = 0;
+      state.totalClicks = 0; state.unlocked = [];
+      UPGRADE_DEFS.forEach(u => state.counts[u.id] = 0);
+      update();
+      showToast('Прогресс сброшен');
+    }
+  });
+
+  document.getElementById('themeToggle').classList.toggle('on', state.theme === 'dark');
+  document.getElementById('soundToggle').classList.toggle('on', state.sound);
+  document.getElementById('soundBtn').textContent = state.sound ? '🔊' : '🔇';
+
+  setInterval(() => {
+    if (state.auto > 0) {
+      state.score += state.auto / 10;
+      update();
+    }
+  }, 100);
+
+  update();
+</script>
+</body>
 </html>
