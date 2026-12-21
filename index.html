@@ -3,187 +3,180 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>💎 Алмазный Кликер</title>
+<title>Кликер</title>
 <style>
   :root {
-    --bg: #070b14;
-    --bg-glow: #14264a;
-    --card: rgba(18, 28, 48, 0.72);
-    --card-alpha: 0.72;
-    --btn-alpha: 0.85;
-    --card-border: rgba(120, 180, 255, 0.18);
-    --text: #eaf2ff;
-    --muted: #7f95b5;
-    --accent: #4fc3f7;
-    --accent-2: #7c6cff;
-    --gold: #ffd166;
-    --green: #43e97b;
+    --bg: #0e1116;
+    --bg-glow: #151a22;
+    --card: #161b22;
+    --card-alpha: 0.92;
+    --btn-alpha: 0.95;
+    --card-border: #232a34;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #4a9eff;
+    --accent-2: #3d7fd6;
+    --gold: #e3b341;
+    --green: #3fb950;
+    --danger: #f85149;
   }
   body.light {
-    --bg: #eef5ff;
-    --bg-glow: #cfe3ff;
-    --card-border: rgba(20, 60, 120, 0.12);
-    --text: #0b1a30;
-    --muted: #5a7090;
-    --accent: #1e88e5;
-    --accent-2: #6c5ce7;
-    --gold: #d99a00;
+    --bg: #f6f8fa;
+    --bg-glow: #eaeef2;
+    --card: #ffffff;
+    --card-border: #d0d7de;
+    --text: #1f2328;
+    --muted: #656d76;
+    --accent: #0969da;
+    --accent-2: #0550ae;
+    --gold: #9a6700;
+    --green: #1a7f37;
+    --danger: #cf222e;
   }
-  body.accent-purple { --accent: #b388ff; --accent-2: #7c6cff; }
-  body.accent-green  { --accent: #43e97b; --accent-2: #2bb673; }
-  body.accent-gold   { --accent: #ffd166; --accent-2: #ff9f43; }
+  body.accent-purple { --accent: #a371f7; --accent-2: #8957e5; }
+  body.accent-green  { --accent: #3fb950; --accent-2: #2ea043; }
+  body.accent-gold   { --accent: #e3b341; --accent-2: #bb8009; }
 
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-    background: radial-gradient(ellipse at 50% -10%, var(--bg-glow), var(--bg) 60%);
-    background-size: cover; background-position: center; background-attachment: fixed;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
     min-height: 100vh; display: flex; align-items: center; justify-content: center;
     padding: 16px; color: var(--text); overflow-x: hidden;
-    transition: background 0.4s, color 0.4s;
+    transition: background 0.3s, color 0.3s;
   }
   body.has-bg { background-size: cover; background-position: center; background-attachment: fixed; }
   body.has-bg::before {
-    content: ''; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    content: ''; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
     z-index: 0; pointer-events: none; transition: opacity 0.25s;
   }
-  body.light.has-bg::before { background: rgba(255,255,255,0.45); }
+  body.light.has-bg::before { background: rgba(255,255,255,0.5); }
   body.no-bgblur.has-bg::before { opacity: 0; }
 
   .game {
     width: 100%; max-width: 430px; min-height: 640px;
     display: flex; flex-direction: column;
-    background: rgba(18, 28, 48, var(--card-alpha));
-    border: 1px solid var(--card-border); border-radius: 28px; padding: 18px;
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
-    position: relative; z-index: 1; transition: background 0.25s, backdrop-filter 0.25s;
+    background: rgba(22, 27, 34, var(--card-alpha));
+    border: 1px solid var(--card-border); border-radius: 16px; padding: 18px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    position: relative; z-index: 1; transition: background 0.25s;
   }
-  body.light .game { background: rgba(255,255,255,var(--card-alpha)); }
+  body.light .game { background: rgba(255,255,255,var(--card-alpha)); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
   .game.hidden { display: none; }
   body.no-bgblur .game { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
   .auth-gate {
     width: 100%; max-width: 430px; display: flex; flex-direction: column;
-    background: rgba(18, 28, 48, var(--card-alpha));
-    border: 1px solid var(--card-border); border-radius: 28px; padding: 26px 22px;
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+    background: rgba(22, 27, 34, var(--card-alpha));
+    border: 1px solid var(--card-border); border-radius: 16px; padding: 26px 22px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
     position: relative; z-index: 1;
   }
-  body.light .auth-gate { background: rgba(255,255,255,var(--card-alpha)); }
+  body.light .auth-gate { background: rgba(255,255,255,var(--card-alpha)); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
   .auth-gate.hidden { display: none; }
   body.no-bgblur .auth-gate { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .auth-gate .logo { text-align: center; font-size: 54px; margin-bottom: 6px; filter: drop-shadow(0 0 24px rgba(79,195,247,0.5)); }
+  .auth-gate .logo { text-align: center; font-size: 52px; margin-bottom: 8px; }
   .auth-gate h1 {
-    font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 6px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 6px;
+    color: var(--text);
   }
-  .auth-gate .sub { text-align: center; color: var(--muted); font-size: 12.5px; margin-bottom: 22px; }
+  .auth-gate .sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 22px; }
   .auth-gate .auth-input {
-    width: 100%; padding: 13px 15px; border-radius: 14px;
-    border: 1px solid var(--card-border); background: rgba(255,255,255,0.06);
+    width: 100%; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid var(--card-border); background: transparent;
     color: var(--text); font-size: 14px; outline: none; user-select: text; margin-bottom: 10px;
   }
   .auth-gate .auth-input:focus { border-color: var(--accent); }
   .auth-gate .auth-row { display: flex; gap: 10px; margin-top: 6px; }
   .auth-gate .auth-btn {
-    flex: 1; padding: 13px 14px; border-radius: 14px; border: none;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; outline: none;
-    transition: transform 0.1s;
+    flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--card-border);
+    background: var(--accent); color: #fff; font-size: 14px; font-weight: 600;
+    cursor: pointer; outline: none; transition: background 0.15s;
   }
-  .auth-gate .auth-btn:active { transform: scale(0.97); }
-  .auth-gate .auth-btn.ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--card-border); }
+  .auth-gate .auth-btn:active { background: var(--accent-2); }
+  .auth-gate .auth-btn.ghost { background: transparent; color: var(--text); }
+  .auth-gate .auth-btn.ghost:active { background: var(--card-border); }
   .auth-gate .auth-status { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 12px; min-height: 18px; }
   .auth-gate .auth-status.ok { color: var(--green); }
-  .auth-gate .auth-status.err { color: #ff5252; }
+  .auth-gate .auth-status.err { color: var(--danger); }
 
   .top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .top-row.hidden { display: none; }
   h1 {
-    font-size: 17px; font-weight: 700; letter-spacing: 0.4px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-size: 17px; font-weight: 700; color: var(--text);
     flex: 1; text-align: center;
   }
   .icon-btn {
-    width: 36px; height: 36px; border-radius: 12px;
+    width: 36px; height: 36px; border-radius: 10px;
     border: 1px solid var(--card-border);
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.12));
+    background: transparent;
     color: var(--text); font-size: 16px; cursor: pointer;
-    display: grid; place-items: center; transition: all 0.2s; outline: none;
+    display: grid; place-items: center; transition: background 0.15s; outline: none;
   }
-  .icon-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+  .icon-btn:hover { background: var(--card-border); }
 
   .panel { display: none; flex: 1; flex-direction: column; }
-  .panel.active { display: flex; animation: fadeIn 0.3s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .panel.active { display: flex; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   .score-wrap { text-align: center; margin: 4px 0 14px; }
   .score {
-    font-size: 56px; font-weight: 800; line-height: 1;
-    background: linear-gradient(180deg, #fff, var(--gold));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 24px rgba(255,209,102,0.45));
-    transition: transform 0.12s;
+    font-size: 52px; font-weight: 800; line-height: 1;
+    color: var(--text);
+    transition: transform 0.1s;
   }
-  .score.pop { transform: scale(1.06); }
-  .score.crit { animation: critFlash 0.35s ease; }
-  @keyframes critFlash {
-    0% { filter: drop-shadow(0 0 24px rgba(255,80,80,0.9)); transform: scale(1.15); }
-    100% { filter: drop-shadow(0 0 24px rgba(255,209,102,0.45)); transform: scale(1); }
-  }
-  .score-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+  .score.pop { transform: scale(1.05); }
+  .score.crit { color: var(--danger); }
+  .score-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
 
   .stats {
     display: flex; justify-content: space-around;
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.12));
+    background: transparent;
     border: 1px solid var(--card-border);
-    border-radius: 16px; padding: 10px 6px; margin-bottom: 16px;
+    border-radius: 12px; padding: 10px 6px; margin-bottom: 16px;
   }
   .stat { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .stat b { font-size: 14px; color: var(--accent); }
+  .stat b { font-size: 14px; color: var(--accent); font-weight: 700; }
   .stat span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
   .update-banner {
     display: none; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 14px; margin-bottom: 12px; border-radius: 16px;
-    background: linear-gradient(135deg, rgba(255,209,102,0.22), rgba(255,159,67,0.18));
-    border: 1px solid rgba(255,209,102,0.55);
+    padding: 12px 14px; margin-bottom: 12px; border-radius: 12px;
+    background: transparent;
+    border: 1px solid var(--gold);
     font-size: 12.5px; color: var(--text);
   }
-  .update-banner.show { display: flex; animation: fadeIn 0.3s ease; }
+  .update-banner.show { display: flex; animation: fadeIn 0.2s ease; }
   .update-banner .ub-text { flex: 1; line-height: 1.3; }
   .update-banner .ub-text b { color: var(--gold); }
   .update-banner .ub-btn {
-    padding: 9px 14px; border-radius: 12px; border: none;
-    font-weight: 800; font-size: 12.5px; cursor: pointer; color: #1a1300;
-    background: linear-gradient(135deg, #ffd166, #ff9f43);
+    padding: 8px 14px; border-radius: 8px; border: none;
+    font-weight: 600; font-size: 12.5px; cursor: pointer; color: #1a1300;
+    background: var(--gold);
     outline: none; white-space: nowrap;
   }
-  .update-banner .ub-btn:active { transform: scale(0.96); }
 
   .click-area { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
   .click-btn {
-    width: 175px; height: 175px; border-radius: 50%; border: none;
-    background: radial-gradient(circle at 32% 28%, #a8ecff, #2f7fd4 55%, #143a7a);
+    width: 175px; height: 175px; border-radius: 50%; border: 2px solid var(--card-border);
+    background: var(--card);
     font-size: 82px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 0 6px rgba(79,195,247,0.12), 0 14px 50px rgba(47,127,212,0.6), inset 0 -8px 20px rgba(0,0,0,0.35);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
     transition: transform 0.08s ease; position: relative; z-index: 2; outline: none;
+    overflow: hidden;
   }
+  body.light .click-btn { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
   .click-btn.small { width: 135px; height: 135px; font-size: 64px; }
   .click-btn.big { width: 205px; height: 205px; font-size: 96px; }
-  .click-btn:active { transform: scale(0.9); }
-  .click-btn::before {
-    content: ''; position: absolute; inset: -16px; border-radius: 50%;
-    background: conic-gradient(from 0deg, transparent, rgba(79,195,247,0.5), transparent, rgba(124,108,255,0.5), transparent);
-    filter: blur(10px); animation: spin 6s linear infinite; z-index: -1; opacity: 0.75;
+  .click-btn:active { transform: scale(0.94); }
+  .click-btn.has-img { background-size: cover; background-position: center; font-size: 0; }
+  .click-btn.has-img::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: rgba(0,0,0,0.15);
   }
-  body.no-btnblur .click-btn::before { filter: none; opacity: 0.35; }
-  @keyframes spin { to { transform: rotate(360deg); } }
 
   .shop-grid, .pets-grid, .cards-grid {
     display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
@@ -199,102 +192,87 @@
   .shop-list::-webkit-scrollbar, .ach-list::-webkit-scrollbar, .settings-list::-webkit-scrollbar { width: 5px; }
   .shop-grid::-webkit-scrollbar-thumb, .pets-grid::-webkit-scrollbar-thumb, .cards-wrap::-webkit-scrollbar-thumb,
   .shop-list::-webkit-scrollbar-thumb, .ach-list::-webkit-scrollbar-thumb, .settings-list::-webkit-scrollbar-thumb {
-    background: rgba(120,180,255,0.3); border-radius: 5px;
+    background: var(--card-border); border-radius: 5px;
   }
 
   .upgrade {
     position: relative; display: flex; flex-direction: column; align-items: center;
     text-align: center; gap: 6px; padding: 12px 8px 10px;
-    background: rgb(22, 34, 58);
-    border: 1px solid var(--card-border); border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--card-border); border-radius: 12px;
     cursor: pointer; width: 100%; color: var(--text);
-    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s, background 0.2s;
-    outline: none; overflow: hidden; min-height: 150px; justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+    outline: none; min-height: 150px; justify-content: space-between;
   }
-  body.light .upgrade { background: #ffffff; }
-  .upgrade::before {
-    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: 0.95;
-  }
-  .upgrade:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(79,195,247,0.55); }
-  .upgrade:active:not(:disabled) { transform: scale(0.97); border-color: var(--accent); }
-  .upgrade:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.35); }
+  .upgrade:hover:not(:disabled) { border-color: var(--accent); }
+  .upgrade:active:not(:disabled) { background: var(--card-border); }
+  .upgrade:disabled { opacity: 0.5; cursor: not-allowed; }
   .upgrade .u-icon {
-    width: 44px; height: 44px; display: grid; place-items: center;
-    font-size: 24px; border-radius: 14px;
-    background: radial-gradient(circle at 30% 25%, rgba(79,195,247,0.35), rgba(124,108,255,0.18));
-    border: 1px solid rgba(120,180,255,0.25);
+    width: 40px; height: 40px; display: grid; place-items: center;
+    font-size: 22px; border-radius: 8px;
+    background: var(--card-border);
   }
-  .upgrade .name { font-weight: 700; font-size: 12px; line-height: 1.2; }
+  .upgrade .name { font-weight: 600; font-size: 12px; line-height: 1.2; }
   .upgrade .desc { font-size: 10px; color: var(--muted); line-height: 1.2; }
-  .upgrade .count { font-size: 9.5px; color: var(--accent); font-weight: 700; min-height: 12px; }
+  .upgrade .count { font-size: 9.5px; color: var(--accent); font-weight: 600; min-height: 12px; }
   .upgrade .price {
-    width: 100%; font-weight: 800; font-size: 12px; color: #1a1300;
-    background: linear-gradient(135deg, #ffd166, #ff9f43);
-    padding: 6px 8px; border-radius: 10px; white-space: nowrap;
+    width: 100%; font-weight: 700; font-size: 12px; color: var(--text);
+    background: transparent;
+    border: 1px solid var(--card-border);
+    padding: 6px 8px; border-radius: 8px; white-space: nowrap;
   }
-  .upgrade:disabled .price { background: rgba(255,255,255,0.12); color: var(--muted); }
+  .upgrade:disabled .price { color: var(--muted); }
   .upgrade .price::after { content: ' 💎'; font-size: 10px; }
 
   .ach {
     display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-    border-radius: 16px; background: rgb(22, 34, 58);
+    border-radius: 12px; background: var(--card);
     border: 1px solid var(--card-border);
   }
-  body.light .ach { background: #ffffff; }
-  .ach.unlocked {
-    background: linear-gradient(135deg, rgb(24, 58, 48), rgb(24, 48, 70));
-    border-color: rgba(67,233,123,0.5);
-  }
+  .ach.unlocked { border-color: var(--green); }
   .ach .icon { font-size: 22px; }
   .ach .info { flex: 1; }
-  .ach .info b { font-size: 13px; }
+  .ach .info b { font-size: 13px; font-weight: 600; }
   .ach .info small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .ach .reward { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+  .ach .reward { font-size: 11px; color: var(--gold); font-weight: 600; margin-top: 2px; }
 
   .pet-card {
     position: relative; display: flex; flex-direction: column; align-items: center;
     text-align: center; gap: 5px; padding: 12px 8px 10px;
-    background: rgb(22, 34, 58);
-    border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--card-border); border-radius: 12px;
   }
-  body.light .pet-card { background: #ffffff; }
-  .pet-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; opacity: 0.95; }
-  .pet-card.rarity-common::before { background: #90a4ae; }
-  .pet-card.rarity-rare::before { background: #4fc3f7; }
-  .pet-card.rarity-epic::before { background: #b388ff; }
-  .pet-card.rarity-legend::before { background: #ffd166; }
-  .pet-card.rarity-mythic::before { background: linear-gradient(90deg, #ff6ec7, #ff9f43); }
-  .pet-card.owned { border-color: rgba(67,233,123,0.45); background: linear-gradient(135deg, rgb(24, 58, 48), rgb(24, 48, 70)); }
+  .pet-card.rarity-common { border-top: 3px solid #8b949e; }
+  .pet-card.rarity-rare { border-top: 3px solid #4a9eff; }
+  .pet-card.rarity-epic { border-top: 3px solid #a371f7; }
+  .pet-card.rarity-legend { border-top: 3px solid #e3b341; }
+  .pet-card.rarity-mythic { border-top: 3px solid #db61a2; }
+  .pet-card.owned { border-color: var(--green); }
+  .pet-card.owned.rarity-common { border-top-color: #8b949e; }
+  .pet-card.owned.rarity-rare { border-top-color: #4a9eff; }
+  .pet-card.owned.rarity-epic { border-top-color: #a371f7; }
+  .pet-card.owned.rarity-legend { border-top-color: #e3b341; }
+  .pet-card.owned.rarity-mythic { border-top-color: #db61a2; }
   .pet-card .p-icon {
-    width: 46px; height: 46px; display: grid; place-items: center;
-    font-size: 25px; border-radius: 14px;
-    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
-    border: 1px solid rgba(120,180,255,0.22);
+    width: 44px; height: 44px; display: grid; place-items: center;
+    font-size: 24px; border-radius: 8px;
+    background: var(--card-border);
   }
-  .pet-card .p-name { font-weight: 700; font-size: 12px; }
-  .pet-card .p-rarity { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; }
-  .rarity-common .p-rarity { color: #90a4ae; }
-  .rarity-rare .p-rarity { color: #4fc3f7; }
-  .rarity-epic .p-rarity { color: #b388ff; }
-  .rarity-legend .p-rarity { color: #ffd166; }
-  .rarity-mythic .p-rarity { color: #ff6ec7; }
-  .pet-card .p-bonus { font-size: 9.5px; color: var(--green); font-weight: 600; line-height: 1.25; }
+  .pet-card .p-name { font-weight: 600; font-size: 12px; }
+  .pet-card .p-rarity { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; color: var(--muted); }
+  .pet-card .p-bonus { font-size: 9.5px; color: var(--green); font-weight: 500; line-height: 1.25; }
   .pet-card .p-level {
-    font-size: 9px; color: var(--accent); font-weight: 700;
-    padding: 2px 6px; border-radius: 8px; background: rgba(79,195,247,0.12);
+    font-size: 9px; color: var(--accent); font-weight: 600;
+    padding: 2px 6px; border-radius: 6px; background: var(--card-border);
   }
   .pet-card .p-buy, .pet-card .p-upgrade {
-    width: 100%; padding: 7px 6px; border-radius: 11px; border: none;
-    font-weight: 800; font-size: 11px; cursor: pointer; outline: none; white-space: nowrap;
+    width: 100%; padding: 7px 6px; border-radius: 8px; border: 1px solid var(--card-border);
+    font-weight: 600; font-size: 11px; cursor: pointer; outline: none; white-space: nowrap;
+    background: transparent; color: var(--text);
   }
-  .pet-card .p-buy { color: #1a1300; background: linear-gradient(135deg, #ffd166, #ff9f43); }
-  .pet-card .p-buy:disabled { background: rgba(255,255,255,0.12); color: var(--muted); cursor: not-allowed; }
-  .pet-card .p-buy::after { content: ' 💎'; font-size: 9px; }
-  .pet-card .p-upgrade { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
-  .pet-card .p-upgrade:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.3); }
-  .pet-card .p-upgrade::after { content: ' 💎'; font-size: 9px; }
-  .pet-card .p-upgrade.max { opacity: 0.7; cursor: default; }
+  .pet-card .p-buy:disabled, .pet-card .p-upgrade:disabled { opacity: 0.45; cursor: not-allowed; }
+  .pet-card .p-buy::after, .pet-card .p-upgrade::after { content: ' 💎'; font-size: 9px; }
+  .pet-card .p-upgrade.max { opacity: 0.6; cursor: default; }
 
   .cards-wrap {
     display: flex; flex-direction: column; gap: 12px;
@@ -302,181 +280,183 @@
   }
   .pack-box {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 14px; border-radius: 20px;
-    background: rgb(22, 34, 58);
-    border: 1px solid rgba(124,108,255,0.45);
+    padding: 14px; border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
   }
-  body.light .pack-box { background: #ffffff; }
   .pack-box .pk-info { flex: 1; }
-  .pack-box .pk-title { font-weight: 800; font-size: 14px; }
+  .pack-box .pk-title { font-weight: 700; font-size: 14px; }
   .pack-box .pk-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
   .pack-box .pk-btn {
-    padding: 11px 15px; border-radius: 14px; border: none;
-    font-weight: 800; font-size: 13.5px; cursor: pointer; color: #fff;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    padding: 10px 15px; border-radius: 8px; border: none;
+    font-weight: 600; font-size: 13px; cursor: pointer; color: #fff;
+    background: var(--accent);
     outline: none; white-space: nowrap;
   }
-  .pack-box .pk-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.3); }
+  .pack-box .pk-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .pack-box .pk-btn::after { content: ' 💎'; font-size: 11px; }
 
   .card-item {
-    position: relative; border-radius: 16px; padding: 12px 8px;
-    background: rgb(22, 34, 58);
+    position: relative; border-radius: 12px; padding: 12px 8px;
+    background: var(--card);
     border: 1px solid var(--card-border);
     display: flex; flex-direction: column; align-items: center; gap: 5px;
-    text-align: center; min-height: 128px; justify-content: center;
+    text-align: center; min-height: 140px; justify-content: center;
   }
-  body.light .card-item { background: #ffffff; }
-  .card-item.owned { background: linear-gradient(135deg, rgb(24, 48, 70), rgb(36, 32, 70)); }
-  .card-item.rarity-common { border-color: rgba(144,164,174,0.5); }
-  .card-item.rarity-rare { border-color: rgba(79,195,247,0.55); }
-  .card-item.rarity-epic { border-color: rgba(179,136,255,0.6); }
-  .card-item.rarity-legend { border-color: rgba(255,209,102,0.65); }
-  .card-item.rarity-mythic { border-color: rgba(255,110,199,0.7); box-shadow: 0 0 18px rgba(255,110,199,0.22); }
-  .card-item .c-icon { font-size: 32px; filter: grayscale(0.6) opacity(0.5); }
-  .card-item.owned .c-icon { filter: none; }
-  .card-item .c-name { font-size: 11.5px; font-weight: 700; }
+  .card-item.rarity-common { border-top: 3px solid #8b949e; }
+  .card-item.rarity-rare { border-top: 3px solid #4a9eff; }
+  .card-item.rarity-epic { border-top: 3px solid #a371f7; }
+  .card-item.rarity-legend { border-top: 3px solid #e3b341; }
+  .card-item.rarity-mythic { border-top: 3px solid #db61a2; }
+  .card-item.owned { border-color: var(--accent); }
+  .card-item.owned.rarity-common { border-top-color: #8b949e; }
+  .card-item.owned.rarity-rare { border-top-color: #4a9eff; }
+  .card-item.owned.rarity-epic { border-top-color: #a371f7; }
+  .card-item.owned.rarity-legend { border-top-color: #e3b341; }
+  .card-item.owned.rarity-mythic { border-top-color: #db61a2; }
+  .card-item .c-art {
+    width: 52px; height: 52px; display: grid; place-items: center;
+    filter: grayscale(1) opacity(0.4);
+    transition: filter 0.2s;
+  }
+  .card-item.owned .c-art { filter: none; }
+  .card-item .c-art svg { width: 100%; height: 100%; display: block; }
+  .card-item .c-art img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; display: block; }
+  .card-item .c-name { font-size: 11.5px; font-weight: 600; }
   .card-item .c-rarity { font-size: 9px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
-  .card-item .c-bonus { font-size: 10px; color: var(--green); font-weight: 600; }
-  .card-item .c-count { position: absolute; top: 6px; right: 8px; font-size: 10px; font-weight: 800; color: var(--gold); }
+  .card-item .c-bonus { font-size: 10px; color: var(--green); font-weight: 500; }
+  .card-item .c-count { position: absolute; top: 6px; right: 8px; font-size: 10px; font-weight: 700; color: var(--gold); }
 
   .set-bonus {
     text-align: center; font-size: 11.5px; color: var(--muted);
-    padding: 10px; border-radius: 14px;
-    background: rgb(22, 34, 58);
+    padding: 10px; border-radius: 12px;
+    background: var(--card);
     border: 1px solid var(--card-border);
   }
-  body.light .set-bonus { background: #ffffff; }
   .set-bonus b { color: var(--accent); }
 
   .setting-item {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 16px; border-radius: 16px;
-    background: rgb(22, 34, 58);
+    padding: 12px 14px; border-radius: 12px;
+    background: var(--card);
     border: 1px solid var(--card-border);
-    font-size: 13.5px; gap: 10px;
+    font-size: 13px; gap: 10px;
   }
-  body.light .setting-item { background: #ffffff; }
   .setting-item .label { display: flex; flex-direction: column; gap: 2px; }
-  .setting-item .label b { font-weight: 700; }
+  .setting-item .label b { font-weight: 600; }
   .setting-item .label small { font-size: 11px; color: var(--muted); }
 
   .toggle {
-    position: relative; width: 48px; height: 28px;
-    background: rgba(255,255,255,0.15); border-radius: 14px;
-    cursor: pointer; transition: background 0.25s; flex-shrink: 0; border: none; outline: none;
+    position: relative; width: 44px; height: 26px;
+    background: var(--card-border); border-radius: 13px;
+    cursor: pointer; transition: background 0.2s; flex-shrink: 0; border: none; outline: none;
   }
   .toggle::after {
     content: ''; position: absolute; top: 3px; left: 3px;
-    width: 22px; height: 22px; background: #fff; border-radius: 50%; transition: transform 0.25s;
+    width: 20px; height: 20px; background: #fff; border-radius: 50%; transition: transform 0.2s;
   }
   .toggle.on { background: var(--accent); }
-  .toggle.on::after { transform: translateX(20px); }
+  .toggle.on::after { transform: translateX(18px); }
 
   .settings-btn {
-    padding: 8px 14px; border-radius: 12px; border: 1px solid var(--card-border);
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
-    color: var(--text); font-size: 12.5px; font-weight: 600;
-    cursor: pointer; transition: all 0.2s; outline: none; white-space: nowrap;
+    padding: 8px 14px; border-radius: 8px; border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text); font-size: 12.5px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s; outline: none; white-space: nowrap;
   }
-  .settings-btn:active { background: rgba(79,195,247,0.25); border-color: var(--accent); }
-  .settings-btn.danger { color: #ff5252; border-color: rgba(255,82,82,0.4); }
-  .settings-btn.danger:active { background: rgba(255,82,82,0.2); }
+  .settings-btn:active { background: var(--card-border); }
+  .settings-btn.danger { color: var(--danger); border-color: var(--danger); }
+  .settings-btn.danger:active { background: rgba(248,81,73,0.15); }
 
   .range-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
   input[type="range"] { flex: 1; accent-color: var(--accent); height: 6px; cursor: pointer; }
-  .range-val { min-width: 42px; text-align: right; font-size: 12px; color: var(--accent); font-weight: 700; }
+  .range-val { min-width: 42px; text-align: right; font-size: 12px; color: var(--accent); font-weight: 600; }
 
   .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .preset-btn {
-    padding: 10px; border-radius: 12px; border: 1px solid var(--card-border);
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
-    color: var(--text); font-size: 12px; font-weight: 600;
-    cursor: pointer; transition: all 0.2s; outline: none;
+    padding: 9px; border-radius: 8px; border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text); font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; outline: none;
   }
   .preset-btn.active {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; border-color: transparent;
+    background: var(--accent);
+    color: #fff; border-color: var(--accent);
   }
   .preset-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
 
   .back-btn {
-    width: 42px; height: 42px; border-radius: 14px;
+    width: 40px; height: 40px; border-radius: 10px;
     border: 1px solid var(--card-border);
-    background: rgba(255,255,255, calc(var(--btn-alpha) * 0.14));
+    background: transparent;
     color: var(--text); cursor: pointer;
-    display: grid; place-items: center; transition: all 0.2s;
+    display: grid; place-items: center; transition: background 0.15s;
     margin-bottom: 12px; padding: 0; outline: none;
   }
   .back-btn svg {
-    width: 22px; height: 22px; fill: none;
-    stroke: var(--text); stroke-width: 2.6;
+    width: 20px; height: 20px; fill: none;
+    stroke: var(--text); stroke-width: 2.2;
     stroke-linecap: round; stroke-linejoin: round;
   }
-  .back-btn:active { background: rgba(79,195,247,0.25); border-color: var(--accent); transform: scale(0.95); }
+  .back-btn:active { background: var(--card-border); }
 
   .fab {
-    position: fixed; right: 22px; bottom: 22px;
-    width: 56px; height: 56px; border-radius: 50%;
+    position: fixed; right: 20px; bottom: 20px;
+    width: 52px; height: 52px; border-radius: 50%;
     border: 1px solid var(--card-border);
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; font-size: 26px; cursor: pointer;
+    background: var(--accent);
+    color: #fff; font-size: 24px; cursor: pointer;
     z-index: 400; outline: none;
     display: flex; align-items: center; justify-content: center;
-    transition: transform 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   }
   .fab.hidden { display: none; }
-  .fab:active { transform: scale(0.95); }
+  .fab:active { background: var(--accent-2); }
 
   .menu-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 450;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 450;
     display: none; align-items: center; justify-content: center; padding: 20px;
   }
-  .menu-overlay.open { display: flex; animation: fadeIn 0.25s ease; }
+  .menu-overlay.open { display: flex; }
   .menu-card {
-    background: rgb(20, 30, 52);
+    background: var(--card);
     border: 1px solid var(--card-border);
-    border-radius: 24px; width: 100%; max-width: 360px; padding: 22px 18px;
-    box-shadow: 0 24px 70px rgba(0,0,0,0.7);
-    display: flex; flex-direction: column; gap: 10px;
+    border-radius: 16px; width: 100%; max-width: 360px; padding: 20px 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column; gap: 8px;
     text-align: center;
   }
-  body.light .menu-card { background: #ffffff; }
-  .menu-card h2 { font-size: 16px; margin-bottom: 8px; color: var(--gold); }
+  .menu-card h2 { font-size: 15px; margin-bottom: 6px; color: var(--muted); font-weight: 600; }
   .menu-item {
-    padding: 14px; border-radius: 14px; border: 1px solid var(--card-border);
-    background: rgb(26, 40, 66);
-    color: var(--text); font-size: 14px; font-weight: 700;
-    cursor: pointer; transition: all 0.18s; outline: none;
+    padding: 12px; border-radius: 10px; border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s; outline: none;
   }
-  body.light .menu-item { background: #f1f6ff; }
-  .menu-item:hover { background: rgba(79,195,247,0.18); border-color: var(--accent); }
+  .menu-item:hover { background: var(--card-border); }
   .menu-item.active {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; border-color: transparent;
+    background: var(--accent);
+    color: #fff; border-color: var(--accent);
   }
   .menu-close {
-    margin-top: 4px; padding: 10px; border-radius: 14px; border: none;
-    background: rgba(255,255,255,0.08); color: var(--muted);
+    margin-top: 4px; padding: 10px; border-radius: 10px; border: none;
+    background: transparent; color: var(--muted);
     font-size: 13px; cursor: pointer; outline: none;
   }
 
   .float {
-    position: fixed; color: var(--gold); font-weight: 800; font-size: 22px;
-    pointer-events: none; animation: rise 0.8s ease-out forwards;
-    text-shadow: 0 0 14px rgba(255,209,102,0.9); z-index: 200;
+    position: fixed; color: var(--gold); font-weight: 700; font-size: 20px;
+    pointer-events: none; animation: rise 0.7s ease-out forwards;
+    z-index: 200;
   }
-  .float.crit {
-    color: #ff5252; font-size: 28px;
-    text-shadow: 0 0 18px rgba(255,82,82,0.95);
-  }
+  .float.crit { color: var(--danger); font-size: 26px; }
   @keyframes rise {
-    from { opacity: 1; transform: translateY(0) scale(1); }
-    to { opacity: 0; transform: translateY(-80px) scale(1.3); }
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-70px); }
   }
   .particle {
-    position: fixed; width: 7px; height: 7px; border-radius: 50%;
-    pointer-events: none; z-index: 150; animation: burst 0.65s ease-out forwards;
+    position: fixed; width: 6px; height: 6px; border-radius: 50%;
+    pointer-events: none; z-index: 150; animation: burst 0.6s ease-out forwards;
   }
   @keyframes burst {
     0% { opacity: 1; transform: translate(0,0) scale(1); }
@@ -484,42 +464,45 @@
   }
 
   .toast {
-    position: fixed; top: 22px; left: 50%;
+    position: fixed; top: 20px; left: 50%;
     transform: translateX(-50%) translateY(-120px);
-    background: linear-gradient(135deg, #ffd166, #ff9f43); color: #1a1300;
-    padding: 12px 22px; border-radius: 30px;
-    font-weight: 800; font-size: 13.5px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--card-border);
+    padding: 11px 20px; border-radius: 10px;
+    font-weight: 600; font-size: 13px;
     z-index: 500; white-space: nowrap;
-    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
   .auth-box { display: flex; flex-direction: column; gap: 10px; }
   #authLogged { flex-direction: column; }
   .auth-input {
-    width: 100%; padding: 12px 14px; border-radius: 12px;
-    border: 1px solid var(--card-border); background: rgba(255,255,255,0.06);
+    width: 100%; padding: 11px 13px; border-radius: 10px;
+    border: 1px solid var(--card-border); background: transparent;
     color: var(--text); font-size: 13.5px; outline: none; user-select: text;
   }
   .auth-input:focus { border-color: var(--accent); }
   .auth-row { display: flex; gap: 8px; }
   .auth-btn {
-    flex: 1; padding: 11px 14px; border-radius: 12px; border: none;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; outline: none;
+    flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--card-border);
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+    cursor: pointer; outline: none;
   }
-  .auth-btn:active { transform: scale(0.98); }
-  .auth-btn.ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--card-border); }
+  .auth-btn:active { background: var(--accent-2); }
+  .auth-btn.ghost { background: transparent; color: var(--text); }
+  .auth-btn.ghost:active { background: var(--card-border); }
   .auth-status { font-size: 12px; color: var(--muted); text-align: center; }
   .auth-status.ok { color: var(--green); }
-  .auth-status.err { color: #ff5252; }
+  .auth-status.err { color: var(--danger); }
 </style>
 </head>
 <body>
 
   <div class="auth-gate" id="authGate">
     <div class="logo">💎</div>
-    <h1>АЛМАЗНЫЙ КЛИКЕР</h1>
+    <h1>КЛИКЕР</h1>
     <div class="sub">Войди или создай аккаунт, чтобы начать играть</div>
     <input class="auth-input" id="gateLogin" placeholder="Логин" autocomplete="off">
     <input class="auth-input" id="gatePass" placeholder="Пароль" type="password">
@@ -533,7 +516,7 @@
   <div class="game hidden" id="gameRoot">
     <div class="top-row" id="topRow">
       <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
-      <h1>АЛМАЗНЫЙ КЛИКЕР</h1>
+      <h1>КЛИКЕР</h1>
       <button class="icon-btn" id="settingsBtn" title="Настройки">⚙️</button>
     </div>
 
@@ -544,7 +527,7 @@
       </div>
       <div class="score-wrap">
         <div class="score" id="score">0</div>
-        <div class="score-label">Алмазов</div>
+        <div class="score-label">Очков</div>
       </div>
       <div class="stats">
         <div class="stat"><b id="perClick">1</b><span>за клик</span></div>
@@ -558,27 +541,27 @@
 
     <div class="panel" id="panel-shop">
       <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="shop-grid" id="shopPanel"></div>
     </div>
 
     <div class="panel" id="panel-ach">
       <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="ach-list" id="achPanel"></div>
     </div>
 
     <div class="panel" id="panel-cards">
       <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="cards-wrap">
         <div class="pack-box">
           <div class="pk-info">
-            <div class="pk-title">🎴 Пак карточек</div>
-            <div class="pk-sub">Случайная карточка. Повторы дают алмазы.</div>
+            <div class="pk-title">Пак карточек</div>
+            <div class="pk-sub">Случайная карточка. Повторы дают очки.</div>
           </div>
           <button class="pk-btn" id="openPack">150</button>
         </div>
@@ -589,19 +572,19 @@
 
     <div class="panel" id="panel-pets">
       <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="pets-grid" id="petsList"></div>
     </div>
 
     <div class="panel" id="panel-settings">
       <button class="back-btn" data-back title="Назад">
-        <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
       <div class="settings-list">
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
           <div class="label" style="margin-bottom:6px;">
-            <b>👤 Аккаунт</b>
+            <b>Аккаунт</b>
             <small id="authLabel">Вы вошли как</small>
           </div>
           <div class="auth-box" id="authLogged" style="display:none;">
@@ -614,12 +597,12 @@
         </div>
 
         <div class="setting-item">
-          <div class="label"><b>🌙 Тёмная тема</b><small>Выключить — светлая</small></div>
+          <div class="label"><b>Тёмная тема</b><small>Выключить — светлая</small></div>
           <button class="toggle" id="themeToggle"></button>
         </div>
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🎨 Акцентный цвет</b><small>Цвет кнопок и подсветки</small></div>
+          <div class="label"><b>Акцентный цвет</b><small>Цвет кнопок и подсветки</small></div>
           <div class="preset-grid">
             <button class="preset-btn active" data-accent="blue">Голубой</button>
             <button class="preset-btn" data-accent="purple">Фиолетовый</button>
@@ -629,12 +612,12 @@
         </div>
 
         <div class="setting-item">
-          <div class="label"><b>🔊 Звуковые эффекты</b><small>Вкл/выкл все звуки</small></div>
+          <div class="label"><b>Звуковые эффекты</b><small>Вкл/выкл все звуки</small></div>
           <button class="toggle" id="soundToggle"></button>
         </div>
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🎚️ Громкость</b><small>От 0% до 100%</small></div>
+          <div class="label"><b>Громкость</b><small>От 0% до 100%</small></div>
           <div class="range-row">
             <input type="range" id="volumeRange" min="0" max="100" step="1" value="60">
             <span class="range-val" id="volumeVal">60%</span>
@@ -642,7 +625,7 @@
         </div>
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🎵 Выбор звука</b><small>Нажми, чтобы выбрать эффект</small></div>
+          <div class="label"><b>Выбор звука</b><small>Нажми, чтобы выбрать эффект</small></div>
           <div class="preset-grid">
             <button class="preset-btn active" data-sound="crystal">Кристалл</button>
             <button class="preset-btn" data-sound="classic">Классика</button>
@@ -652,7 +635,18 @@
         </div>
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label" style="margin-bottom:8px;"><b>🖼️ Обои фона</b><small>Загрузи своё изображение</small></div>
+          <div class="label" style="margin-bottom:8px;"><b>Кнопка клика</b><small>Загрузи свою картинку</small></div>
+          <div style="display:flex;gap:8px;">
+            <label class="settings-btn" style="flex:1;text-align:center;cursor:pointer;">
+              Выбрать файл
+              <input type="file" id="clickImgInput" accept="image/*" style="display:none;">
+            </label>
+            <button class="settings-btn" id="clearClickImg">Сбросить</button>
+          </div>
+        </div>
+
+        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
+          <div class="label" style="margin-bottom:8px;"><b>Обои фона</b><small>Загрузи своё изображение</small></div>
           <div style="display:flex;gap:8px;">
             <label class="settings-btn" style="flex:1;text-align:center;cursor:pointer;">
               Выбрать файл
@@ -663,33 +657,20 @@
         </div>
 
         <div class="setting-item">
-          <div class="label"><b>🖼️ Размытие фона</b><small>Размытие панелей поверх обоев</small></div>
+          <div class="label"><b>Размытие фона</b><small>Размытие панелей поверх обоев</small></div>
           <button class="toggle" id="blurToggle"></button>
         </div>
 
-        <div class="setting-item">
-          <div class="label"><b>✨ Размытие кнопок</b><small>Свечение вокруг кнопки клика</small></div>
-          <button class="toggle" id="btnBlurToggle"></button>
-        </div>
-
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🔵 Прозрачность панели</b><small>Фон основной панели игры</small></div>
+          <div class="label"><b>Прозрачность панели</b><small>Фон основной панели игры</small></div>
           <div class="range-row">
-            <input type="range" id="alphaRange" min="0" max="100" step="1" value="72">
-            <span class="range-val" id="alphaVal">72%</span>
+            <input type="range" id="alphaRange" min="0" max="100" step="1" value="92">
+            <span class="range-val" id="alphaVal">92%</span>
           </div>
         </div>
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>🔘 Прозрачность кнопок</b><small>Магазин, карточки, достижения</small></div>
-          <div class="range-row">
-            <input type="range" id="btnAlphaRange" min="0" max="100" step="1" value="85">
-            <span class="range-val" id="btnAlphaVal">85%</span>
-          </div>
-        </div>
-
-        <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label"><b>💎 Размер кнопки клика</b><small>Маленькая / средняя / большая</small></div>
+          <div class="label"><b>Размер кнопки клика</b><small>Маленькая / средняя / большая</small></div>
           <div class="preset-grid cols3">
             <button class="preset-btn" data-size="small">Маленькая</button>
             <button class="preset-btn active" data-size="medium">Средняя</button>
@@ -698,22 +679,22 @@
         </div>
 
         <div class="setting-item">
-          <div class="label"><b>✨ Эффекты частиц</b><small>Вспышки при клике</small></div>
+          <div class="label"><b>Эффекты частиц</b><small>Вспышки при клике</small></div>
           <button class="toggle" id="particlesToggle"></button>
         </div>
 
         <div class="setting-item">
-          <div class="label"><b>🧾 Всплывающие +N</b><small>Показывать «+N» при клике</small></div>
+          <div class="label"><b>Всплывающие +N</b><small>Показывать «+N» при клике</small></div>
           <button class="toggle" id="floatToggle"></button>
         </div>
 
         <div class="setting-item">
-          <div class="label"><b>🔢 Компактные числа</b><small>1K, 1M вместо длинных чисел</small></div>
+          <div class="label"><b>Компактные числа</b><small>1K, 1M вместо длинных чисел</small></div>
           <button class="toggle" id="compactToggle"></button>
         </div>
 
         <div class="setting-item" style="flex-direction:column;align-items:stretch;">
-          <div class="label" style="margin-bottom:8px;"><b>⚠️ Сброс прогресса</b><small>Удалит алмазы, улучшения, петов и карточки</small></div>
+          <div class="label" style="margin-bottom:8px;"><b>Сброс прогресса</b><small>Удалит очки, улучшения, петов и карточки</small></div>
           <button class="settings-btn danger" id="reset">Сбросить прогресс</button>
         </div>
       </div>
@@ -725,11 +706,11 @@
   <div class="menu-overlay" id="menuOverlay">
     <div class="menu-card">
       <h2>Разделы</h2>
-      <button class="menu-item active" data-tab="game">🎮 Игра</button>
-      <button class="menu-item" data-tab="shop">🛒 Магазин</button>
-      <button class="menu-item" data-tab="ach">🏆 Достижения</button>
-      <button class="menu-item" data-tab="cards">🃏 Карточки</button>
-      <button class="menu-item" data-tab="pets">🐾 Петы</button>
+      <button class="menu-item active" data-tab="game">Игра</button>
+      <button class="menu-item" data-tab="shop">Магазин</button>
+      <button class="menu-item" data-tab="ach">Достижения</button>
+      <button class="menu-item" data-tab="cards">Карточки</button>
+      <button class="menu-item" data-tab="pets">Петы</button>
       <button class="menu-close" id="menuClose">Закрыть</button>
     </div>
   </div>
@@ -737,41 +718,42 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  const SAVE_KEY = 'diamond_clicker_v14';
-  const OLD_SAVE_KEY = 'diamond_clicker_v13';
+  const SAVE_KEY = 'diamond_clicker_v16';
+  const OLD_SAVE_KEY = 'diamond_clicker_v15';
   const SESSION_KEY = 'diamond_clicker_session';
   const ACCOUNTS_KEY = 'diamond_clicker_accounts';
   const BG_KEY = 'diamond_clicker_bg';
+  const CLICK_IMG_KEY = 'diamond_clicker_click_img';
   const UPDATE_SEEN_KEY = 'diamond_clicker_update_seen';
-  const APP_VERSION = 'v14';
+  const APP_VERSION = 'v16';
 
   const CRIT_MULT = 5;
-  const OFFLINE_MAX_SEC = 2 * 60 * 60;   // 2 часа
-  const OFFLINE_EFFICIENCY = 0.5;        // 50%
+  const OFFLINE_MAX_SEC = 2 * 60 * 60;
+  const OFFLINE_EFFICIENCY = 0.5;
 
   const UPGRADE_DEFS = [
     { id: 'click1', icon: '💪', name: 'Сильный клик', desc: '+1 к силе клика', base: 10, growth: 1.6, effect: { perClick: 1 } },
-    { id: 'auto1', icon: '⚡', name: 'Автокликер', desc: '+1 💎 в секунду', base: 50, growth: 1.6, effect: { auto: 1 } },
+    { id: 'auto1', icon: '⚡', name: 'Автокликер', desc: '+1 в секунду', base: 50, growth: 1.6, effect: { auto: 1 } },
     { id: 'click2', icon: '🚀', name: 'Мега клик', desc: '+5 к силе клика', base: 200, growth: 1.65, effect: { perClick: 5 } },
-    { id: 'auto2', icon: '🏭', name: 'Фабрика алмазов', desc: '+5 💎 в секунду', base: 500, growth: 1.65, effect: { auto: 5 } },
+    { id: 'auto2', icon: '🏭', name: 'Фабрика', desc: '+5 в секунду', base: 500, growth: 1.65, effect: { auto: 5 } },
     { id: 'click3', icon: '🔥', name: 'Эпический клик', desc: '+25 к силе клика', base: 2000, growth: 1.7, effect: { perClick: 25 } },
-    { id: 'auto3', icon: '🌌', name: 'Космическая шахта', desc: '+25 💎 в секунду', base: 5000, growth: 1.7, effect: { auto: 25 } },
+    { id: 'auto3', icon: '🌌', name: 'Шахта', desc: '+25 в секунду', base: 5000, growth: 1.7, effect: { auto: 25 } },
     { id: 'click4', icon: '👑', name: 'Королевский удар', desc: '+100 к силе клика', base: 20000, growth: 1.75, effect: { perClick: 100 } },
-    { id: 'auto4', icon: '🪐', name: 'Планетарный завод', desc: '+100 💎 в секунду', base: 50000, growth: 1.75, effect: { auto: 100 } },
+    { id: 'auto4', icon: '🪐', name: 'Завод', desc: '+100 в секунду', base: 50000, growth: 1.75, effect: { auto: 100 } },
   ];
 
   const ACH_DEFS = [
-    { id: 'first', icon: '🎯', name: 'Первый клик', desc: 'Сделать 1 клик', check: s => s.totalClicks >= 1, reward: { score: 5, text: '+5 💎' } },
-    { id: 'click100', icon: '💯', name: 'Сотня кликов', desc: 'Сделать 100 кликов', check: s => s.totalClicks >= 100, reward: { score: 25, text: '+25 💎' } },
-    { id: 'click1000', icon: '🔥', name: 'Тысяча кликов', desc: 'Сделать 1000 кликов', check: s => s.totalClicks >= 1000, reward: { score: 100, text: '+100 💎' } },
-    { id: 'score100', icon: '💰', name: 'Первая сотня', desc: 'Накопить 100 алмазов', check: s => s.score >= 100, reward: { perClick: 1, text: '+1 к клику' } },
-    { id: 'score10k', icon: '💎', name: 'Богач', desc: 'Накопить 10 000 алмазов', check: s => s.score >= 10000, reward: { perClick: 2, text: '+2 к клику' } },
-    { id: 'auto10', icon: '⚡', name: 'Автоматизация', desc: '10 💎 в секунду', check: s => s.auto >= 10, reward: { auto: 2, text: '+2 💎/сек' } },
-    { id: 'auto100', icon: '🏭', name: 'Промышленник', desc: '100 💎 в секунду', check: s => s.auto >= 100, reward: { auto: 5, text: '+5 💎/сек' } },
-    { id: 'upgrades5', icon: '🛒', name: 'Шопоголик', desc: 'Купить 5 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 5, reward: { score: 50, text: '+50 💎' } },
-    { id: 'upgrades20', icon: '🏆', name: 'Магнат', desc: 'Купить 20 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 20, reward: { score: 250, text: '+250 💎' } },
+    { id: 'first', icon: '🎯', name: 'Первый клик', desc: 'Сделать 1 клик', check: s => s.totalClicks >= 1, reward: { score: 5, text: '+5 очков' } },
+    { id: 'click100', icon: '💯', name: 'Сотня кликов', desc: 'Сделать 100 кликов', check: s => s.totalClicks >= 100, reward: { score: 25, text: '+25 очков' } },
+    { id: 'click1000', icon: '🔥', name: 'Тысяча кликов', desc: 'Сделать 1000 кликов', check: s => s.totalClicks >= 1000, reward: { score: 100, text: '+100 очков' } },
+    { id: 'score100', icon: '💰', name: 'Первая сотня', desc: 'Накопить 100 очков', check: s => s.score >= 100, reward: { perClick: 1, text: '+1 к клику' } },
+    { id: 'score10k', icon: '💎', name: 'Богач', desc: 'Накопить 10 000 очков', check: s => s.score >= 10000, reward: { perClick: 2, text: '+2 к клику' } },
+    { id: 'auto10', icon: '⚡', name: 'Автоматизация', desc: '10 в секунду', check: s => s.auto >= 10, reward: { auto: 2, text: '+2 в секунду' } },
+    { id: 'auto100', icon: '🏭', name: 'Промышленник', desc: '100 в секунду', check: s => s.auto >= 100, reward: { auto: 5, text: '+5 в секунду' } },
+    { id: 'upgrades5', icon: '🛒', name: 'Шопоголик', desc: 'Купить 5 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 5, reward: { score: 50, text: '+50 очков' } },
+    { id: 'upgrades20', icon: '🏆', name: 'Магнат', desc: 'Купить 20 улучшений', check: s => Object.values(s.counts).reduce((a,b)=>a+b,0) >= 20, reward: { score: 250, text: '+250 очков' } },
     { id: 'crits10', icon: '💥', name: 'Критический удар', desc: 'Сделать 10 критов', check: s => s.crits >= 10, reward: { perClick: 3, text: '+3 к клику' } },
-    { id: 'returned', icon: '🌙', name: 'Возвращение', desc: 'Получить оффлайн-доход', check: s => s.offlineCollected >= 1, reward: { score: 100, text: '+100 💎' } },
+    { id: 'returned', icon: '🌙', name: 'Возвращение', desc: 'Получить оффлайн-доход', check: s => s.offlineCollected >= 1, reward: { score: 100, text: '+100 очков' } },
   ];
 
   const PET_DEFS = [
@@ -785,20 +767,31 @@
   const PET_MAX_LEVEL = 10;
 
   const CARD_DEFS = [
-    { id: 'c1', icon: '💎', name: 'Кристалл', rarity: 'common', rarityName: 'Обычная', weight: 45, perClick: 1, auto: 0, duplicate: 15, crit: 0.01 },
-    { id: 'c2', icon: '⚡', name: 'Энергия', rarity: 'common', rarityName: 'Обычная', weight: 30, perClick: 0, auto: 1, duplicate: 15, crit: 0 },
-    { id: 'c3', icon: '🌊', name: 'Волна', rarity: 'rare', rarityName: 'Редкая', weight: 14, perClick: 2, auto: 2, duplicate: 40, crit: 0 },
-    { id: 'c4', icon: '🔥', name: 'Пламя', rarity: 'rare', rarityName: 'Редкая', weight: 7, perClick: 4, auto: 1, duplicate: 40, crit: 0.01 },
-    { id: 'c5', icon: '🌪️', name: 'Вихрь', rarity: 'epic', rarityName: 'Эпическая', weight: 3, perClick: 8, auto: 4, duplicate: 100, crit: 0.02 },
-    { id: 'c6', icon: '🌟', name: 'Звезда', rarity: 'legend', rarityName: 'Легендарная', weight: 0.9, perClick: 20, auto: 15, duplicate: 250, crit: 0.03 },
-    { id: 'c7', icon: '👑', name: 'Корона', rarity: 'legend', rarityName: 'Легендарная', weight: 0.1, perClick: 30, auto: 20, duplicate: 250, crit: 0.05 },
-    { id: 'c8', icon: '🌌', name: 'Галактика', rarity: 'mythic', rarityName: 'Мифическая', weight: 0.05, perClick: 60, auto: 60, duplicate: 500, crit: 0.1 },
+    { id: 'c1', icon: '💎', art: 'crystal', img: '', name: 'Кристалл', rarity: 'common', rarityName: 'Обычная', weight: 45, perClick: 1, auto: 0, duplicate: 15, crit: 0.01 },
+    { id: 'c2', icon: '⚡', art: 'bolt', img: '', name: 'Энергия', rarity: 'common', rarityName: 'Обычная', weight: 30, perClick: 0, auto: 1, duplicate: 15, crit: 0 },
+    { id: 'c3', icon: '🌊', art: 'wave', img: '', name: 'Волна', rarity: 'rare', rarityName: 'Редкая', weight: 14, perClick: 2, auto: 2, duplicate: 40, crit: 0 },
+    { id: 'c4', icon: '🔥', art: 'flame', img: '', name: 'Пламя', rarity: 'rare', rarityName: 'Редкая', weight: 7, perClick: 4, auto: 1, duplicate: 40, crit: 0.01 },
+    { id: 'c5', icon: '🌪️', art: 'vortex', img: '', name: 'Вихрь', rarity: 'epic', rarityName: 'Эпическая', weight: 3, perClick: 8, auto: 4, duplicate: 100, crit: 0.02 },
+    { id: 'c6', icon: '🌟', art: 'star', img: '', name: 'Звезда', rarity: 'legend', rarityName: 'Легендарная', weight: 0.9, perClick: 20, auto: 15, duplicate: 250, crit: 0.03 },
+    { id: 'c7', icon: '👑', art: 'crown', img: '', name: 'Корона', rarity: 'legend', rarityName: 'Легендарная', weight: 0.1, perClick: 30, auto: 20, duplicate: 250, crit: 0.05 },
+    { id: 'c8', icon: '🌌', art: 'galaxy', img: '', name: 'Галактика', rarity: 'mythic', rarityName: 'Мифическая', weight: 0.05, perClick: 60, auto: 60, duplicate: 500, crit: 0.1 },
   ];
+
+  const CARD_ART = {
+    crystal: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8ecff"/><stop offset="1" stop-color="#2f7fd4"/></linearGradient></defs><path d="M32 4 L52 20 L46 56 L18 56 L12 20 Z" fill="url(#g1)" stroke="#0b2a55" stroke-width="2"/><path d="M32 4 L32 56 M12 20 L32 28 L52 20" stroke="#fff" stroke-opacity="0.55" stroke-width="1.5" fill="none"/></svg>`,
+    bolt: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59d"/><stop offset="1" stop-color="#ff9f43"/></linearGradient></defs><path d="M38 4 L14 36 H30 L26 60 L50 28 H34 Z" fill="url(#g2)" stroke="#5a3200" stroke-width="2"/></svg>`,
+    wave: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee8ff"/><stop offset="1" stop-color="#1e5fa8"/></linearGradient></defs><path d="M4 40 C12 24 20 24 28 40 C36 56 44 56 52 40 C56 32 60 32 60 32 L60 60 L4 60 Z" fill="url(#g3)" stroke="#0b2a55" stroke-width="2"/><path d="M4 30 C12 14 20 14 28 30 C36 46 44 46 52 30" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="2"/></svg>`,
+    flame: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g4" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5252"/><stop offset="0.6" stop-color="#ff9f43"/><stop offset="1" stop-color="#ffe082"/></linearGradient></defs><path d="M32 4 C40 18 52 24 48 42 C46 52 38 60 32 60 C26 60 18 52 16 42 C12 24 24 18 32 4 Z" fill="url(#g4)" stroke="#5a1500" stroke-width="2"/><path d="M32 28 C36 34 40 38 38 46 C37 51 34 54 32 54 C30 54 27 51 26 46 C24 38 28 34 32 28 Z" fill="#fff" fill-opacity="0.55"/></svg>`,
+    vortex: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b388ff"/><stop offset="1" stop-color="#4a1f9e"/></linearGradient></defs><path d="M32 6 C48 6 58 18 58 32 C58 46 46 58 32 58 C18 58 6 46 6 32 C6 20 16 10 28 10 C40 10 50 18 50 30 C50 40 42 48 32 48 C24 48 18 42 18 34 C18 27 23 22 30 22 C36 22 40 26 40 32" fill="none" stroke="url(#g5)" stroke-width="5" stroke-linecap="round"/></svg>`,
+    star: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb300"/></linearGradient></defs><path d="M32 4 L40 24 L60 26 L44 40 L49 60 L32 49 L15 60 L20 40 L4 26 L24 24 Z" fill="url(#g6)" stroke="#5a3d00" stroke-width="2"/></svg>`,
+    crown: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe082"/><stop offset="1" stop-color="#c98600"/></linearGradient></defs><path d="M8 50 L14 20 L26 34 L32 12 L38 34 L50 20 L56 50 Z" fill="url(#g7)" stroke="#5a3d00" stroke-width="2"/><rect x="8" y="50" width="48" height="6" rx="2" fill="#5a3d00"/><circle cx="14" cy="20" r="3" fill="#fff"/><circle cx="32" cy="12" r="3" fill="#fff"/><circle cx="50" cy="20" r="3" fill="#fff"/></svg>`,
+    galaxy: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g8" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset="0.25" stop-color="#ff6ec7"/><stop offset="0.6" stop-color="#7c6cff"/><stop offset="1" stop-color="#1a0b3d"/></radialGradient></defs><ellipse cx="32" cy="32" rx="28" ry="12" fill="url(#g8)" transform="rotate(-25 32 32)"/><ellipse cx="32" cy="32" rx="18" ry="7" fill="#fff" fill-opacity="0.25" transform="rotate(-25 32 32)"/><circle cx="32" cy="32" r="5" fill="#fff"/></svg>`,
+  };
 
   function defaultState() {
     return {
       score: 0, perClick: 1, auto: 0, totalClicks: 0,
-      counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.72, btnAlpha: 0.85,
+      counts: {}, unlocked: [], theme: 'dark', sound: true, bg: '', alpha: 0.92, btnAlpha: 0.95,
       volume: 0.6, soundPack: 'crystal', blur: true, btnBlur: true,
       accent: 'blue', clickSize: 'medium', particles: true, float: true, compact: false,
       pets: {}, petLevels: {}, cards: {},
@@ -824,6 +817,20 @@
     } catch (e) {}
   }
 
+  let clickImg = '';
+  function saveClickImg() {
+    try {
+      if (clickImg) localStorage.setItem(CLICK_IMG_KEY, clickImg);
+      else localStorage.removeItem(CLICK_IMG_KEY);
+    } catch (e) {}
+  }
+  function loadClickImg() {
+    try {
+      const v = localStorage.getItem(CLICK_IMG_KEY);
+      if (v) clickImg = v;
+    } catch (e) {}
+  }
+
   function fillDefaults(saved) {
     const s = defaultState();
     UPGRADE_DEFS.forEach(u => { s.counts[u.id] = 0; });
@@ -838,8 +845,8 @@
       s.theme = saved.theme === 'light' ? 'light' : 'dark';
       s.sound = saved.sound !== false;
       s.bg = typeof saved.bg === 'string' ? saved.bg : '';
-      s.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.72;
-      s.btnAlpha = typeof saved.btnAlpha === 'number' ? saved.btnAlpha : 0.85;
+      s.alpha = typeof saved.alpha === 'number' ? saved.alpha : 0.92;
+      s.btnAlpha = typeof saved.btnAlpha === 'number' ? saved.btnAlpha : 0.95;
       s.volume = typeof saved.volume === 'number' ? saved.volume : 0.6;
       s.soundPack = saved.soundPack || 'crystal';
       s.blur = saved.blur !== false;
@@ -865,7 +872,6 @@
   function loadProgress() {
     let raw = null;
     try { raw = localStorage.getItem(SAVE_KEY); } catch (e) {}
-    // миграция v13 → v14
     if (!raw) {
       try {
         const old = localStorage.getItem(OLD_SAVE_KEY);
@@ -883,6 +889,7 @@
       }
     } catch (e) {}
     loadBg();
+    loadClickImg();
   }
   loadProgress();
 
@@ -924,6 +931,19 @@
       document.body.style.backgroundImage = '';
     }
     saveBg();
+  }
+  function applyClickImg() {
+    const btn = document.getElementById('clickBtn');
+    if (clickImg) {
+      btn.classList.add('has-img');
+      btn.style.backgroundImage = `url(${clickImg})`;
+      btn.textContent = '';
+    } else {
+      btn.classList.remove('has-img');
+      btn.style.backgroundImage = '';
+      btn.textContent = '💎';
+    }
+    saveClickImg();
   }
   function applyBlur() {
     document.body.classList.toggle('no-bgblur', !state.blur);
@@ -987,7 +1007,7 @@
   }
 
   function applyAllUI() {
-    applyTheme(); applyAccent(); applyBg(); applyBlur(); applyBtnBlur();
+    applyTheme(); applyAccent(); applyBg(); applyClickImg(); applyBlur(); applyBtnBlur();
     applyAlpha(); applyBtnAlpha(); applyVolume(); applySoundPack(); applySoundBtn();
     applyClickSize(); applyMiscToggles();
   }
@@ -1008,7 +1028,6 @@
   function totalCardClick() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.perClick : 0), 0); }
   function totalCardAuto() { return CARD_DEFS.reduce((s, c) => s + (state.cards[c.id] > 0 ? c.auto : 0), 0); }
 
-  // Крит: базовые 5% + бонусы от петов и карточек (масштабируются уровнем пета)
   function totalCritChance() {
     let chance = 0.05;
     PET_DEFS.forEach(p => {
@@ -1075,7 +1094,7 @@
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.exponentialRampToValueAtTime(0.12 * vol, now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(ctx.destination);
+        osc.connect(gain).connect(ctx.destination);
         osc.start(now); osc.stop(now + 0.16);
       } else {
         const osc = ctx.createOscillator(), gain = ctx.createGain();
@@ -1156,14 +1175,13 @@
     achPanel.appendChild(el);
   });
 
-  // Кэш сигнатур для петов/карточек — чтобы не пересоздавать DOM каждый тик
   let petsSig = '';
   let cardsSig = '';
 
   function petsSignature() {
     return JSON.stringify([
       PET_DEFS.map(p => [state.pets[p.id] || 0, state.petLevels[p.id] || 0]),
-      Math.floor(state.score / 1) // пересобираем при изменении score (для disabled кнопок)
+      Math.floor(state.score / 1)
     ]);
   }
   function cardsSignature() {
@@ -1191,7 +1209,7 @@
         <div class="p-name">${def.name}</div>
         <div class="p-rarity">${def.rarityName}</div>
         ${owned ? `<div class="p-level">Ур. ${lvl}/${PET_MAX_LEVEL}</div>` : ''}
-        <div class="p-bonus">+${owned ? petClickBonus(def) : def.perClick} клик<br>+${owned ? petAutoBonus(def) : def.auto} 💎/с</div>
+        <div class="p-bonus">+${owned ? petClickBonus(def) : def.perClick} клик<br>+${owned ? petAutoBonus(def) : def.auto} в сек</div>
         ${owned
           ? (maxLvl
               ? `<button class="p-upgrade max" disabled>Макс.</button>`
@@ -1217,15 +1235,18 @@
     CARD_DEFS.forEach(def => {
       const count = state.cards[def.id] || 0;
       const owned = count > 0;
+      const artHtml = def.img
+        ? `<img class="c-art" src="${def.img}" alt="${def.name}" loading="lazy">`
+        : `<span class="c-art">${CARD_ART[def.art] || def.icon}</span>`;
       const el = document.createElement('div');
       el.className = `card-item rarity-${def.rarity} ${owned ? 'owned' : ''}`;
       el.dataset.id = def.id;
       el.innerHTML = `
         ${count > 1 ? `<span class="c-count">x${count}</span>` : ''}
-        <span class="c-icon">${def.icon}</span>
+        ${artHtml}
         <span class="c-name">${def.name}</span>
         <span class="c-rarity">${def.rarityName}</span>
-        <span class="c-bonus">+${def.perClick} клик · +${def.auto} 💎/с</span>
+        <span class="c-bonus">+${def.perClick} клик · +${def.auto} в сек</span>
       `;
       el.style.opacity = state.btnAlpha;
       cardsGrid.appendChild(el);
@@ -1233,7 +1254,7 @@
     const totalBonusClick = CARD_DEFS.reduce((sum, c) => sum + (state.cards[c.id] > 0 ? c.perClick : 0), 0);
     const totalBonusAuto = CARD_DEFS.reduce((sum, c) => sum + (state.cards[c.id] > 0 ? c.auto : 0), 0);
     const ownedCount = CARD_DEFS.filter(c => state.cards[c.id] > 0).length;
-    setBonus.innerHTML = `Собрано: <b>${ownedCount}/${CARD_DEFS.length}</b> · Бонус: <b>+${totalBonusClick}</b> клик, <b>+${totalBonusAuto}</b> 💎/сек`;
+    setBonus.innerHTML = `Собрано: <b>${ownedCount}/${CARD_DEFS.length}</b> · Бонус: <b>+${totalBonusClick}</b> клик, <b>+${totalBonusAuto}</b> в сек`;
     openPackBtn.disabled = state.score < 150;
   }
 
@@ -1268,7 +1289,7 @@
         if (def.reward.score) state.score += def.reward.score;
         if (def.reward.perClick) state.perClick += def.reward.perClick;
         if (def.reward.auto) state.auto += def.reward.auto;
-        showToast(`🏆 ${def.name}: ${def.reward.text}`);
+        showToast(`Достижение: ${def.name} (${def.reward.text})`);
         playAchievementSound();
       }
     });
@@ -1315,27 +1336,27 @@
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 800);
+    setTimeout(() => el.remove(), 750);
   }
 
   function spawnParticles(x, y, crit) {
     if (!state.particles) return;
     const colors = crit
-      ? ['#ff5252', '#ffd166', '#ffffff', '#ff9f43']
-      : ['#4fc3f7', '#ffd166', '#ffffff', '#7c6cff'];
-    const count = crit ? 14 : 7;
+      ? ['#f85149', '#e3b341', '#ffffff', '#ff9f43']
+      : ['#4a9eff', '#e3b341', '#ffffff', '#a371f7'];
+    const count = crit ? 12 : 6;
     for (let i = 0; i < count; i++) {
       const p = document.createElement('div');
       p.className = 'particle';
       const angle = Math.random() * Math.PI * 2;
-      const dist = 45 + Math.random() * 55;
+      const dist = 40 + Math.random() * 50;
       p.style.left = x + 'px';
       p.style.top = y + 'px';
       p.style.background = colors[Math.floor(Math.random() * colors.length)];
       p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
       p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
       document.body.appendChild(p);
-      setTimeout(() => p.remove(), 650);
+      setTimeout(() => p.remove(), 600);
     }
   }
 
@@ -1357,7 +1378,7 @@
       setTimeout(() => scoreEl.classList.remove('crit'), 350);
     } else {
       scoreEl.classList.add('pop');
-      setTimeout(() => scoreEl.classList.remove('pop'), 120);
+      setTimeout(() => scoreEl.classList.remove('pop'), 100);
     }
     update();
   });
@@ -1383,7 +1404,7 @@
     state.pets[id] = 1;
     state.petLevels[id] = 1;
     playBuySound();
-    showToast(`🐾 Куплен питомец: ${def.name}`);
+    showToast(`Куплен питомец: ${def.name}`);
     update();
   }
 
@@ -1397,7 +1418,7 @@
     state.score -= price;
     state.petLevels[id]++;
     playBuySound();
-    showToast(`⬆️ ${def.name} улучшен до ур. ${state.petLevels[id]}`);
+    showToast(`${def.name} улучшен до ур. ${state.petLevels[id]}`);
     update();
   }
 
@@ -1414,9 +1435,9 @@
     state.cards[chosen.id] = (state.cards[chosen.id] || 0) + 1;
     if (state.cards[chosen.id] > 1) {
       state.score += chosen.duplicate;
-      showToast(`🃏 Повтор: ${chosen.name} (+${chosen.duplicate} 💎)`);
+      showToast(`Повтор: ${chosen.name} (+${chosen.duplicate})`);
     } else {
-      showToast(`🃏 Новая карточка: ${chosen.name}!`);
+      showToast(`Новая карточка: ${chosen.name}`);
     }
     playAchievementSound();
     update();
@@ -1527,6 +1548,24 @@
     applyMiscToggles(); update(); save();
   });
 
+  document.getElementById('clickImgInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      clickImg = ev.target.result;
+      applyClickImg();
+      showToast('Картинка кнопки загружена');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('clearClickImg').addEventListener('click', () => {
+    clickImg = '';
+    applyClickImg();
+    showToast('Картинка кнопки сброшена');
+  });
+
   document.getElementById('bgInput').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -1628,7 +1667,7 @@
     const label = document.getElementById('authLabel');
     if (currentUser) {
       label.textContent = 'Вы вошли как ' + currentUser;
-      document.getElementById('authWho').textContent = '👤 ' + currentUser;
+      document.getElementById('authWho').textContent = currentUser;
       logged.style.display = 'flex';
     } else {
       label.textContent = 'Вы не авторизованы';
@@ -1653,15 +1692,15 @@
     if (!acc) return false;
     state = fillDefaults(acc.state || {});
     loadBg();
+    loadClickImg();
     return true;
   }
 
-  // Оффлайн-доход: начисляем при загрузке
   function applyOfflineIncome() {
     const last = Number(state.lastSeen) || Date.now();
     const now = Date.now();
     const diffSec = Math.max(0, Math.floor((now - last) / 1000));
-    if (diffSec < 60) return; // меньше минуты — не считаем
+    if (diffSec < 60) return;
     const cappedSec = Math.min(diffSec, OFFLINE_MAX_SEC);
     const ps = state.auto + totalPetAuto() + totalCardAuto();
     if (ps <= 0) return;
@@ -1669,7 +1708,7 @@
     if (gain > 0) {
       state.score += gain;
       state.offlineCollected += 1;
-      showToast(`🌙 Пока тебя не было: +${fmt(gain)} 💎`);
+      showToast(`Пока тебя не было: +${fmt(gain)}`);
     }
   }
 
@@ -1685,7 +1724,7 @@
     currentUser = login;
     saveSession(login);
     updateAuthUI();
-    setGateStatus('Аккаунт создан!', 'ok');
+    setGateStatus('Аккаунт создан', 'ok');
     showToast('Аккаунт создан');
     setTimeout(() => {
       update();
@@ -1725,7 +1764,7 @@
   document.getElementById('authSync').addEventListener('click', () => {
     if (!currentUser) return;
     persistAccount();
-    showToast('Прогресс сохранён в аккаунт');
+    showToast('Прогресс сохранён');
   });
 
   document.getElementById('authLogout').addEventListener('click', () => {
